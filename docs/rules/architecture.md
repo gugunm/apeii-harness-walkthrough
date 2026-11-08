@@ -1,0 +1,8 @@
+# Architecture
+
+- pnpm workspace monorepo: `apps/*` are deployables, `packages/*` are shared libraries (`@apeii/*`).
+- Apps may depend on packages. Packages never depend on apps.
+- Apps do not import from each other.
+- Both apps are module-driven: one folder per feature under `src/module/`.
+- Keep it pragmatic: no abstraction, config or layer until there is a second real use for it.
+- Write a file in `docs/decision/` for any non-obvious engineering choice.
