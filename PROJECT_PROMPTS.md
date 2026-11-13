@@ -154,3 +154,9 @@
     and then format it.
 
 30. put the oxlint plugins into tooling/ in the root
+31. Next, let's create rules for following
+
+    - no nested ternary
+    - no condiitonal spread operator
+
+    please commit first before change everything.

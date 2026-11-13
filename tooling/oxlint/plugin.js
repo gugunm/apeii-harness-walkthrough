@@ -44,4 +44,29 @@ const rule = {
   },
 }
 
-export default { meta: { name: 'apeii' }, rules: { 'padding-around-if': rule } }
+// `...(cond && {...})` and `...(cond ? {...} : {})` hide whether a key exists; build the object in steps instead.
+const noConditionalSpread = {
+  meta: { type: 'suggestion' },
+  create(context) {
+    const check = (node) => {
+      const arg = node.argument
+
+      if (
+        arg.type === 'ConditionalExpression' ||
+        (arg.type === 'LogicalExpression' && arg.operator !== '??')
+      ) {
+        context.report({
+          node,
+          message: 'Avoid conditional spread; assign the key conditionally instead.',
+        })
+      }
+    }
+
+    return { SpreadElement: check }
+  },
+}
+
+export default {
+  meta: { name: 'apeii' },
+  rules: { 'padding-around-if': rule, 'no-conditional-spread': noConditionalSpread },
+}
