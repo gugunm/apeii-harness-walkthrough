@@ -2,12 +2,18 @@
   "name": "apeii-harness",
   "version": "0.0.0",
   "private": true,
+  "type": "module",
   "scripts": {
     "lint": "oxlint",
     "format": "oxfmt",
-    "db:up": "docker compose up -d postgres"
+    "db:up": "docker compose up -d postgres",
+    "runner:run": "pnpm --filter @apeii/agents runner:run",
+    "lens:up": "docker compose -f lens/docker-compose.yml --env-file lens/.env up -d",
+    "lens:down": "docker compose -f lens/docker-compose.yml --env-file lens/.env down"
   },
   "devDependencies": {
+    "@apeii/agents": "workspace:*",
+    "@apeii/plugins-client": "workspace:*",
     "oxfmt": "^0.77.0",
     "oxlint": "^1.92.0"
   }

@@ -1,1 +1,25 @@
-export {}
+import { LensClient, type LensClientOptions } from '@anvia/lens'
+
+const env = process.env
+
+export function createLens(options: LensClientOptions = {}) {
+  return new LensClient({
+    baseUrl: env.ANVIA_LENS_BASE_URL,
+    publicKey: env.ANVIA_LENS_PUBLIC_KEY,
+    secretKey: env.ANVIA_LENS_SECRET_KEY,
+    serviceName: env.ANVIA_LENS_SERVICE_NAME ?? 'apeii',
+    environment: env.ANVIA_LENS_ENVIRONMENT ?? env.NODE_ENV ?? 'development',
+    release: env.ANVIA_LENS_RELEASE,
+    timeoutMs: 30_000,
+    // 'full' exports prompts and responses, which may contain user data.
+    captureMode: env.ANVIA_LENS_CAPTURE_MODE === 'full' ? 'full' : 'safe',
+    captureMaxBytes: 262_144,
+    // Lets local dev and CI run without Lens credentials.
+    optional: true,
+    ...options,
+  })
+}
+
+export const lens = createLens()
+
+export const observability = { observers: { tracing: lens.observer() } }

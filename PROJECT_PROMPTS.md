@@ -79,3 +79,78 @@
 
    - email verification
    - forgot password
+
+10. i need you to setup anvia/core anvia/openai into packages/agents/ we will need this:
+
+    src/
+
+    - tools/
+    - evals/
+    - utils/
+    - core.ts
+    - instruction.ts
+    - index.ts
+
+    We need runAgent(options) that can invoke from the app level.
+    However we dont need to wiring up right now.
+
+    keep as simple as possible.
+
+11. append to @PROJECT_PROMPTS.md and also for the next prompts
+12. feedback.
+
+    - runAgent Options, need tools, memory (undefined right now)
+    - maxTurns should be 75
+    - prompt should not string only, it beetween string | Message
+    - return should use .stream() instead.
+
+13. Next, please create new tools/web-search/{index,service}.ts use tavily client, and add into my .env, i'll fill the value later.
+14. yes, pls add it as well
+15. create .env.example as well
+16. next, please create src/runner.ts that using cli tool. I'd like to be able to run: pnpm runner:run that invoke the runAgent(). do as simple as possible.
+17. update the @PROJECT_PROMPTS.md
+18. i just added @anvia/memory drizzle inside packages/db.
+
+    i need you to complete the setup inside packages/db.
+    create memory.ts inside pakackages/agents that related to anvia/memory
+
+19. feedback.
+
+    in memory.ts, create function for createMemoryStore, createMemory, and createSession. you should read this docs for the implementation https://docs.anvia.dev/packages/memory-drizzle.html
+
+20. update the @PROJECT_PROMPTS.md automatically
+21. (pasted selection: packages/db/src/anvia-memory.ts re-export block from '@anvia/memory-drizzle')
+
+    feedback. write down all the codebase
+
+22. packages/db/src/index.ts
+
+    simplified this file as abstraction
+
+23. Next, setup anvia.dev/lens in the root. and then prepare anvia/lens in @packages/observability/ that we can register in runAgent() whenever we need.
+24. (selection: packages/observability/src/index.ts) complete this options configuration
+25. (selection: packages/observability/src/index.ts) create some function named createLens wrap the LensClient
+26. Please create me harness.config.ts in the root.
+    What i would like to do here is, to having config file for this harness.
+
+    What i need:
+
+    - prompt file path, it have to be markdown file that will replace instruction.ts
+    - models, basically its a model available and client used, i need it to include available model, context metadata, reasoning effort level, and so on.
+    - i also need to have plugins path, basically plugins is where i add any additional tools, i will have plugins/ in the root. Plugin would contain manifest and the tool i wanted to register. Meaning you need packages/plugins-client
+
+    Lets implement as simple as possible, i can basically iterate later.
+
+27. I would like you to audit all comments in the codebase.
+    Would I'd like to do:
+
+    - clean up the comments, especially the single lines.
+    - comments should be about Why instead of What.
+
+28. Next, let's extract all the reusable types into types.ts on each packages/modules.
+29. Next, I would like you to create rule in oxfmt.
+
+    if statement should have space/breakline on top-bottom of it.
+    and then format it.
+
+30. put the oxlint plugins into tooling/ in the root

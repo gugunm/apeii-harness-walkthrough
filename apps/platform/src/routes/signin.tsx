@@ -19,7 +19,9 @@ function SignIn() {
       email: f.get('email') as string,
       password: f.get('password') as string,
     })
+
     if (error) return setError(error.message ?? 'Sign in failed')
+
     navigate({ to: '/' })
   }
 

@@ -1,6 +1,12 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
   "plugins": ["typescript", "react", "import"],
-  "categories": { "correctness": "error" },
-  "ignorePatterns": ["packages/ui", "node_modules", "dist", "**/routeTree.gen.ts"]
+  "categories": {
+    "correctness": "error"
+  },
+  "ignorePatterns": ["packages/ui", "node_modules", "dist", "**/routeTree.gen.ts"],
+  "jsPlugins": ["./tooling/oxlint/plugin.js"],
+  "rules": {
+    "apeii/padding-around-if": "error"
+  }
 }
