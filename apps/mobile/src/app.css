@@ -1,3 +1,20 @@
+/* Wide screens (desktop browser): keep the phone layout centered, 432 px at most. */
+@media (min-width: 30rem) {
+  body {
+    background: var(--rk-divider);
+  }
+  /* Full-screen modals (M1, M2, M3) fill the phone frame instead of Ionic's centered dialog. */
+  ion-modal:not(.rk-sheet) {
+    --width: 100%;
+    --height: 100%;
+    --border-radius: 0;
+  }
+  ion-app {
+    max-width: 27rem;
+    margin: 0 auto;
+    box-shadow: var(--rk-shadow-raised);
+  }
+}
 .page {
   display: flex;
   flex-direction: column;
