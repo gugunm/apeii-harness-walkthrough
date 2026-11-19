@@ -234,6 +234,7 @@ ion-badge.rk-badge,
 
 /* Segment */
 ion-segment.rk-segment {
+  box-sizing: border-box;
   --background: var(--rk-primary-tint);
   min-height: 2.5rem;
   padding: 0.25rem;
@@ -412,6 +413,9 @@ ion-header.rk-header--center ion-button.rk-btn {
 ion-header.rk-header--center ion-buttons[slot='start'] ion-button.rk-btn {
   --color: var(--rk-text-muted);
   font-weight: 400;
+}
+ion-header.rk-header--center ion-buttons[slot='start'] ion-button.rk-btn::part(native) {
+  color: var(--rk-text-muted);
 }
 ion-header.rk-header.rk-header--center ion-buttons {
   position: relative;
@@ -1009,6 +1013,9 @@ ion-toast.rk-toast::part(button) {
 
 /* Bottom sheet */
 ion-modal.rk-sheet {
+  /* Ionic turns modals into a 600 x 500 dialog on wide screens; a sheet always spans its parent. */
+  --width: 100%;
+  --max-width: 100%;
   --background: var(--rk-surface);
   --border-radius: var(--rk-radius-lg) var(--rk-radius-lg) 0 0;
   --box-shadow: var(--rk-shadow-raised);
