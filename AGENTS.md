@@ -64,9 +64,23 @@ Coding conventions live in `docs/rules/`, not here. Read the file for the area y
 ## Docs index
 
 - [docs/plan/PRD.md](docs/plan/PRD.md): product requirements, scope, tech stack
+- [docs/plan/user-stories.md](docs/plan/user-stories.md): stories and acceptance criteria
+- [docs/plan/data-model.md](docs/plan/data-model.md): tables and rules
+- [docs/plan/screens.md](docs/plan/screens.md): screens and flows
+- [docs/plan/build-plan.md](docs/plan/build-plan.md): ordered milestones and tickets
 - [docs/rules/](docs/rules/README.md): architecture, backend, frontend, packages
 - [docs/decision/](docs/decision/README.md): engineering decisions
 - [docs/product/](docs/product/README.md): product decisions
+
+## Build one milestone at a time
+
+Work follows [docs/plan/build-plan.md](docs/plan/build-plan.md).
+
+- Work on one milestone only: the first one that is not done. Do its tickets in order.
+- A ticket is done only when its "Done when" check runs and passes. Show the output.
+- Stop after each milestone and wait for the user to confirm before starting the next one.
+- Don't build ahead: no tables, routes, tools or screens for a later milestone, even "while you're there".
+- If a ticket is blocked or the plan looks wrong, stop and ask. Don't skip or reorder tickets on your own.
 
 ## Don'ts
 

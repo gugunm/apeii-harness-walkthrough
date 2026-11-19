@@ -188,3 +188,11 @@
 - add the stories and expand the agent tools
 
 - raise tool routing eval cases to 13. if its primary, do it. but, dont make project too complex.
+
+- next, create me screens and flows in docs/plan/screens.md (screen list and navigation; per screen what it shows, what the user can do, empty/loading/error states; rough sketches)
+
+- write the ordered milestones @docs/plan/build-plan.md (small sequential tickets, each ending in something runnable: setup/auth/family, bills create/list/pay, bill reminders, expense log, calendar). as simple as possible, append other items not written yet.
+
+- add a concern to the agent to do one milestone at a time.
+
+- i renamed the prd to PRD.md
