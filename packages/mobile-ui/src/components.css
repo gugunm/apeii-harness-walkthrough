@@ -122,6 +122,20 @@ ion-button.rk-btn--text {
   font-size: 1.5rem;
   color: var(--rk-text-muted);
 }
+.rk-field__action {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--rk-touch);
+  height: var(--rk-touch);
+  margin-inline-end: calc(var(--rk-space-2) * -1);
+  padding: 0;
+  border: 0;
+  border-radius: var(--rk-radius-full);
+  background: none;
+  cursor: pointer;
+}
 .rk-field__picker {
   width: 100%;
   justify-content: space-between;
@@ -684,8 +698,10 @@ ion-item-sliding + ion-item-sliding ion-item.rk-row {
   align-items: flex-start;
 }
 .rk-bubble {
-  padding: var(--rk-space-3) var(--rk-space-4);
+  padding: 10px 14px;
   overflow-wrap: anywhere;
+  font-size: 0.9375rem;
+  line-height: 1.25rem;
 }
 .rk-bubble--user {
   max-width: 80%;
@@ -794,8 +810,8 @@ ion-item-sliding + ion-item-sliding ion-item.rk-row {
 .rk-composer {
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 10px var(--rk-space-3);
+  gap: var(--rk-space-1);
+  padding: 10px var(--rk-space-2);
   background: var(--rk-surface);
   border-top: 1px solid var(--rk-divider);
 }
@@ -807,6 +823,7 @@ ion-item-sliding + ion-item-sliding ion-item.rk-row {
   --background: var(--rk-background);
   --placeholder-color: var(--rk-text-muted);
   --placeholder-opacity: 1;
+  --highlight-height: 0;
   flex: 1;
   min-height: 2.75rem;
   max-height: 7.5rem;
@@ -818,10 +835,14 @@ ion-item-sliding + ion-item-sliding ion-item.rk-row {
   font-size: 0.9375rem;
   line-height: 1.25rem;
 }
-/* 48 px hit area, pulled in so the bar stays 64 px high like the design */
+/* 40 x 48 px hit area, pulled in so the bar stays 64 px high like the design */
+.rk-composer__input .native-textarea:focus {
+  outline: none;
+  box-shadow: none;
+}
 .rk-composer__btn {
   flex: none;
-  width: var(--rk-touch);
+  width: 2.5rem;
   height: var(--rk-touch);
   margin: -2px 0;
   --padding-start: 0;
@@ -847,19 +868,29 @@ ion-item-sliding + ion-item-sliding ion-item.rk-row {
   flex-direction: column;
   align-items: flex-start;
   gap: var(--rk-space-3);
+  box-sizing: border-box;
   width: min(100%, 22rem);
+  max-width: 100%;
+  min-width: 0;
   padding: var(--rk-space-4);
+  overflow-wrap: anywhere;
   background: var(--rk-surface);
   border-radius: var(--rk-radius-lg);
   box-shadow: var(--rk-shadow-card);
 }
 .rk-proposal ion-button {
   width: 100%;
+  margin: 0;
 }
 .rk-proposal__head {
   display: flex;
   align-items: center;
   gap: var(--rk-space-3);
+  min-width: 0;
+  max-width: 100%;
+}
+.rk-proposal__head > div {
+  min-width: 0;
 }
 .rk-proposal__head h3,
 .rk-proposal__summary {
@@ -878,11 +909,13 @@ ion-item-sliding + ion-item-sliding ion-item.rk-row {
 }
 .rk-proposal__items li {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
+  min-width: 0;
   gap: var(--rk-space-2);
 }
 .rk-proposal__items ion-icon {
   flex: none;
+  margin-top: 0.125rem;
   color: var(--rk-text-muted);
 }
 
@@ -1049,9 +1082,10 @@ ion-modal.rk-sheet::part(handle) {
   gap: 10px;
 }
 .rk-brand__word {
-  font: 400 2.125rem/1.25 var(--rk-font-serif);
+  font: 400 2.125rem/1.1 var(--rk-font-serif);
   color: var(--rk-text);
 }
 .rk-brand__tagline {
+  margin-top: -0.25rem;
   color: var(--rk-text-muted);
 }
