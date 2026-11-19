@@ -1,0 +1,134 @@
+/* Rukun mobile tokens. Names follow docs/plan/design-system.md and Rukun.pen variables.
+   Fonts are not loaded here: the app must load "DM Sans" (400, 500, 600) and "DM Serif Display" (400). */
+
+:root {
+  --rk-brand: #f2704e;
+  --rk-primary: #c44d2b;
+  --rk-primary-text: #a63e20;
+  --rk-primary-tint: #fde7df;
+  --rk-on-primary: #ffffff;
+  --rk-background: #fff8f3;
+  --rk-surface: #ffffff;
+  --rk-text: #1f1f1f;
+  --rk-text-muted: #666666;
+  --rk-outline: #8a8a8a;
+  --rk-divider: #ede3dc;
+  --rk-success: #1e6b34;
+  --rk-success-tint: #e6f4ea;
+  --rk-warning: #8a5300;
+  --rk-warning-tint: #fff1d6;
+  --rk-danger: #b3261e;
+  --rk-danger-tint: #fde4e1;
+
+  --rk-font-serif: 'DM Serif Display', Georgia, serif;
+  --rk-font-sans: 'DM Sans', system-ui, sans-serif;
+
+  --rk-space-1: 0.25rem;
+  --rk-space-2: 0.5rem;
+  --rk-space-3: 0.75rem;
+  --rk-space-4: 1rem;
+  --rk-space-6: 1.5rem;
+  --rk-space-8: 2rem;
+
+  --rk-radius-sm: 8px;
+  --rk-radius-md: 12px;
+  --rk-radius-lg: 16px;
+  --rk-radius-full: 999px;
+
+  --rk-shadow-card: 0 2px 8px rgba(84, 48, 30, 0.08);
+  --rk-shadow-raised: 0 6px 20px rgba(84, 48, 30, 0.12);
+
+  --rk-touch: 3rem;
+
+  --ion-font-family: var(--rk-font-sans);
+  --ion-background-color: var(--rk-background);
+  --ion-text-color: var(--rk-text);
+
+  --ion-color-primary: #c44d2b;
+  --ion-color-primary-rgb: 196, 77, 43;
+  --ion-color-primary-contrast: #ffffff;
+  --ion-color-primary-contrast-rgb: 255, 255, 255;
+  --ion-color-primary-shade: #a63e20;
+  --ion-color-primary-tint: #cb5f40;
+
+  --ion-color-success: #1e6b34;
+  --ion-color-success-rgb: 30, 107, 52;
+  --ion-color-success-contrast: #ffffff;
+  --ion-color-success-contrast-rgb: 255, 255, 255;
+  --ion-color-success-shade: #1a5e2e;
+  --ion-color-success-tint: #35794a;
+
+  --ion-color-warning: #8a5300;
+  --ion-color-warning-rgb: 138, 83, 0;
+  --ion-color-warning-contrast: #ffffff;
+  --ion-color-warning-contrast-rgb: 255, 255, 255;
+  --ion-color-warning-shade: #794900;
+  --ion-color-warning-tint: #96631a;
+
+  --ion-color-danger: #b3261e;
+  --ion-color-danger-rgb: 179, 38, 30;
+  --ion-color-danger-contrast: #ffffff;
+  --ion-color-danger-contrast-rgb: 255, 255, 255;
+  --ion-color-danger-shade: #9e211a;
+  --ion-color-danger-tint: #bb3b34;
+}
+
+/* Type tokens as classes. Sizes in rem so system font scaling works. */
+.rk-type-display {
+  font: 400 2rem/2.5rem var(--rk-font-serif);
+}
+.rk-type-title-lg {
+  font: 400 1.75rem/2.25rem var(--rk-font-serif);
+}
+.rk-type-title {
+  font: 400 1.375rem/1.75rem var(--rk-font-serif);
+}
+.rk-type-section {
+  font: 400 1.125rem/1.5rem var(--rk-font-serif);
+}
+.rk-type-heading {
+  font: 600 1.125rem/1.5rem var(--rk-font-sans);
+}
+.rk-type-body {
+  font: 400 1rem/1.5rem var(--rk-font-sans);
+}
+.rk-type-body-sm {
+  font: 400 0.875rem/1.25rem var(--rk-font-sans);
+}
+.rk-type-label {
+  font: 600 0.875rem/1.25rem var(--rk-font-sans);
+}
+.rk-type-caption {
+  font: 500 0.75rem/1rem var(--rk-font-sans);
+}
+.rk-type-amount {
+  font: 600 1.125rem/1.5rem var(--rk-font-sans);
+  font-variant-numeric: tabular-nums;
+}
+
+/* One visible focus rule for every interactive element (WCAG 2.4.7). */
+.rk-focusable:focus-visible,
+ion-button.rk-btn:focus-visible,
+ion-tab-button:focus-visible {
+  outline: 2px solid var(--rk-primary);
+  outline-offset: 2px;
+}
+
+.rk-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rk-anim {
+    animation: none !important;
+    transition: none !important;
+  }
+}
