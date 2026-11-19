@@ -97,7 +97,7 @@ export type ExamplePromptProps = {
 /** Empty chat: tapping sends the prompt. */
 export function ExamplePrompt({ icon, children, onPress }: ExamplePromptProps) {
   return (
-    <button type="button" className="rk-prompt rk-focusable rk-type-body" onClick={onPress}>
+    <button type="button" className="rk-prompt rk-focusable" onClick={onPress}>
       <IonIcon icon={icon} aria-hidden="true" />
       {children}
     </button>

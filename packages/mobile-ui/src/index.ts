@@ -28,6 +28,7 @@ export {
   type ProposalItem,
   type UploadBubbleProps,
 } from './components/chat'
+export { DetailHeader, type DetailHeaderProps } from './components/detail-header'
 export { Fab, type FabProps } from './components/fab'
 export {
   EmptyState,

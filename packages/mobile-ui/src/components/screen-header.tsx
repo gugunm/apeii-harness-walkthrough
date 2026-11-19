@@ -11,12 +11,17 @@ export type ScreenHeaderProps = {
   start?: ReactNode
   /** Right slot, for example Approve, or an icon button. */
   end?: ReactNode
+  /** Centers the title, for modals with Cancel and Save buttons. */
+  centered?: boolean
 }
 
 /** Toolbar: serif page title (a real h1), optional subtitle, back arrow or start and end slots. */
-export function ScreenHeader({ title, subtitle, onBack, start, end }: ScreenHeaderProps) {
+export function ScreenHeader({ title, subtitle, onBack, start, end, centered }: ScreenHeaderProps) {
   return (
-    <IonHeader className="rk-header" translucent={false}>
+    <IonHeader
+      className={centered ? 'rk-header rk-header--center' : 'rk-header'}
+      translucent={false}
+    >
       <IonToolbar>
         {(onBack || start) && (
           <IonButtons slot="start">

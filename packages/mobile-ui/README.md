@@ -24,7 +24,7 @@ Fonts needed: DM Sans 400, 500, 600 and DM Serif Display 400. Components are pre
 | Forms      | `TextField`, `PickerField` (date and select, opens a sheet)                                                  |
 | Display    | `Badge`, `Avatar`, `IconTile`, `ProgressBar`, `Card`, `Logo`, `Brand`                                        |
 | Lists      | `ListSection`, `ListGroup`, `ListRow`, `DetailRow`, `SwipeRow`, `TaskCheck`, `SkeletonList`                  |
-| Navigation | `ScreenHeader`, `TabBar`                                                                                     |
+| Navigation | `ScreenHeader`, `DetailHeader`, `TabBar`                                                                     |
 | Chat       | `ChatBubble`, `TypingIndicator`, `Citation`, `UploadBubble`, `ProposalCard`, `ExamplePrompt`, `ChatComposer` |
 | Feedback   | `Toast`, `OfflineBanner`, `EmptyState` (also for load errors), `StepChecklist`                               |
 | Sheets     | `BottomSheet`, `SheetRow`, `ConfirmSheet`                                                                    |

@@ -228,18 +228,27 @@ ion-segment.rk-segment {
 ion-segment.rk-segment ion-segment-button {
   --color: var(--rk-text-muted);
   --color-checked: var(--rk-primary-text);
+  --color-hover: var(--rk-text-muted);
   --indicator-color: var(--rk-surface);
-  --indicator-box-shadow: var(--rk-shadow-card);
+  --indicator-box-shadow: none;
   --border-radius: 9px;
+  --border-width: 0;
+  --background-hover: transparent;
+  --background-focused: transparent;
+  --ripple-color: transparent;
   min-height: 2rem;
   min-width: 0;
   text-transform: none;
   letter-spacing: 0;
 }
-ion-segment.rk-segment ion-segment-button.segment-button-checked ion-label {
-  text-decoration: underline;
-  text-underline-offset: 4px;
-  text-decoration-thickness: 2px;
+/* Selected segment is a white rounded pill filling the button, not Material's bottom line. */
+ion-segment.rk-segment ion-segment-button::part(indicator) {
+  padding: 0;
+  height: 100%;
+}
+ion-segment.rk-segment ion-segment-button::part(indicator-background) {
+  height: 100%;
+  border-radius: 9px;
 }
 
 /* Toggle */
@@ -368,6 +377,32 @@ ion-header.rk-header ion-title {
   padding: 0;
   text-align: left;
 }
+ion-header.rk-header.rk-header--center ion-title {
+  position: absolute;
+  inset: 0;
+  padding: 0 5rem;
+  text-align: center;
+  justify-content: center;
+  pointer-events: none;
+}
+/* Modal toolbar (M1, M2, M3): white bar, 18 px serif title, muted Cancel, coral Save */
+ion-header.rk-header.rk-header--center ion-toolbar {
+  --background: var(--rk-surface);
+}
+ion-header.rk-header--center .rk-header__title {
+  font: 400 1.125rem/1.5625rem var(--rk-font-serif);
+}
+ion-header.rk-header--center ion-button.rk-btn {
+  font-size: 0.9375rem;
+}
+ion-header.rk-header--center ion-buttons[slot='start'] ion-button.rk-btn {
+  --color: var(--rk-text-muted);
+  font-weight: 400;
+}
+ion-header.rk-header.rk-header--center ion-buttons {
+  position: relative;
+  z-index: 1;
+}
 .rk-header__title {
   margin: 0;
   color: var(--rk-text);
@@ -381,6 +416,58 @@ ion-header.rk-header ion-title {
   --color: var(--rk-text);
   min-width: var(--rk-touch);
   min-height: var(--rk-touch);
+}
+
+/* Detail header (D1, D2): 24 px dark icons, 16 px from the edge, 48 px hit areas */
+ion-header.rk-dheader ion-toolbar {
+  --padding-start: 4px;
+  --padding-end: 4px;
+}
+ion-header.rk-dheader ion-button {
+  --color: var(--rk-text);
+  min-width: var(--rk-touch);
+  min-height: var(--rk-touch);
+  margin: 0;
+  --padding-start: 0;
+  --padding-end: 0;
+}
+ion-header.rk-dheader ion-button::part(native) {
+  color: var(--rk-text);
+}
+ion-header.rk-dheader ion-button ion-icon {
+  font-size: 1.25rem;
+  color: var(--rk-text);
+}
+.rk-dheader__block {
+  display: flex;
+  flex-direction: column;
+  gap: var(--rk-space-1);
+  padding: 0 var(--rk-space-4) var(--rk-space-4);
+  background: var(--rk-background);
+}
+.rk-dheader__title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  font: 400 1.5rem/2rem var(--rk-font-serif);
+  color: var(--rk-text);
+}
+.rk-dheader__title ion-icon {
+  flex: none;
+  font-size: 1.125rem;
+  color: var(--rk-text-muted);
+}
+.rk-dheader__sub {
+  margin: 0;
+}
+.rk-dheader__sub--primary {
+  font: 600 1rem/1.3125rem var(--rk-font-sans);
+  color: var(--rk-primary-text);
+}
+.rk-dheader__sub--muted {
+  font: 400 0.8125rem/1.0625rem var(--rk-font-sans);
+  color: var(--rk-text-muted);
 }
 
 /* Tab bar */
@@ -435,9 +522,35 @@ ion-card.rk-card {
 .rk-section {
   padding-top: var(--rk-space-6);
 }
+.rk-section__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--rk-space-2);
+  margin-bottom: var(--rk-space-2);
+}
 .rk-section__title {
-  margin: 0 0 var(--rk-space-2);
+  margin: 0;
   color: var(--rk-text);
+}
+.rk-section__action {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--rk-space-1);
+  min-height: 2rem;
+  padding: 0 var(--rk-space-3);
+  border: 0;
+  border-radius: var(--rk-radius-sm);
+  background: var(--rk-primary-tint);
+  color: var(--rk-primary-text);
+  font-family: var(--rk-font-sans);
+  cursor: pointer;
+}
+.rk-section__action::after {
+  content: '';
+  position: absolute;
+  inset: -0.5rem 0;
 }
 ion-item.rk-row {
   --background: var(--rk-surface);
@@ -455,6 +568,23 @@ ion-item.rk-row ion-label {
 ion-item.rk-row + ion-item.rk-row,
 ion-item-sliding + ion-item-sliding ion-item.rk-row {
   border-top: 1px solid var(--rk-divider);
+}
+.rk-row__head {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  color: var(--rk-text-muted);
+  font-size: 0.9375rem;
+}
+.rk-flat ion-item.rk-row {
+  --background: transparent;
+  --padding-start: 0;
+  --inner-padding-end: 0;
+  --min-height: 4rem;
+}
+.rk-flat ion-item.rk-row + ion-item.rk-row {
+  border-top: 0;
 }
 .rk-row__title {
   display: block;
@@ -494,6 +624,8 @@ ion-item-sliding + ion-item-sliding ion-item.rk-row {
 }
 .rk-detail__value {
   color: var(--rk-text);
+  font-size: 0.9375rem;
+  font-weight: 600;
   text-align: right;
 }
 
@@ -638,11 +770,12 @@ ion-item-sliding + ion-item-sliding ion-item.rk-row {
 .rk-prompt {
   display: flex;
   align-items: center;
-  gap: var(--rk-space-3);
+  gap: 10px;
   width: 100%;
   min-height: var(--rk-touch);
-  margin-bottom: var(--rk-space-2);
-  padding: var(--rk-space-3) var(--rk-space-4);
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  padding: var(--rk-space-3) 14px;
   background: var(--rk-primary-tint);
   border: 0;
   border-radius: var(--rk-radius-md);
@@ -660,36 +793,42 @@ ion-item-sliding + ion-item-sliding ion-item.rk-row {
 /* Composer */
 .rk-composer {
   display: flex;
-  align-items: flex-end;
-  gap: var(--rk-space-2);
-  padding: var(--rk-space-2) var(--rk-space-3);
+  align-items: center;
+  gap: 10px;
+  padding: 10px var(--rk-space-3);
   background: var(--rk-surface);
   border-top: 1px solid var(--rk-divider);
 }
 .rk-composer__input {
-  --padding-start: var(--rk-space-3);
-  --padding-end: var(--rk-space-3);
-  --padding-top: 0.75rem;
-  --padding-bottom: 0.75rem;
+  --padding-start: 14px;
+  --padding-end: 14px;
+  --padding-top: 0.6875rem;
+  --padding-bottom: 0.6875rem;
   --background: var(--rk-background);
   --placeholder-color: var(--rk-text-muted);
   --placeholder-opacity: 1;
   flex: 1;
-  min-height: var(--rk-touch);
+  min-height: 2.75rem;
   max-height: 7.5rem;
   margin: 0;
   overflow-y: auto;
   background: var(--rk-background);
   border: 1px solid var(--rk-outline);
   border-radius: var(--rk-radius-md);
+  font-size: 0.9375rem;
+  line-height: 1.25rem;
 }
+/* 48 px hit area, pulled in so the bar stays 64 px high like the design */
 .rk-composer__btn {
   flex: none;
   width: var(--rk-touch);
   height: var(--rk-touch);
-  margin: 0;
+  margin: -2px 0;
   --padding-start: 0;
   --padding-end: 0;
+}
+/* Icon-only IonButton scales the icon to 1.8em of the button font; pin it to 24 px. */
+.rk-composer__btn ion-icon {
   font-size: 1.5rem;
 }
 .rk-composer__btn--ready {
@@ -697,6 +836,9 @@ ion-item-sliding + ion-item-sliding ion-item.rk-row {
 }
 .rk-composer__btn--empty {
   --color: var(--rk-outline);
+}
+.rk-composer__btn[aria-label^='Attach'] {
+  --color: var(--rk-text-muted);
 }
 
 /* Proposal card */
