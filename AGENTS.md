@@ -2,6 +2,57 @@
 
 Constraints for anyone (human or AI) changing this codebase.
 
+## What Rukun is
+
+- Open-source (MIT), self-hostable mobile app for iOS and Android that keeps a family organized.
+- Turns chat messages and photos of school letters or bills into tasks and reminders.
+- Answers questions from the family's own documents, citing the source or saying "I don't know". Full scope: [docs/plan/PRD.md](docs/plan/PRD.md).
+
+## Tech stack
+
+Details and status of each item: PRD section 08 ([docs/plan/PRD.md](docs/plan/PRD.md)).
+
+- Monorepo: pnpm workspaces, TypeScript, ESM, oxlint + oxfmt.
+- Mobile (`apps/mobile`, not scaffolded yet): React + Vite, Ionic React, Capacitor.
+- Web (`apps/platform`): React, Vite, TanStack Router, Tailwind, `@apeii/ui`.
+- API (`apps/api`): Hono, zod, better-auth.
+- Data: Postgres (Docker Compose) + Drizzle (`@apeii/db`), Qdrant for RAG vectors (planned).
+- Agent: anvia.dev (`@anvia/core`, OpenAI adapter), configured by `harness.config.ts` and `prompts/system.md`.
+- Tracing: Lens (`lens/`, `@apeii/observability`).
+
+## Run, test, lint
+
+Run from the repo root with pnpm.
+
+```sh
+pnpm install
+pnpm db:up                       # Postgres in Docker
+pnpm --filter api dev            # API
+pnpm --filter platform dev       # web app
+pnpm runner:run                  # run the agent from the CLI
+pnpm lens:up                     # Lens tracing (needs lens/.env)
+pnpm lint                        # oxlint
+pnpm format                      # oxfmt
+```
+
+- There is no unit test setup yet. Evals (`pnpm eval`) are planned, see PRD section 06.
+- Database changes: `pnpm --filter @apeii/db db:generate` then `db:migrate`.
+
+## Folder structure
+
+```
+apps/api        Hono backend, modules in src/module/:name/{router,schema,service}.ts
+apps/platform   web app, pages in src/routes/, features in src/module/:name/
+apps/mobile     mobile app (planned)
+packages/       shared @apeii/* libraries: agents, db, observability, plugins-client, ui
+plugins/        agent tool plugins (manifest.json + entry)
+prompts/        system prompt (markdown)
+tooling/        custom oxlint plugins
+docs/           rules, decision, product, plan
+```
+
+Coding conventions live in `docs/rules/`, not here. Read the file for the area you change before editing.
+
 ## Docs are the source of truth
 
 - Before changing code, read the matching file in `docs/rules/` (`backend.md`, `frontend.md`, `packages.md`, `architecture.md`). Follow it.
@@ -10,15 +61,29 @@ Constraints for anyone (human or AI) changing this codebase.
 - A rule change, a new engineering decision, or a new product decision must be written to `docs/` in the same change. Use the next sequential number `xxxx-meaningfulname.md`. Never edit an accepted decision to reverse it; add a new one and mark the old one superseded.
 - Do not duplicate docs content here or in code comments. Link to it.
 
-## Constraints
+## Docs index
 
-- Keep it pragmatic and dead simple. No abstraction, config, or layer without a second real use.
-- Follow the module-driven layout. Do not add technical-layer folders (`services/`, `utils/`, `controllers/`) at the top of an app.
-- Apps never import from other apps. Packages never import from apps.
-- Validate all external input with zod at the API boundary.
-- Do not edit generated files (`routeTree.gen.ts`).
-- Add dependencies to the workspace that uses them, not the root, except root tooling.
-- Do not add a dependency for something a few lines or the standard library can do.
+- [docs/plan/PRD.md](docs/plan/PRD.md): product requirements, scope, tech stack
+- [docs/rules/](docs/rules/README.md): architecture, backend, frontend, packages
+- [docs/decision/](docs/decision/README.md): engineering decisions
+- [docs/product/](docs/product/README.md): product decisions
+
+## Don'ts
+
+- Don't add AI features, agent tools, models or prompts beyond what the PRD scopes. Ask first.
+- Don't add a package or dependency without asking. Never add one for something a few lines or the standard library can do.
+- Don't build anything listed under "We will not build" in the PRD (store release, web dashboard, payments, calendar sync, voice, medical documents, hosted SaaS).
+- Don't add an abstraction, config or layer without a second real use.
+- Don't add technical-layer folders (`services/`, `utils/`, `controllers/`) at the top of an app.
+- Don't import from another app. Packages never import from apps.
+- Don't use `@apeii/ui` in `apps/mobile`; it stays for the web app. Don't remove it.
+- Don't trust external input: validate it with zod at the API boundary.
+- Don't query or return data without the `family_id` filter once family data exists. Never leak data across families or into logs.
+- Don't edit generated files (`routeTree.gen.ts`).
+- Don't add dependencies to the root, except root tooling. Add them to the workspace that uses them.
+- Don't use nested ternaries or conditional spreads (see `docs/rules/architecture.md`).
+- Don't edit an accepted decision to reverse it. Add a new one.
+- Don't commit or push unless asked.
 
 ## Before finishing
 

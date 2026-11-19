@@ -160,3 +160,31 @@
     - no condiitonal spread operator
 
     please commit first before change everything.
+
+- tidy up the PRD file in @docs/plan/PRD.md
+
+- now, detail the tech stack section. if the stack existed in this project, write it in tech stack items. i will develop the mobile app in /apps/mobile
+
+- add capacitor as mobile app framework
+
+- use ionic react, update the PRD and add a decision doc. the @apeii/ui use for web app later, dont remove it.
+
+- complete the @AGENTS.md as follow: what Rukun is in 3 lines, the tech stack, how to run/test/lint, folder structure and coding conventions, links to other docs, explicit donts such as "dont add AI features" and "dont add packages without asking".
+
+- now, help me write the user stories in @docs/plan/user-stories.md refer to the @docs/plan/prd.md (what to build and when its done; one story per behavior with testable acceptance criteria, e.g. recurring bill with due day 31 and 08:00 WIB reminders)
+
+- review the @docs/plan/user-stories.md
+
+- go ahead (apply the user-stories review fixes)
+
+- children can upload for context needed, example for reciept (permissions table in user-stories.md)
+
+- upload mean is uploading docs/image in chat so dont need approval, isnt it?
+
+- write the detail for data model in @docs/plan/data-model.md tables & rules (users, families, family_members, bills, bill_payments, expenses, categories, events; field types, relations, family_id on every record; visibility shared/private; postgres main db, qdrant RAG vector db). as simple as possible, tell me what to append.
+
+- add the proposed tables and update the PRD scope
+
+- add the stories and expand the agent tools
+
+- raise tool routing eval cases to 13. if its primary, do it. but, dont make project too complex.
