@@ -17,7 +17,7 @@ export function ChatBubble({ from, children, failed = false, onRetry }: ChatBubb
   return (
     <div className={`rk-msg rk-msg--${from}`}>
       <div className={`rk-bubble rk-bubble--${from} rk-type-body`}>
-        <span className="rk-sr-only">{from === 'user' ? 'You: ' : 'Rukun: '}</span>
+        <span className="rk-sr-only">{from === 'user' ? 'You: ' : 'Kinora: '}</span>
         {children}
       </div>
       {failed && (
@@ -42,7 +42,7 @@ export function TypingIndicator() {
         <span className="rk-typing__dot rk-anim" />
         <span className="rk-typing__dot rk-anim" />
       </div>
-      <span className="rk-sr-only">Rukun is typing</span>
+      <span className="rk-sr-only">Kinora is typing</span>
     </div>
   )
 }

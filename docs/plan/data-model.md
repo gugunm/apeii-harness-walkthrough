@@ -1,4 +1,4 @@
-# Rukun MVP — Data model
+# Kinora MVP — Data model
 
 Source: [PRD.md](PRD.md), [user-stories.md](user-stories.md). Postgres is the main database (Drizzle, `@apeii/db`). Qdrant holds the RAG vectors. Postgres is the source of truth; Qdrant is an index that can be rebuilt from it.
 

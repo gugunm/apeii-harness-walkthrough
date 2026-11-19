@@ -1,8 +1,8 @@
-# Rukun MVP — PRD v3
+# Kinora MVP — PRD v3
 
 Nov 18, 2026 · @Gugun
 
-Rukun is an open-source mobile app for iOS and Android that keeps families organized. It turns chat messages and photos of school letters or bills into tasks and reminders, and answers questions from a family's own documents. It is built with [anvia.dev](http://anvia.dev), MIT-licensed and self-hostable, so a family's data stays on a server they control. One server can host several families (for example relatives or test families); their data is kept apart by `family_id`.
+Kinora is an open-source mobile app for iOS and Android that keeps families organized. It turns chat messages and photos of school letters or bills into tasks and reminders, and answers questions from a family's own documents. It is built with [anvia.dev](http://anvia.dev), MIT-licensed and self-hostable, so a family's data stays on a server they control. One server can host several families (for example relatives or test families); their data is kept apart by `family_id`.
 
 ## 01 Problem + user
 
@@ -21,8 +21,8 @@ _Assumption to check with test families: this admin work takes about 1–2 hours
 | Trigger (what starts a run)                                                                                   | Handled by                  | Output (what comes out)                                                                                                                                                                                                   |
 | ------------------------------------------------------------------------------------------------------------- | --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Photo or PDF sent in chat by any family member (camera or file picker), e.g. a school letter, bill or receipt | Document Intake workflow    | The doc is saved to the knowledge base right away. If it has action items, a parent gets a proposal card ("Trip 5 Dec · pay Rp150k by 1 Dec") with Approve / Edit buttons; once approved, tasks and reminders are created |
-| Chat message in the app, e.g. "remind Dika to take out the trash every Monday"                                | Rukun agent                 | Task created and assigned; it shows in the task list, with a confirmation reply                                                                                                                                           |
-| Question in chat, e.g. "when does school end?"                                                                | Rukun agent + RAG           | Answer with the source doc cited, or "I don't know"                                                                                                                                                                       |
+| Chat message in the app, e.g. "remind Dika to take out the trash every Monday"                                | Kinora agent                | Task created and assigned; it shows in the task list, with a confirmation reply                                                                                                                                           |
+| Question in chat, e.g. "when does school end?"                                                                | Kinora agent + RAG          | Answer with the source doc cited, or "I don't know"                                                                                                                                                                       |
 | Scheduled time                                                                                                | Reminder scheduler (no LLM) | Push notification to the assigned family members                                                                                                                                                                          |
 
 ## 03 Workflow + agent
@@ -42,7 +42,7 @@ Fixed steps; the LLM does work inside a step but never chooses the next step.
 | 5   | Ask the parent to approve (`requiresApproval`, run suspends)  | Human gate             |
 | 6   | Create tasks, reminders, bills, events or expenses            | Fixed code             |
 
-### Agent: Rukun Assistant
+### Agent: Kinora Assistant
 
 It handles any chat message in the app. The agent decides which tool to call (or none), with which arguments, and when it is done (`maxTurns` = 6).
 
@@ -51,7 +51,7 @@ It handles any chat message in the app. The agent decides which tool to call (or
 
 ### Family records
 
-Besides tasks and reminders, Rukun records **bills** (once or monthly, with paid periods), **expenses** (for example from a receipt) and **events** (for example a school trip). They come from chat (agent tools) or from Document Intake (expenses from receipts right away; bills and events after approval), are scoped by `family_id`, and are `shared` or `private`. Recording only: no payment processing, budgets or reports. Tables: [data-model.md](data-model.md).
+Besides tasks and reminders, Kinora records **bills** (once or monthly, with paid periods), **expenses** (for example from a receipt) and **events** (for example a school trip). They come from chat (agent tools) or from Document Intake (expenses from receipts right away; bills and events after approval), are scoped by `family_id`, and are `shared` or `private`. Recording only: no payment processing, budgets or reports. Tables: [data-model.md](data-model.md).
 
 ## 04 RAG data
 
@@ -70,14 +70,14 @@ That's about 40 sources, a mix of anonymized samples (shipped in the repo for de
 
 ## 05 MCP
 
-**Choice: Producer, a server we build.** Rukun exposes each family's data through its own MCP server (`@anvia/mcp`), so any MCP client (Claude Desktop, another agent) can use it.
+**Choice: Producer, a server we build.** Kinora exposes each family's data through its own MCP server (`@anvia/mcp`), so any MCP client (Claude Desktop, another agent) can use it.
 
-|                 | Producer (chosen)                                                | Consumer (later)                                                  |
-| --------------- | ---------------------------------------------------------------- | ----------------------------------------------------------------- |
-| What            | Rukun MCP server                                                 | The Rukun agent uses an external server, e.g. Google Calendar MCP |
-| Tools           | `list_tasks`, `add_task`, `search_family_knowledge`              | Read and write calendar events                                    |
-| Auth            | Per-family token                                                 | Google OAuth                                                      |
-| Why now / later | We own both ends and reuse the bot's tools; no third-party setup | Useful for two-way calendar sync, but adds OAuth work             |
+|                 | Producer (chosen)                                                | Consumer (later)                                                   |
+| --------------- | ---------------------------------------------------------------- | ------------------------------------------------------------------ |
+| What            | Kinora MCP server                                                | The Kinora agent uses an external server, e.g. Google Calendar MCP |
+| Tools           | `list_tasks`, `add_task`, `search_family_knowledge`              | Read and write calendar events                                     |
+| Auth            | Per-family token                                                 | Google OAuth                                                       |
+| Why now / later | We own both ends and reuse the bot's tools; no third-party setup | Useful for two-way calendar sync, but adds OAuth work              |
 
 ## 06 Evals + tracing
 
@@ -104,11 +104,11 @@ When a run goes wrong in testing, we add that case to the eval set.
 | Scope is too big to finish                                          | Build in this order: backend agent → app chat → RAG → workflow → MCP → evals. If time runs short, cut MCP write tools and `@anvia/durable` first |
 | API cost grows during testing                                       | A smaller, cheaper model for simple steps; cost per message tracked in Lens                                                                      |
 
-**We will not build (MVP):** App Store / Play Store release (test builds only), web dashboard, payment processing (no money moves through Rukun), budgets or spending reports, calendar sync (later, via MCP consumer), voice messages, medical documents, a hosted SaaS version (self-host only).
+**We will not build (MVP):** App Store / Play Store release (test builds only), web dashboard, payment processing (no money moves through Kinora), budgets or spending reports, calendar sync (later, via MCP consumer), voice messages, medical documents, a hosted SaaS version (self-host only).
 
 ## 08 Tech stack
 
-The repo is a pnpm workspace monorepo (`apps/*` deployables, `packages/*` shared `@apeii/*` libraries, consumed as TypeScript source). Status: **In repo** = already in this project, **New** = to add for Rukun. Rules for each part live in `docs/rules/`.
+The repo is a pnpm workspace monorepo (`apps/*` deployables, `packages/*` shared `@apeii/*` libraries, consumed as TypeScript source). Status: **In repo** = already in this project, **New** = to add for Kinora. Rules for each part live in `docs/rules/`.
 
 ### Monorepo + tooling
 
@@ -164,7 +164,7 @@ The app only talks to the backend API, so it stays a thin client. It does not us
 | Agent memory             | `@anvia/memory-drizzle`                                                                                                                                                                           | In repo |
 | Prompt + config          | `prompts/system.md`, `harness.config.ts` (see `docs/decision/0002-harness-config.md`)                                                                                                             | In repo |
 | Tools and plugins        | `packages/agents/src/tools`, `@apeii/plugins-client`, `plugins/`                                                                                                                                  | In repo |
-| Rukun tools              | `add_task`, `list_tasks`, `complete_task`, `add_reminder`, `list_reminders`, `add_bill`, `list_bills`, `pay_bill`, `add_expense`, `list_expenses`, `add_event`, `list_events`, `search_knowledge` | New     |
+| Kinora tools             | `add_task`, `list_tasks`, `complete_task`, `add_reminder`, `list_reminders`, `add_bill`, `list_bills`, `pay_bill`, `add_expense`, `list_expenses`, `add_event`, `list_events`, `search_knowledge` | New     |
 | Document Intake workflow | Fixed steps with a human approval gate                                                                                                                                                            | New     |
 | Durable runs             | `@anvia/durable`, so a run can suspend for approval                                                                                                                                               | New     |
 
@@ -204,7 +204,7 @@ The MVP is done when every row below can be shown in a live demo or a repo check
 | Agent               | Common requests (tasks, reminders, bills, expenses, events) handled in the app chat                              | Works for each of the 13 tools                                      |
 | Reminders           | Push notification arrives at the scheduled time                                                                  | Works on the Android test device                                    |
 | RAG                 | Answers cite their source; out-of-scope questions get "I don't know"                                             | 3 of 3 out-of-scope questions refused                               |
-| MCP                 | Claude Desktop connects to the Rukun MCP server and calls its tools                                              | ≥ 2 tools called successfully                                       |
+| MCP                 | Claude Desktop connects to the Kinora MCP server and calls its tools                                             | ≥ 2 tools called successfully                                       |
 | Evals               | 33-case set runs with one command; scores visible in Lens                                                        | Extraction ≥ 80% of fields, tool routing ≥ 85%, RAG ≥ 75%           |
 | Tracing             | Every step of a demo run is visible as a span in Lens                                                            | 100% of demo runs traced                                            |
 | Safety              | Queries never return another family's data                                                                       | 0 leaks in a two-family test                                        |

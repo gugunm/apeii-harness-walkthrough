@@ -7,7 +7,7 @@ export type LogoProps = {
   decorative?: boolean
 }
 
-/** Rukun logo: five family dots and a smile. Source of truth: docs/ui-design/logo/. */
+/** Kinora logo: five family dots and a smile. Source of truth: docs/ui-design/logo/. */
 export function Logo({ size = 100, variant = 'tile', decorative = false }: LogoProps) {
   return (
     <svg
@@ -15,7 +15,7 @@ export function Logo({ size = 100, variant = 'tile', decorative = false }: LogoP
       height={size}
       viewBox="0 0 200 200"
       role={decorative ? undefined : 'img'}
-      aria-label={decorative ? undefined : 'Rukun'}
+      aria-label={decorative ? undefined : 'Kinora'}
       aria-hidden={decorative || undefined}
       className="rk-logo"
     >
@@ -69,11 +69,11 @@ export type BrandProps = {
 }
 
 /** Logo tile, serif wordmark and tagline, stacked and centered (sign-in, sign-up). */
-export function Brand({ tagline = 'Keep your family organized' }: BrandProps) {
+export function Brand({ tagline = 'Life is better together' }: BrandProps) {
   return (
     <div className="rk-brand">
-      <Logo decorative />
-      <span className="rk-brand__word">Rukun</span>
+      <Logo decorative size={80} />
+      <span className="rk-brand__word">Kinora</span>
       <span className="rk-brand__tagline rk-type-body-sm">{tagline}</span>
     </div>
   )

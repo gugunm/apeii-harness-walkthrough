@@ -1,4 +1,4 @@
-# Rukun MVP — Build plan
+# Kinora MVP — Build plan
 
 Source: [PRD.md](PRD.md), [user-stories.md](user-stories.md), [data-model.md](data-model.md), [screens.md](screens.md).
 
@@ -24,7 +24,7 @@ Bills, expenses and events are added in chat, so the agent comes first.
 
 | #   | Ticket                                                                                     | Done when                                                                    |
 | --- | ------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------- |
-| 2.1 | API `module/chat`: send a message, run the Rukun agent (`@apeii/agents`), return reply     | `curl` a message and get a reply                                             |
+| 2.1 | API `module/chat`: send a message, run the Kinora agent (`@apeii/agents`), return reply    | `curl` a message and get a reply                                             |
 | 2.2 | Agent knows the caller: `family_id` and member passed to every tool; WIB "today" in prompt | Asking "what's today's date?" answers in WIB                                 |
 | 2.3 | Chat history saved per member                                                              | Two messages, then `GET` history returns both in order                       |
 | 2.4 | Lens tracing on every chat run                                                             | A chat run shows its generation and tool spans in Lens                       |

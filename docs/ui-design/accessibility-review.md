@@ -1,10 +1,10 @@
-# Accessibility audit: Rukun mobile design
+# Accessibility audit: Kinora mobile design
 
 **Standard:** WCAG 2.1 AA, with WCAG 2.2 differences noted | **Date:** 2026-11-19 | **Source:** `Rukun.pen` (21 screens and state frames), [design-system.md](../plan/design-system.md), [screens.md](../plan/screens.md)
 
 ## What WCAG AA is
 
-WCAG is the W3C's Web Content Accessibility Guidelines. Conformance has three levels: A (minimum), AA (the usual legal and policy target), AAA (strictest). AA means passing every A and AA success criterion. Rukun is a Capacitor app that renders web content, so WCAG applies directly. Mobile screen readers (TalkBack, VoiceOver) read the same accessibility tree.
+WCAG is the W3C's Web Content Accessibility Guidelines. Conformance has three levels: A (minimum), AA (the usual legal and policy target), AAA (strictest). AA means passing every A and AA success criterion. Kinora is a Capacitor app that renders web content, so WCAG applies directly. Mobile screen readers (TalkBack, VoiceOver) read the same accessibility tree.
 
 ## Method and limits
 
@@ -124,7 +124,7 @@ Target: TalkBack (Android) and VoiceOver (iOS). Names proposed; wording can chan
 
 | Element                    | Should be announced as                                           | Issue today                                                           |
 | -------------------------- | ---------------------------------------------------------------- | --------------------------------------------------------------------- |
-| Logo on A1                 | "Rukun" (image), or hidden when the wordmark is next to it       | Not specified. Do not read both.                                      |
+| Logo on A1                 | "Kinora" (image), or hidden when the wordmark is next to it      | Not specified. Do not read both.                                      |
 | Page title (serif)         | "Chat, heading level 1"                                          | Must be a real heading (F-12)                                         |
 | Section header ("Overdue") | "Overdue, heading level 2"                                       | Same                                                                  |
 | Tab                        | "Agenda, tab, 2 of 4, selected"                                  | `IonTabButton` gives this if labels are kept (F-01)                   |
@@ -132,8 +132,8 @@ Target: TalkBack (Android) and VoiceOver (iOS). Names proposed; wording can chan
 | Send button                | "Send message, button" (dimmed when empty)                       | Icon only, color changes to show empty (F-06)                         |
 | Composer input             | "Message, text field"                                            | Placeholder only (F-06)                                               |
 | User bubble                | "You: remind Dika to take out the trash, 14:02"                  | Sender not identified                                                 |
-| Agent bubble               | "Rukun: Done. Task for Dika…"                                    | Sender not identified                                                 |
-| Typing indicator           | "Rukun is typing" (polite)                                       | Visual only (F-08)                                                    |
+| Agent bubble               | "Kinora: Done. Task for Dika…"                                   | Sender not identified                                                 |
+| Typing indicator           | "Kinora is typing" (polite)                                      | Visual only (F-08)                                                    |
 | Not-sent marker            | "Message not sent. Retry, button"                                | Color and text, not announced (F-08)                                  |
 | Citation                   | "Source: School trip letter, button"                             | Small target, icon plus caption (F-03)                                |
 | Task check                 | "Return library book, due 17 Nov, not completed, checkbox"       | Needs role and state (F-06)                                           |

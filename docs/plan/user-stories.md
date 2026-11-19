@@ -1,4 +1,4 @@
-# Rukun MVP — User stories
+# Kinora MVP — User stories
 
 Source: [PRD.md](PRD.md). One story per behavior. A story is done when every acceptance criterion (AC) passes. Each AC is written so an agent or a test can check it.
 
@@ -63,7 +63,7 @@ As a parent, I can add family members so tasks can be assigned to them.
 
 ## 2. Tasks (agent, chat)
 
-All stories in this section are triggered from the app chat and handled by the Rukun agent. The agent has `maxTurns` = 6.
+All stories in this section are triggered from the app chat and handled by the Kinora agent. The agent has `maxTurns` = 6.
 
 ### S-10 Add a task by chat (P1, P2)
 
@@ -223,7 +223,7 @@ As a member, I can add an event and see what is coming.
 
 ## 5. Chat screen
 
-### S-25 Chat with the Rukun agent (P2)
+### S-25 Chat with the Kinora agent (P2)
 
 As a member, I can send a message and see the reply.
 
@@ -331,7 +331,7 @@ As a member, I get an honest answer when the app has nothing.
 
 ### S-50 Connect Claude Desktop to my family data (P5)
 
-As a parent, I can connect an MCP client to my family's Rukun server.
+As a parent, I can connect an MCP client to my family's Kinora server.
 
 - The server exposes `list_tasks`, `add_task` and `search_family_knowledge`.
 - Access needs a per-family token; a missing or wrong token is rejected and returns no data.
@@ -384,7 +384,7 @@ As a developer, I can measure quality with `pnpm eval`.
 
 ### S-80 Run from a clean clone (P6)
 
-As a self-hoster, I can run Rukun by following the README.
+As a self-hoster, I can run Kinora by following the README.
 
 - The repo has an MIT license, README, Docker Compose (API, Postgres, Lens), app build steps and sample data.
 - On a clean clone, following the README alone brings up the API, Postgres and Lens.

@@ -2,7 +2,7 @@
 
 Constraints for anyone (human or AI) changing this codebase.
 
-## What Rukun is
+## What Kinora is
 
 - Open-source (MIT), self-hostable mobile app for iOS and Android that keeps a family organized.
 - Turns chat messages and photos of school letters or bills into tasks and reminders.

@@ -1,4 +1,4 @@
-# Rukun mobile: developer handoff spec
+# Kinora mobile: developer handoff spec
 
 Handoff for `apps/mobile` (Ionic React, `mode="md"`, Capacitor). Source of the visuals: `Rukun.pen` (pen.dev). Source of intent: [screens.md](../plan/screens.md) and [design-system.md](../plan/design-system.md). This file does not repeat every token description. It tells you what to build, with which values, in which states, and where the design file and the docs disagree.
 
@@ -159,14 +159,14 @@ Common to every screen: pull to refresh on lists, shared loading, error and offl
 
 ### A1 Sign in, A2 Sign up, A3 Create family
 
-- Layout: vertical, gap 28, padding 40 24 24 24. Brand block (logo 100 × 100, `radius` 36, wordmark "Rukun" serif 34, tagline 14 `text-muted`), form (gap 16), footer link.
+- Layout: vertical, gap 28, padding 40 24 24 24. Brand block (logo 80 × 80, `radius` 36, wordmark "Kinora" serif 34, tagline 14 `text-muted`), form (gap 16), footer link.
 - A1 fields: Email, Password. Button **Sign in**. Footer "New here? **Create account**" (link in `primary-text`).
 - A2 fields: Name, Email, Password (8+ characters, hint always visible). Button **Create account**.
 - A3 field: Family name (1 to 60 characters). Button **Continue**.
 - Input attributes: `type="email"` with `autocomplete="email"`, `autocomplete="current-password"` (A1) and `new-password` (A2), `autocomplete="name"`. Never block paste.
 - Loading: button spinner, fields disabled. Error: wrong credentials message under the form, field errors under the field, duplicate email "This email already has an account".
 - After sign in: family exists then T1, otherwise A3. Ask notification permission once.
-- Logo: use [logo/rukun-logo-white.svg](logo/rukun-logo-white.svg) tile or the bare mark [logo/rukun-mark.svg](logo/rukun-mark.svg). Alt text "Rukun".
+- Logo: use [logo/rukun-logo-white.svg](logo/rukun-logo-white.svg) tile or the bare mark [logo/rukun-mark.svg](logo/rukun-mark.svg). Alt text "Kinora".
 
 ### T1 Chat
 

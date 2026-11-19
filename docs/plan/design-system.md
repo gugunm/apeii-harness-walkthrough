@@ -1,4 +1,4 @@
-# Rukun MVP — Design system (mobile)
+# Kinora MVP — Design system (mobile)
 
 Source: [screens.md](screens.md), `docs/decision/0004-ionic-react-mobile-ui.md`. Reference for designing `apps/mobile` in pen.dev and for the Ionic theme later. Token names are meant to be used as pen.dev variables and, later, as Ionic CSS variables.
 

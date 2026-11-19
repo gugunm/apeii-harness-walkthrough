@@ -1,4 +1,4 @@
-# Rukun MVP — Screens and flows
+# Kinora MVP — Screens and flows
 
 Source: [PRD.md](PRD.md), [user-stories.md](user-stories.md), [data-model.md](data-model.md). Built with Ionic React + React Router (`docs/decision/0004-ionic-react-mobile-ui.md`). Sketches are rough wireframes; Ionic components give the final look.
 
@@ -71,7 +71,7 @@ Every screen uses the same patterns, so each screen below only lists what differ
 
 ```
 ┌─────────────────────────┐
-│         Rukun           │
+│         Kinora           │
 │                         │
 │  Email    [__________]  │
 │  Password [__________]  │

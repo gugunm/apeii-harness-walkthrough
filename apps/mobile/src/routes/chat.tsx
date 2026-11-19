@@ -97,7 +97,7 @@ export function ChatPage() {
             <div className="chat__logo">
               <Logo variant="mark" size={52} />
             </div>
-            <h2 className="chat__hello">Hi, I'm Rukun</h2>
+            <h2 className="chat__hello">Hi, I'm Kinora</h2>
             <p className="rk-type-body">
               Ask me to add tasks, bills and reminders, or try one of these:
             </p>
