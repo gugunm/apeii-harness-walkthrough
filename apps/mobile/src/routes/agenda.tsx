@@ -1,14 +1,245 @@
-import { IonContent, IonPage } from '@ionic/react'
-import { EmptyState, ScreenHeader } from '@apeii/mobile-ui'
-import { calendarOutline } from 'ionicons/icons'
+import { IonContent, IonIcon, IonPage, useIonRouter } from '@ionic/react'
+import {
+  Badge,
+  BottomSheet,
+  EmptyState,
+  FilterChip,
+  ListGroup,
+  ListRow,
+  ListSection,
+  ScreenHeader,
+  Segment,
+  SheetRow,
+  SwipeRow,
+  TaskCheck,
+  Toast,
+  IconTile,
+} from '@apeii/mobile-ui'
+import {
+  calendarOutline,
+  checkmarkCircleOutline,
+  chatbubbleOutline,
+  lockClosedOutline,
+  receiptOutline,
+  repeatOutline,
+  checkboxOutline,
+} from 'ionicons/icons'
+import { useState } from 'react'
+import { sampleMembers } from '../module/family/sample'
+import { sampleBills, sampleEvents, sampleTasks, type Group } from '../module/agenda/sample'
+
+type Part = 'tasks' | 'bills' | 'events'
+
+const groups: Group[] = ['Overdue', 'Today', 'Later']
+const statuses = ['Open', 'Done']
+
+const empty = {
+  tasks: {
+    icon: checkboxOutline,
+    title: 'No open tasks',
+    hint: "Ask in Chat: 'remind Dika to take out the trash every Monday'",
+  },
+  bills: {
+    icon: receiptOutline,
+    title: 'No bills',
+    hint: "Ask in Chat: 'internet bill Rp350.000 due the 31st monthly'",
+  },
+  events: {
+    icon: calendarOutline,
+    title: 'No upcoming events',
+    hint: "Ask in Chat: 'school trip for Dika on 5 Dec'",
+  },
+}
 
 export function AgendaPage() {
+  const router = useIonRouter()
+  const people = ['All', ...sampleMembers.map((m) => m.name)]
+  const [part, setPart] = useState<Part>('tasks')
+  const [tasks, setTasks] = useState(sampleTasks)
+  const [bills, setBills] = useState(sampleBills)
+  const [who, setWho] = useState('All')
+  const [status, setStatus] = useState('Open')
+  const [picker, setPicker] = useState<'who' | 'status' | null>(null)
+  const [undoId, setUndoId] = useState<number | null>(null)
+
+  const shown = tasks.filter(
+    (t) => (who === 'All' || t.who === who) && t.done === (status === 'Done'),
+  )
+  const counts = { tasks: shown.length, bills: bills.length, events: sampleEvents.length }
+  const goChat = {
+    label: 'Go to Chat',
+    icon: chatbubbleOutline,
+    onPress: () => router.push('/chat'),
+  }
+
+  function setDone(id: number, done: boolean) {
+    setTasks((all) => all.map((t) => (t.id === id ? { ...t, done } : t)))
+    setUndoId(done ? id : null)
+  }
+
   return (
     <IonPage>
       <ScreenHeader title="Agenda" />
       <IonContent>
-        <EmptyState icon={calendarOutline} title="Agenda" hint="Coming soon." />
+        <div className="page">
+          <Segment
+            label="Agenda sections"
+            value={part}
+            onChange={setPart}
+            items={[
+              { value: 'tasks', label: 'Tasks' },
+              { value: 'bills', label: 'Bills' },
+              { value: 'events', label: 'Events' },
+            ]}
+          />
+          {part === 'tasks' && (
+            <div className="filters">
+              <FilterChip
+                label="Assignee"
+                value={who}
+                active={who !== 'All'}
+                onPress={() => setPicker('who')}
+              />
+              <FilterChip
+                label="Status"
+                value={status}
+                active={status !== 'Open'}
+                onPress={() => setPicker('status')}
+              />
+            </div>
+          )}
+          {counts[part] === 0 && <EmptyState {...empty[part]} action={goChat} />}
+          {part === 'tasks' &&
+            groups.map((g) => {
+              const rows = shown.filter((t) => t.group === g)
+
+              if (rows.length === 0) return null
+
+              return (
+                <ListSection key={g} title={g}>
+                  <ListGroup>
+                    {rows.map((t) => (
+                      <ListRow
+                        key={t.id}
+                        leading={
+                          <TaskCheck
+                            checked={t.done}
+                            onChange={(c) => setDone(t.id, c)}
+                            label={t.title}
+                          />
+                        }
+                        title={t.title}
+                        subtitle={`${t.who} · ${t.due}`}
+                        chevron
+                        onPress={() => router.push(`/agenda/task/${t.id}`)}
+                        trailing={
+                          <div className="row-end">
+                            {g === 'Overdue' && <Badge tone="danger">Overdue</Badge>}
+                            <div className="row-end__icons">
+                              {t.repeat && <IonIcon icon={repeatOutline} aria-label="Repeats" />}
+                              {t.private && (
+                                <IonIcon icon={lockClosedOutline} aria-label="Private" />
+                              )}
+                            </div>
+                          </div>
+                        }
+                      />
+                    ))}
+                  </ListGroup>
+                </ListSection>
+              )
+            })}
+          {part === 'bills' && bills.length > 0 && (
+            <ListGroup>
+              {bills.map((b) => {
+                const row = (
+                  <ListRow
+                    key={b.id}
+                    leading={<IconTile icon={receiptOutline} />}
+                    title={b.title}
+                    subtitle={`${b.payer} · ${b.due}`}
+                    onPress={() => router.push(`/agenda/bill/${b.id}`)}
+                    trailing={
+                      <div className="row-end">
+                        <span className="rk-type-amount">{b.amount}</span>
+                        {b.paid && (
+                          <Badge tone="success" icon={checkmarkCircleOutline}>
+                            Paid
+                          </Badge>
+                        )}
+                        {!b.paid && (
+                          <Badge tone={b.soon === 'Overdue' ? 'danger' : 'warning'}>{b.soon}</Badge>
+                        )}
+                      </div>
+                    }
+                  />
+                )
+
+                if (b.paid) return row
+
+                return (
+                  <SwipeRow
+                    key={b.id}
+                    actions={[
+                      {
+                        label: 'Mark paid',
+                        icon: checkmarkCircleOutline,
+                        tone: 'success',
+                        onPress: () =>
+                          setBills((all) =>
+                            all.map((x) => (x.id === b.id ? { ...x, paid: true } : x)),
+                          ),
+                      },
+                    ]}
+                  >
+                    {row}
+                  </SwipeRow>
+                )
+              })}
+            </ListGroup>
+          )}
+          {part === 'events' && (
+            <ListGroup>
+              {sampleEvents.map((e) => (
+                <ListRow
+                  key={e.id}
+                  leading={<IconTile icon={calendarOutline} />}
+                  title={e.title}
+                  subtitle={`${e.date} · ${e.time} · ${e.who}`}
+                  chevron
+                  onPress={() => router.push(`/agenda/event/${e.id}`)}
+                />
+              ))}
+            </ListGroup>
+          )}
+        </div>
       </IonContent>
+      <BottomSheet
+        open={picker !== null}
+        onClose={() => setPicker(null)}
+        title={picker === 'who' ? 'Assignee' : 'Status'}
+      >
+        {(picker === 'who' ? people : statuses).map((o) => (
+          <SheetRow
+            key={o}
+            label={o}
+            selected={o === (picker === 'who' ? who : status)}
+            onPress={() => {
+              if (picker === 'who') setWho(o)
+              else setStatus(o)
+
+              setPicker(null)
+            }}
+          />
+        ))}
+      </BottomSheet>
+      <Toast
+        open={undoId !== null}
+        message="Task completed"
+        actionLabel="Undo"
+        onAction={() => undoId !== null && setDone(undoId, false)}
+        onDismiss={() => setUndoId(null)}
+      />
     </IonPage>
   )
 }

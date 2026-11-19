@@ -10,8 +10,13 @@ import {
 import { Navigate, Route } from 'react-router-dom'
 import { AgendaPage } from './routes/agenda'
 import { ChatPage } from './routes/chat'
+import { CreateFamilyPage } from './routes/create-family'
+import { DocumentDetailPage } from './routes/document-detail'
 import { DocumentsPage } from './routes/documents'
 import { FamilyPage } from './routes/family'
+import { ItemDetailPage } from './routes/item-detail'
+import { SignInPage } from './routes/sign-in'
+import { SignUpPage } from './routes/sign-up'
 
 const tabs: TabItem[] = [
   { tab: 'chat', href: '/chat', label: 'Chat', icon: chatbubbleOutline },
@@ -20,20 +25,33 @@ const tabs: TabItem[] = [
   { tab: 'family', href: '/family', label: 'Family', icon: peopleOutline },
 ]
 
+function Tabs() {
+  return (
+    <IonTabs>
+      <IonRouterOutlet>
+        <Route path="/chat" element={<ChatPage />} />
+        <Route path="/agenda" element={<AgendaPage />} />
+        <Route path="/agenda/:kind/:id" element={<ItemDetailPage />} />
+        <Route path="/documents" element={<DocumentsPage />} />
+        <Route path="/documents/:id" element={<DocumentDetailPage />} />
+        <Route path="/family" element={<FamilyPage />} />
+      </IonRouterOutlet>
+      <TabBar tabs={tabs} />
+    </IonTabs>
+  )
+}
+
 export function App() {
   return (
     <IonApp>
       <IonReactRouter>
-        <IonTabs>
-          <IonRouterOutlet>
-            <Route path="/chat" element={<ChatPage />} />
-            <Route path="/agenda" element={<AgendaPage />} />
-            <Route path="/documents" element={<DocumentsPage />} />
-            <Route path="/family" element={<FamilyPage />} />
-            <Route path="/" element={<Navigate to="/chat" replace />} />
-          </IonRouterOutlet>
-          <TabBar tabs={tabs} />
-        </IonTabs>
+        <IonRouterOutlet>
+          <Route path="/signin" element={<SignInPage />} />
+          <Route path="/signup" element={<SignUpPage />} />
+          <Route path="/create-family" element={<CreateFamilyPage />} />
+          <Route path="/" element={<Navigate to="/signin" replace />} />
+          <Route path="/*" element={<Tabs />} />
+        </IonRouterOutlet>
       </IonReactRouter>
     </IonApp>
   )
