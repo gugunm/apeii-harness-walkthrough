@@ -13,7 +13,7 @@ Constraints for anyone (human or AI) changing this codebase.
 Details and status of each item: PRD section 08 ([docs/plan/PRD.md](docs/plan/PRD.md)).
 
 - Monorepo: pnpm workspaces, TypeScript, ESM, oxlint + oxfmt.
-- Mobile (`apps/mobile`, not scaffolded yet): React + Vite, Ionic React, Capacitor.
+- Mobile (`apps/mobile`): React + Vite, Ionic React, Capacitor.
 - Web (`apps/platform`): React, Vite, TanStack Router, Tailwind, `@apeii/ui`.
 - API (`apps/api`): Hono, zod, better-auth.
 - Data: Postgres (Docker Compose) + Drizzle (`@apeii/db`), Qdrant for RAG vectors; all in `infra/`.
@@ -44,8 +44,8 @@ pnpm format                      # oxfmt
 ```
 apps/api        Hono backend, modules in src/module/:name/{router,schema,service}.ts
 apps/platform   web app, pages in src/routes/, features in src/module/:name/
-apps/mobile     mobile app (planned)
-packages/       shared @apeii/* libraries: agents, db, observability, plugins-client, ui
+apps/mobile     mobile app, screens in src/routes/
+packages/       shared @apeii/* libraries: agents, db, mobile-ui, observability, plugins-client, ui
 infra/          Docker Compose: Postgres, Qdrant (docker-compose.yml), Lens (lens/)
 plugins/        agent tool plugins (manifest.json + entry)
 prompts/        system prompt (markdown)
@@ -57,7 +57,7 @@ Coding conventions live in `docs/rules/`, not here. Read the file for the area y
 
 ## Docs are the source of truth
 
-- Before changing code, read the matching file in `docs/rules/` (`backend.md`, `frontend.md`, `packages.md`, `architecture.md`). Follow it.
+- Before changing code, read the matching file in `docs/rules/` (`backend.md`, `frontend.md`, `mobile.md`, `packages.md`, `architecture.md`). Follow it.
 - Check `docs/decision/` and `docs/product/` before proposing something that may already be decided.
 - If code and docs disagree, do not silently pick one. Fix the code, or update the docs in the same change.
 - A rule change, a new engineering decision, or a new product decision must be written to `docs/` in the same change. Use the next sequential number `xxxx-meaningfulname.md`. Never edit an accepted decision to reverse it; add a new one and mark the old one superseded.
@@ -69,6 +69,7 @@ Coding conventions live in `docs/rules/`, not here. Read the file for the area y
 - [docs/plan/user-stories.md](docs/plan/user-stories.md): stories and acceptance criteria
 - [docs/plan/data-model.md](docs/plan/data-model.md): tables and rules
 - [docs/plan/screens.md](docs/plan/screens.md): screens and flows
+- [docs/plan/design-system.md](docs/plan/design-system.md): mobile design tokens and components (pen.dev reference)
 - [docs/plan/build-plan.md](docs/plan/build-plan.md): ordered milestones and tickets
 - [docs/rules/](docs/rules/README.md): architecture, backend, frontend, packages
 - [docs/decision/](docs/decision/README.md): engineering decisions
