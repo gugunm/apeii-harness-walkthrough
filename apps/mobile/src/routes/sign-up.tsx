@@ -2,6 +2,7 @@ import { useIonRouter } from '@ionic/react'
 import { Button, TextField } from '@apeii/mobile-ui'
 import { useState } from 'react'
 import { AuthHeading, AuthPage } from '../module/auth/auth-page'
+import { PasswordField } from '../module/auth/password-field'
 
 // A2. Not wired to the API yet (ticket 1.7): a valid form goes on to A3.
 export function SignUpPage() {
@@ -47,9 +48,8 @@ export function SignUpPage() {
           onChange={setEmail}
           error={errors.email}
         />
-        <TextField
+        <PasswordField
           label="Password"
-          type="password"
           autocomplete="new-password"
           hint="At least 8 characters"
           value={password}

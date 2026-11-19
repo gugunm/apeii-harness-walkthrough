@@ -2,6 +2,7 @@ import { useIonRouter } from '@ionic/react'
 import { Brand, Button, TextField } from '@apeii/mobile-ui'
 import { mailOutline } from 'ionicons/icons'
 import { useState } from 'react'
+import { PasswordField } from '../module/auth/password-field'
 import { AuthPage } from '../module/auth/auth-page'
 
 // A1. Not wired to the API yet (ticket 1.7): a valid form goes on to the tabs.
@@ -37,9 +38,8 @@ export function SignInPage() {
           onChange={setEmail}
           error={errors.email}
         />
-        <TextField
+        <PasswordField
           label="Password"
-          type="password"
           autocomplete="current-password"
           value={password}
           onChange={setPassword}

@@ -46,6 +46,10 @@ export type TextFieldProps = {
   autocomplete?: string
   inputMode?: 'text' | 'numeric' | 'email' | 'decimal'
   trailingIcon?: string
+  /** Makes the trailing icon a button (for example show or hide a password). */
+  onTrailingPress?: () => void
+  /** Accessible name of the trailing button. */
+  trailingLabel?: string
 }
 
 export function TextField({
@@ -60,6 +64,8 @@ export function TextField({
   autocomplete,
   inputMode,
   trailingIcon,
+  onTrailingPress,
+  trailingLabel,
 }: TextFieldProps) {
   const id = useId()
   const hasMsg = Boolean(hint || error)
@@ -80,8 +86,19 @@ export function TextField({
           aria-describedby={hasMsg ? `${id}-msg` : undefined}
           onIonInput={(e) => onChange(String(e.detail.value ?? ''))}
         />
-        {trailingIcon && (
+        {trailingIcon && !onTrailingPress && (
           <IonIcon className="rk-field__icon" icon={trailingIcon} aria-hidden="true" />
+        )}
+        {trailingIcon && onTrailingPress && (
+          <button
+            type="button"
+            className="rk-field__action rk-focusable"
+            aria-label={trailingLabel}
+            disabled={disabled}
+            onClick={onTrailingPress}
+          >
+            <IonIcon className="rk-field__icon" icon={trailingIcon} aria-hidden="true" />
+          </button>
         )}
       </div>
     </FieldShell>
