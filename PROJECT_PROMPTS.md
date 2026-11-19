@@ -241,3 +241,15 @@ remove the underline while user focus on the email field on /signin
 good job, now build the screens T1-T4.
 
 now build the rest of the screens related to milestones
+
+look at this page http://localhost:5173/agenda/bill/2 revise it follow the design pls. all header with back button and title have to follow the header in layer "D1 Item detail". make a component for it and reuse for all needed pages
+
+where is the page to see the chat histories?
+
+follow the design pls for this page http://localhost:5173/family
+
+follow this layer M2 Add member
+
+(design feedback pasted from the browser for /agenda, /family, /documents, /chat, M3 MCP token: match the pen design, fix spacing, redesign the Family header)
+
+commit separately and push
