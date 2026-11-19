@@ -196,3 +196,9 @@
 - add a concern to the agent to do one milestone at a time.
 
 - i renamed the prd to PRD.md
+
+- i created folder infra/ in the root. insert the lens/ into it, add other infra required by this project, such as qdrant, postgres.
+
+- track the lens compose
+
+- commit all changes

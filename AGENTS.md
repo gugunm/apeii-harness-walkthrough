@@ -16,9 +16,9 @@ Details and status of each item: PRD section 08 ([docs/plan/PRD.md](docs/plan/PR
 - Mobile (`apps/mobile`, not scaffolded yet): React + Vite, Ionic React, Capacitor.
 - Web (`apps/platform`): React, Vite, TanStack Router, Tailwind, `@apeii/ui`.
 - API (`apps/api`): Hono, zod, better-auth.
-- Data: Postgres (Docker Compose) + Drizzle (`@apeii/db`), Qdrant for RAG vectors (planned).
+- Data: Postgres (Docker Compose) + Drizzle (`@apeii/db`), Qdrant for RAG vectors; all in `infra/`.
 - Agent: anvia.dev (`@anvia/core`, OpenAI adapter), configured by `harness.config.ts` and `prompts/system.md`.
-- Tracing: Lens (`lens/`, `@apeii/observability`).
+- Tracing: Lens (`infra/lens/`, `@apeii/observability`).
 
 ## Run, test, lint
 
@@ -26,11 +26,12 @@ Run from the repo root with pnpm.
 
 ```sh
 pnpm install
-pnpm db:up                       # Postgres in Docker
+pnpm infra:up                    # Postgres + Qdrant in Docker (infra/)
+pnpm db:up                       # Postgres only
 pnpm --filter api dev            # API
 pnpm --filter platform dev       # web app
 pnpm runner:run                  # run the agent from the CLI
-pnpm lens:up                     # Lens tracing (needs lens/.env)
+pnpm lens:up                     # Lens tracing (needs infra/lens/.env)
 pnpm lint                        # oxlint
 pnpm format                      # oxfmt
 ```
@@ -45,6 +46,7 @@ apps/api        Hono backend, modules in src/module/:name/{router,schema,service
 apps/platform   web app, pages in src/routes/, features in src/module/:name/
 apps/mobile     mobile app (planned)
 packages/       shared @apeii/* libraries: agents, db, observability, plugins-client, ui
+infra/          Docker Compose: Postgres, Qdrant (docker-compose.yml), Lens (lens/)
 plugins/        agent tool plugins (manifest.json + entry)
 prompts/        system prompt (markdown)
 tooling/        custom oxlint plugins

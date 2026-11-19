@@ -151,7 +151,7 @@ The app only talks to the backend API, so it stays a thin client. It does not us
 | -------------------- | --------------------------------------------------------------------------- | ------- |
 | Database             | Postgres 17 (Docker Compose)                                                | In repo |
 | ORM + migrations     | Drizzle ORM, drizzle-kit, `postgres` driver (`@apeii/db`)                   | In repo |
-| Vector store         | Qdrant, in Docker Compose (see `docs/decision/0005-qdrant-vector-store.md`) | New     |
+| Vector store         | Qdrant, in Docker Compose (see `docs/decision/0005-qdrant-vector-store.md`) | In repo |
 | Embeddings           | Local embedding model                                                       | New     |
 | Doc and chunk tables | `family_id`, `doc_type`, `source`, `date` on every chunk                    | New     |
 
@@ -179,16 +179,16 @@ The app only talks to the backend API, so it stays a thin client. It does not us
 | Item            | Choice                                                           | Status                               |
 | --------------- | ---------------------------------------------------------------- | ------------------------------------ |
 | Tracing         | Lens (self-hosted), `@apeii/observability` wraps `@anvia/lens`   | In repo                              |
-| Lens stack      | Own Docker Compose in `lens/`                                    | In repo                              |
+| Lens stack      | Own Docker Compose in `infra/lens/`                              | In repo                              |
 | Evals           | anvia evals in `packages/agents/src/evals`, run with `pnpm eval` | Folder in repo, cases and script New |
 | Local debugging | anvia Studio                                                     | New                                  |
 
 ### Deployment
 
-| Item          | Choice                                              | Status                                        |
-| ------------- | --------------------------------------------------- | --------------------------------------------- |
-| Containers    | Docker Compose: API, Postgres, Qdrant, Lens         | Postgres and Lens in repo, API and Qdrant New |
-| Mobile builds | Android test build, iOS simulator; no store release | New                                           |
+| Item          | Choice                                              | Status                                                |
+| ------------- | --------------------------------------------------- | ----------------------------------------------------- |
+| Containers    | Docker Compose: API, Postgres, Qdrant, Lens         | Postgres, Qdrant and Lens in repo (`infra/`), API New |
+| Mobile builds | Android test build, iOS simulator; no store release | New                                                   |
 
 Details will be in a separate tech spec.
 
