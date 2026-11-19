@@ -19,6 +19,8 @@ import { AttachSheet } from '../module/attach/attach-sheet'
 
 const kinds = ['All', 'school', 'bill', 'other', 'note']
 const groups: DocStatus[] = ['Needs approval', 'Reading', 'Saved', 'Failed']
+// Tile colors from Rukun.pen: one per category, red for a failed document.
+const tones = { school: 'primary', bill: 'neutral', other: 'success', note: 'warning' } as const
 const icons = {
   school: documentTextOutline,
   bill: receiptOutline,
@@ -46,7 +48,7 @@ export function DocumentsPage() {
     <IonPage>
       <ScreenHeader title="Documents" />
       <IonContent>
-        <div className="page page--fab">
+        <div className="page page--fab page--docs">
           <div className="filters">
             <FilterChip
               label="Type"
@@ -70,19 +72,27 @@ export function DocumentsPage() {
 
             return (
               <ListSection key={g} title={g}>
-                <ListGroup>
-                  {rows.map((d) => (
+                {rows.map((d) => (
+                  <ListGroup key={d.id}>
                     <ListRow
-                      key={d.id}
-                      leading={<IconTile icon={icons[d.kind]} />}
+                      leading={
+                        <IconTile
+                          icon={icons[d.kind]}
+                          tone={d.status === 'Failed' ? 'danger' : tones[d.kind]}
+                        />
+                      }
                       title={d.title}
-                      subtitle={`${d.kind} · ${d.who} · ${d.date}`}
-                      chevron
+                      subtitle={
+                        d.status === 'Failed'
+                          ? 'Could not read file'
+                          : `${d.kind} · ${d.who} · ${d.date}`
+                      }
+                      chevron={d.status !== 'Failed'}
                       onPress={() => router.push(`/documents/${d.id}`)}
                       trailing={trailing(d)}
                     />
-                  ))}
-                </ListGroup>
+                  </ListGroup>
+                ))}
               </ListSection>
             )
           })}

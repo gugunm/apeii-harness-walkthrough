@@ -3,18 +3,25 @@ import {
   ChatBubble,
   ChatComposer,
   ExamplePrompt,
+  Logo,
   ScreenHeader,
   ProposalCard,
   UploadBubble,
   TypingIndicator,
 } from '@apeii/mobile-ui'
-import { calendarOutline, checkboxOutline, personOutline, wifiOutline } from 'ionicons/icons'
+import {
+  alarmOutline,
+  calendarOutline,
+  checkboxOutline,
+  personOutline,
+  wifiOutline,
+} from 'ionicons/icons'
 import { useEffect, useRef, useState } from 'react'
 import { useIonRouter } from '@ionic/react'
 import { AttachSheet } from '../module/attach/attach-sheet'
 
 const examples = [
-  { icon: calendarOutline, text: 'Remind me to pay electricity on the 20th' },
+  { icon: alarmOutline, text: 'Remind me to pay electricity on the 20th' },
   { icon: wifiOutline, text: "What's the Wi-Fi password?" },
   { icon: personOutline, text: 'Add a task for Dika to clean his room by Saturday' },
 ]
@@ -87,13 +94,20 @@ export function ChatPage() {
       <IonContent ref={content}>
         {messages.length === 0 && (
           <div className="chat__empty">
-            <h2 className="rk-type-display">How can I help your family?</h2>
-            <p className="rk-type-body">Try one of these:</p>
-            {examples.map((e) => (
-              <ExamplePrompt key={e.text} icon={e.icon} onPress={() => send(e.text)}>
-                {e.text}
-              </ExamplePrompt>
-            ))}
+            <div className="chat__logo">
+              <Logo variant="mark" size={52} />
+            </div>
+            <h2 className="chat__hello">Hi, I'm Rukun</h2>
+            <p className="rk-type-body">
+              Ask me to add tasks, bills and reminders, or try one of these:
+            </p>
+            <div className="chat__prompts">
+              {examples.map((e) => (
+                <ExamplePrompt key={e.text} icon={e.icon} onPress={() => send(e.text)}>
+                  {e.text}
+                </ExamplePrompt>
+              ))}
+            </div>
           </div>
         )}
         {messages.length > 0 && (

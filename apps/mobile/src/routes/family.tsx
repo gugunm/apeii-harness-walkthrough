@@ -1,12 +1,11 @@
-import { IonContent, IonPage, useIonRouter } from '@ionic/react'
+import { IonContent, IonIcon, IonPage, useIonRouter } from '@ionic/react'
 import {
   Avatar,
   Badge,
-  Button,
   ConfirmSheet,
   EmptyState,
-  IconTile,
   ListGroup,
+  Logo,
   ListRow,
   ListSection,
   ScreenHeader,
@@ -36,16 +35,20 @@ export function FamilyPage() {
   return (
     <IonPage>
       <ScreenHeader
-        title="Family: Keluarga Hadi"
-        end={
-          <Button variant="text" icon={addOutline} onClick={() => setAddOpen(true)}>
-            Add
-          </Button>
+        title="Keluarga Hadi"
+        subtitle={`${members.length} members · ${members.filter((m) => m.role === 'parent').length} parents`}
+        start={
+          <span className="family__logo">
+            <Logo variant="mark" size={30} />
+          </span>
         }
       />
       <IonContent>
-        <div className="page">
-          <ListSection title="Members">
+        <div className="page page--family">
+          <ListSection
+            title="Members"
+            action={{ label: 'Add', icon: addOutline, onPress: () => setAddOpen(true) }}
+          >
             {members.length === 1 && (
               <EmptyState
                 icon={peopleOutline}
@@ -86,21 +89,25 @@ export function FamilyPage() {
           </ListSection>
           <ListGroup>
             <ListRow
-              leading={<IconTile icon={notificationsOutline} />}
+              leading={<IonIcon className="family__icon" icon={notificationsOutline} />}
               title="Notifications"
-              trailing={<Badge tone="success">On</Badge>}
-            />
-            <ListRow
-              leading={<IconTile icon={keyOutline} />}
-              title="MCP access"
+              trailing={<span className="rk-type-body-sm">On</span>}
               chevron
               onPress={() => {}}
             />
             <ListRow
-              leading={<IconTile icon={logOutOutline} tone="danger" />}
-              title="Sign out"
-              onPress={() => router.push('/signin', 'root', 'replace')}
+              leading={<IonIcon className="family__icon" icon={keyOutline} />}
+              title="MCP access"
+              chevron
+              onPress={() => setMcpOpen(true)}
             />
+            <div className="family__signout">
+              <ListRow
+                leading={<IonIcon className="family__icon" icon={logOutOutline} />}
+                title="Sign out"
+                onPress={() => router.push('/signin', 'root', 'replace')}
+              />
+            </div>
           </ListGroup>
         </div>
       </IonContent>

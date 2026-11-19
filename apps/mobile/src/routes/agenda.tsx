@@ -81,33 +81,35 @@ export function AgendaPage() {
     <IonPage>
       <ScreenHeader title="Agenda" />
       <IonContent>
-        <div className="page">
-          <Segment
-            label="Agenda sections"
-            value={part}
-            onChange={setPart}
-            items={[
-              { value: 'tasks', label: 'Tasks' },
-              { value: 'bills', label: 'Bills' },
-              { value: 'events', label: 'Events' },
-            ]}
-          />
-          {part === 'tasks' && (
-            <div className="filters">
-              <FilterChip
-                label="Assignee"
-                value={who}
-                active={who !== 'All'}
-                onPress={() => setPicker('who')}
-              />
-              <FilterChip
-                label="Status"
-                value={status}
-                active={status !== 'Open'}
-                onPress={() => setPicker('status')}
-              />
-            </div>
-          )}
+        <div className="page page--agenda">
+          <div className="controls">
+            <Segment
+              label="Agenda sections"
+              value={part}
+              onChange={setPart}
+              items={[
+                { value: 'tasks', label: 'Tasks' },
+                { value: 'bills', label: 'Bills' },
+                { value: 'events', label: 'Events' },
+              ]}
+            />
+            {part === 'tasks' && (
+              <div className="filters">
+                <FilterChip
+                  label="Assignee"
+                  value={who}
+                  active={who !== 'All'}
+                  onPress={() => setPicker('who')}
+                />
+                <FilterChip
+                  label="Status"
+                  value={status}
+                  active={status !== 'Open'}
+                  onPress={() => setPicker('status')}
+                />
+              </div>
+            )}
+          </div>
           {counts[part] === 0 && <EmptyState {...empty[part]} action={goChat} />}
           {part === 'tasks' &&
             groups.map((g) => {
@@ -117,7 +119,7 @@ export function AgendaPage() {
 
               return (
                 <ListSection key={g} title={g}>
-                  <ListGroup>
+                  <ListGroup flat>
                     {rows.map((t) => (
                       <ListRow
                         key={t.id}
@@ -129,19 +131,21 @@ export function AgendaPage() {
                           />
                         }
                         title={t.title}
+                        titleIcons={
+                          <>
+                            {t.repeat && <IonIcon icon={repeatOutline} aria-label="Repeats" />}
+                            {t.private && <IonIcon icon={lockClosedOutline} aria-label="Private" />}
+                          </>
+                        }
                         subtitle={`${t.who} · ${t.due}`}
-                        chevron
                         onPress={() => router.push(`/agenda/task/${t.id}`)}
                         trailing={
-                          <div className="row-end">
+                          <>
                             {g === 'Overdue' && <Badge tone="danger">Overdue</Badge>}
-                            <div className="row-end__icons">
-                              {t.repeat && <IonIcon icon={repeatOutline} aria-label="Repeats" />}
-                              {t.private && (
-                                <IonIcon icon={lockClosedOutline} aria-label="Private" />
-                              )}
-                            </div>
-                          </div>
+                            {t.amount && (
+                              <span className="rk-type-label">{t.amount.replace('.000', 'k')}</span>
+                            )}
+                          </>
                         }
                       />
                     ))}
