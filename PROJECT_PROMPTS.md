@@ -202,3 +202,32 @@
 - track the lens compose
 
 - commit all changes
+
+- push it
+
+- can we start development?
+
+- /design:design-system
+
+- /design:design-system create file reference that can i used for app mobile designing in pen.dev. ask confirmation dont use your assumption for any ui taste decision
+
+- create the file inside /docs/plan/ folder
+
+- is it enough to send @docs/plan/screens.md adn @docs/plan/design-system.md to pen.dev?
+
+- yes, fix the conflict first
+- sorry, use floating button FAB
+
+- yes, add the missing components
+
+- UI text in English, logo later
+
+- Run an accessibility review against WCAG AA, what is WCAG AA
+
+- can you access Rukun.pen currently open?
+
+- pls help me to do following: export the logo (SVG + app-icon PNGs); generate a developer handoff spec (layout, tokens, component props, states, edge cases); run an accessibility review against WCAG AA; put all results into @docs/ui-design/ folder
+
+- identify and generate the components on the Rukun.pen into packages/mobile-ui/ folder as importable components while crafting the app pages. (answered: components only; deps react, react-dom, @ionic/react, ionicons + tailwind approved; keep package + decision 0006)
+
+now we jump into @apps/mobile/ do a scaffolding project for mobile app based on @docs/plan/build-plan.md milestone 1 point 1.6. create it using simple modular architecture. do it as simple as possible.
