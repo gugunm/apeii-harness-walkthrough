@@ -1,0 +1,1098 @@
+/* Component styles for @apeii/mobile-ui. Uses tokens from theme.css. Heights are min-heights so large system text does not clip. */
+
+/* Button */
+ion-button.rk-btn {
+  --border-radius: var(--rk-radius-md);
+  --box-shadow: none;
+  --padding-start: var(--rk-space-4);
+  --padding-end: var(--rk-space-4);
+  min-height: var(--rk-touch);
+  margin: 0;
+  font: 600 0.875rem/1.25rem var(--rk-font-sans);
+  text-transform: none;
+  letter-spacing: 0;
+}
+ion-button.rk-btn::part(native) {
+  min-height: var(--rk-touch);
+  border-radius: var(--rk-radius-md);
+}
+ion-button.rk-btn--filled {
+  --background: var(--rk-primary);
+  --background-activated: var(--rk-primary-text);
+  --background-hover: var(--rk-primary-text);
+  --color: var(--rk-on-primary);
+}
+ion-button.rk-btn--tonal {
+  --background: var(--rk-primary-tint);
+  --background-activated: #f8d3c7;
+  --background-hover: #f8d3c7;
+  --color: var(--rk-primary-text);
+}
+ion-button.rk-btn--text {
+  --background: transparent;
+  --color: var(--rk-primary-text);
+}
+ion-button.rk-btn--danger {
+  --background: var(--rk-danger);
+  --background-activated: #8f1f19;
+  --background-hover: #8f1f19;
+  --color: #ffffff;
+}
+ion-button.rk-btn.button-disabled {
+  opacity: 0.38;
+}
+/* Inside ion-buttons (toolbar) Ionic derives a solid button's background from --ion-toolbar-color
+   and its text from --ion-toolbar-background, and a clear button's text from --ion-toolbar-color. */
+ion-button.rk-btn--filled {
+  --ion-toolbar-color: var(--rk-primary);
+  --ion-toolbar-background: var(--rk-on-primary);
+}
+ion-button.rk-btn--tonal {
+  --ion-toolbar-color: var(--rk-primary-tint);
+  --ion-toolbar-background: var(--rk-primary-text);
+}
+ion-button.rk-btn--danger {
+  --ion-toolbar-color: var(--rk-danger);
+  --ion-toolbar-background: #ffffff;
+}
+ion-button.rk-btn--text {
+  --ion-toolbar-color: var(--rk-primary-text);
+}
+.rk-btn__label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--rk-space-2);
+}
+.rk-btn__label--hidden {
+  visibility: hidden;
+}
+.rk-btn__spinner {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+/* Text field and picker field */
+.rk-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.rk-field__label {
+  color: var(--rk-text);
+}
+.rk-field__box {
+  display: flex;
+  align-items: center;
+  gap: var(--rk-space-2);
+  min-height: 3.5rem;
+  padding: 0 var(--rk-space-4);
+  background: var(--rk-surface);
+  border: 1px solid var(--rk-outline);
+  border-radius: var(--rk-radius-md);
+  color: var(--rk-text);
+}
+.rk-field__box:focus-within {
+  border: 2px solid var(--rk-primary);
+  padding: 0 calc(var(--rk-space-4) - 1px);
+}
+.rk-field__box--error {
+  border-color: var(--rk-danger);
+}
+.rk-field__input {
+  --padding-start: 0;
+  --padding-end: 0;
+  --background: transparent;
+  --color: var(--rk-text);
+  --placeholder-color: var(--rk-text-muted);
+  --placeholder-opacity: 1;
+  --highlight-height: 0;
+  flex: 1;
+  min-height: 3rem;
+  font: 400 1rem/1.5rem var(--rk-font-sans);
+}
+.rk-field__input .native-input:focus {
+  outline: none;
+  box-shadow: none;
+}
+.rk-field__icon {
+  flex: none;
+  font-size: 1.5rem;
+  color: var(--rk-text-muted);
+}
+.rk-field__action {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--rk-touch);
+  height: var(--rk-touch);
+  margin-inline-end: calc(var(--rk-space-2) * -1);
+  padding: 0;
+  border: 0;
+  border-radius: var(--rk-radius-full);
+  background: none;
+  cursor: pointer;
+}
+.rk-field__picker {
+  width: 100%;
+  justify-content: space-between;
+  text-align: left;
+  font-family: var(--rk-font-sans);
+  cursor: pointer;
+}
+.rk-field__picker:disabled {
+  opacity: 0.38;
+}
+.rk-field__placeholder {
+  color: var(--rk-text-muted);
+}
+.rk-field__msg {
+  margin: 0;
+  color: var(--rk-text-muted);
+}
+.rk-field__msg--error {
+  color: var(--rk-danger);
+}
+
+/* Badge */
+ion-badge.rk-badge,
+.rk-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--rk-space-1);
+  padding: 4px 8px;
+  border-radius: var(--rk-radius-sm);
+  font-weight: 600;
+  white-space: nowrap;
+  --padding-top: 4px;
+  --padding-bottom: 4px;
+  --padding-start: 8px;
+  --padding-end: 8px;
+}
+.rk-badge--primary {
+  background: var(--rk-primary-tint);
+  color: var(--rk-primary-text);
+  --background: var(--rk-primary-tint);
+  --color: var(--rk-primary-text);
+}
+.rk-badge--success {
+  background: var(--rk-success-tint);
+  color: var(--rk-success);
+  --background: var(--rk-success-tint);
+  --color: var(--rk-success);
+}
+.rk-badge--warning {
+  background: var(--rk-warning-tint);
+  color: var(--rk-warning);
+  --background: var(--rk-warning-tint);
+  --color: var(--rk-warning);
+}
+.rk-badge--danger {
+  background: var(--rk-danger-tint);
+  color: var(--rk-danger);
+  --background: var(--rk-danger-tint);
+  --color: var(--rk-danger);
+}
+.rk-badge--neutral {
+  background: var(--rk-divider);
+  color: var(--rk-text-muted);
+  --background: var(--rk-divider);
+  --color: var(--rk-text-muted);
+}
+
+/* Filter chip: 32 high visually, 48 high hit area */
+.rk-chip {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--rk-space-1);
+  min-height: 2rem;
+  padding: 0 var(--rk-space-3);
+  background: transparent;
+  color: var(--rk-text);
+  border: 1px solid var(--rk-outline);
+  border-radius: var(--rk-radius-sm);
+  font-family: var(--rk-font-sans);
+  cursor: pointer;
+}
+.rk-chip::after {
+  content: '';
+  position: absolute;
+  inset: -0.5rem 0;
+}
+.rk-chip--active {
+  background: var(--rk-primary-tint);
+  color: var(--rk-primary-text);
+  border-color: transparent;
+}
+.rk-chip ion-icon {
+  font-size: 1rem;
+}
+
+/* Segment */
+ion-segment.rk-segment {
+  box-sizing: border-box;
+  --background: var(--rk-primary-tint);
+  min-height: 2.5rem;
+  padding: 0.25rem;
+  border-radius: var(--rk-radius-md);
+}
+ion-segment.rk-segment ion-segment-button {
+  --color: var(--rk-text-muted);
+  --color-checked: var(--rk-primary-text);
+  --color-hover: var(--rk-text-muted);
+  --indicator-color: var(--rk-surface);
+  --indicator-box-shadow: none;
+  --border-radius: 9px;
+  --border-width: 0;
+  --background-hover: transparent;
+  --background-focused: transparent;
+  --ripple-color: transparent;
+  min-height: 2rem;
+  min-width: 0;
+  text-transform: none;
+  letter-spacing: 0;
+}
+/* Selected segment is a white rounded pill filling the button, not Material's bottom line. */
+ion-segment.rk-segment ion-segment-button::part(indicator) {
+  padding: 0;
+  height: 100%;
+}
+ion-segment.rk-segment ion-segment-button::part(indicator-background) {
+  height: 100%;
+  border-radius: 9px;
+}
+
+/* Toggle */
+ion-toggle.rk-toggle {
+  --track-background-checked: var(--rk-primary);
+  --track-background: var(--rk-outline);
+  --handle-background: #ffffff;
+  --handle-background-checked: #ffffff;
+  min-height: var(--rk-touch);
+}
+
+/* Avatar */
+ion-avatar.rk-avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  background: var(--rk-primary-tint);
+  color: var(--rk-primary-text);
+  border-radius: var(--rk-radius-full);
+}
+
+/* Icon tile */
+.rk-tile {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+}
+.rk-tile--md {
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: var(--rk-radius-md);
+  font-size: 1.25rem;
+}
+.rk-tile--lg {
+  width: 4rem;
+  height: 4rem;
+  border-radius: var(--rk-radius-full);
+  font-size: 1.75rem;
+}
+.rk-tile--primary {
+  background: var(--rk-primary-tint);
+  color: var(--rk-primary-text);
+}
+.rk-tile--success {
+  background: var(--rk-success-tint);
+  color: var(--rk-success);
+}
+.rk-tile--warning {
+  background: var(--rk-warning-tint);
+  color: var(--rk-warning);
+}
+.rk-tile--danger {
+  background: var(--rk-danger-tint);
+  color: var(--rk-danger);
+}
+.rk-tile--neutral {
+  background: var(--rk-divider);
+  color: var(--rk-text-muted);
+}
+
+/* Progress bar */
+ion-progress-bar.rk-progress {
+  --background: var(--rk-divider);
+  --progress-background: var(--rk-primary);
+  height: 4px;
+  border-radius: var(--rk-radius-full);
+}
+ion-progress-bar.rk-progress--on-primary {
+  --background: rgba(255, 255, 255, 0.35);
+  --progress-background: #ffffff;
+}
+
+/* Skeleton */
+.rk-skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: var(--rk-space-4);
+  padding: var(--rk-space-4);
+}
+.rk-skeleton__row {
+  display: flex;
+  align-items: center;
+  gap: var(--rk-space-3);
+}
+.rk-skeleton__dot {
+  flex: none;
+  width: 1.5rem;
+  height: 1.5rem;
+  margin: 0;
+  border-radius: var(--rk-radius-full);
+  --background: var(--rk-divider);
+}
+.rk-skeleton__lines {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--rk-space-2);
+}
+.rk-skeleton__line {
+  height: 0.75rem;
+  margin: 0;
+  --background: var(--rk-divider);
+}
+.rk-skeleton__line--short {
+  width: 45%;
+}
+
+/* Screen header */
+ion-header.rk-header ion-toolbar {
+  --background: var(--rk-background);
+  --min-height: 3.5rem;
+  --border-width: 0;
+  --padding-start: var(--rk-space-4);
+  --padding-end: var(--rk-space-4);
+}
+ion-header.rk-header {
+  box-shadow: none;
+}
+ion-header.rk-header::after {
+  display: none;
+}
+ion-header.rk-header ion-title {
+  padding: 0;
+  text-align: left;
+}
+ion-header.rk-header.rk-header--center ion-title {
+  position: absolute;
+  inset: 0;
+  padding: 0 5rem;
+  text-align: center;
+  justify-content: center;
+  pointer-events: none;
+}
+/* Modal toolbar (M1, M2, M3): white bar, 18 px serif title, muted Cancel, coral Save */
+ion-header.rk-header.rk-header--center ion-toolbar {
+  --background: var(--rk-surface);
+}
+ion-header.rk-header--center .rk-header__title {
+  font: 400 1.125rem/1.5625rem var(--rk-font-serif);
+}
+ion-header.rk-header--center ion-button.rk-btn {
+  font-size: 0.9375rem;
+}
+ion-header.rk-header--center ion-buttons[slot='start'] ion-button.rk-btn {
+  --color: var(--rk-text-muted);
+  font-weight: 400;
+}
+ion-header.rk-header--center ion-buttons[slot='start'] ion-button.rk-btn::part(native) {
+  color: var(--rk-text-muted);
+}
+ion-header.rk-header.rk-header--center ion-buttons {
+  position: relative;
+  z-index: 1;
+}
+.rk-header__title {
+  margin: 0;
+  color: var(--rk-text);
+  white-space: normal;
+}
+.rk-header__subtitle {
+  margin: 0;
+  color: var(--rk-text-muted);
+}
+.rk-header__back {
+  --color: var(--rk-text);
+  min-width: var(--rk-touch);
+  min-height: var(--rk-touch);
+}
+
+/* Detail header (D1, D2): 24 px dark icons, 16 px from the edge, 48 px hit areas */
+ion-header.rk-dheader ion-toolbar {
+  --padding-start: 4px;
+  --padding-end: 4px;
+}
+ion-header.rk-dheader ion-button {
+  --color: var(--rk-text);
+  min-width: var(--rk-touch);
+  min-height: var(--rk-touch);
+  margin: 0;
+  --padding-start: 0;
+  --padding-end: 0;
+}
+ion-header.rk-dheader ion-button::part(native) {
+  color: var(--rk-text);
+}
+ion-header.rk-dheader ion-button ion-icon {
+  font-size: 1.25rem;
+  color: var(--rk-text);
+}
+.rk-dheader__block {
+  display: flex;
+  flex-direction: column;
+  gap: var(--rk-space-1);
+  padding: 0 var(--rk-space-4) var(--rk-space-4);
+  background: var(--rk-background);
+}
+.rk-dheader__title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  font: 400 1.5rem/2rem var(--rk-font-serif);
+  color: var(--rk-text);
+}
+.rk-dheader__title ion-icon {
+  flex: none;
+  font-size: 1.125rem;
+  color: var(--rk-text-muted);
+}
+.rk-dheader__sub {
+  margin: 0;
+}
+.rk-dheader__sub--primary {
+  font: 600 1rem/1.3125rem var(--rk-font-sans);
+  color: var(--rk-primary-text);
+}
+.rk-dheader__sub--muted {
+  font: 400 0.8125rem/1.0625rem var(--rk-font-sans);
+  color: var(--rk-text-muted);
+}
+
+/* Tab bar */
+ion-tab-bar.rk-tabbar {
+  --background: var(--rk-surface);
+  --border: none;
+  min-height: 4.5rem;
+  padding: var(--rk-space-2) var(--rk-space-2) var(--rk-space-3);
+  box-shadow: 0 -6px 20px rgba(84, 48, 30, 0.08);
+}
+ion-tab-bar.rk-tabbar ion-tab-button {
+  --color: var(--rk-text-muted);
+  --color-selected: var(--rk-primary);
+  gap: 3px;
+  min-height: var(--rk-touch);
+  font: 500 0.75rem/1rem var(--rk-font-sans);
+}
+.rk-tabbar__pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 3.5rem;
+  height: 1.875rem;
+  border-radius: var(--rk-radius-lg);
+  font-size: 1.5rem;
+}
+ion-tab-button.tab-selected .rk-tabbar__pill {
+  background: var(--rk-primary-tint);
+}
+
+/* FAB */
+ion-fab.rk-fab ion-fab-button {
+  --background: var(--rk-primary);
+  --background-activated: var(--rk-primary-text);
+  --color: var(--rk-on-primary);
+  --box-shadow: var(--rk-shadow-raised);
+  width: 3.5rem;
+  height: 3.5rem;
+}
+
+/* Cards, list, rows */
+ion-card.rk-card {
+  margin: 0 0 var(--rk-space-3);
+  background: var(--rk-surface);
+  border-radius: var(--rk-radius-lg);
+  box-shadow: var(--rk-shadow-card);
+  color: var(--rk-text);
+}
+.rk-list-group {
+  overflow: hidden;
+}
+.rk-section {
+  padding-top: var(--rk-space-6);
+}
+.rk-section__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--rk-space-2);
+  margin-bottom: var(--rk-space-2);
+}
+.rk-section__title {
+  margin: 0;
+  color: var(--rk-text);
+}
+.rk-section__action {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--rk-space-1);
+  min-height: 2rem;
+  padding: 0 var(--rk-space-3);
+  border: 0;
+  border-radius: var(--rk-radius-sm);
+  background: var(--rk-primary-tint);
+  color: var(--rk-primary-text);
+  font-family: var(--rk-font-sans);
+  cursor: pointer;
+}
+.rk-section__action::after {
+  content: '';
+  position: absolute;
+  inset: -0.5rem 0;
+}
+ion-item.rk-row {
+  --background: var(--rk-surface);
+  --min-height: 3.5rem;
+  --padding-start: var(--rk-space-4);
+  --inner-padding-end: var(--rk-space-4);
+  --border-color: var(--rk-divider);
+  --detail-icon-color: var(--rk-text-muted);
+  --detail-icon-opacity: 1;
+}
+ion-item.rk-row ion-label {
+  margin: var(--rk-space-3) 0;
+  white-space: normal;
+}
+ion-item.rk-row + ion-item.rk-row,
+ion-item-sliding + ion-item-sliding ion-item.rk-row {
+  border-top: 1px solid var(--rk-divider);
+}
+.rk-row__head {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  color: var(--rk-text-muted);
+  font-size: 0.9375rem;
+}
+.rk-flat ion-item.rk-row {
+  --background: transparent;
+  --padding-start: 0;
+  --inner-padding-end: 0;
+  --min-height: 4rem;
+}
+.rk-flat ion-item.rk-row + ion-item.rk-row {
+  border-top: 0;
+}
+.rk-row__title {
+  display: block;
+  overflow: hidden;
+  color: var(--rk-text);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.rk-row__subtitle {
+  display: block;
+  color: var(--rk-text-muted);
+}
+.rk-row__leading {
+  display: flex;
+  align-items: center;
+  margin-inline-end: var(--rk-space-3);
+}
+.rk-row__trailing {
+  display: flex;
+  align-items: center;
+  gap: var(--rk-space-2);
+}
+.rk-detail {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--rk-space-4);
+  min-height: 3rem;
+  padding: 0 var(--rk-space-4);
+  border-bottom: 1px solid var(--rk-divider);
+}
+.rk-detail:last-child {
+  border-bottom: 0;
+}
+.rk-detail__label {
+  color: var(--rk-text-muted);
+}
+.rk-detail__value {
+  color: var(--rk-text);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  text-align: right;
+}
+
+/* Swipe actions */
+.rk-swipe__action {
+  min-width: 5.5rem;
+  --color: #ffffff;
+}
+.rk-swipe__action--success {
+  --background: var(--rk-success);
+}
+.rk-swipe__action--danger {
+  --background: var(--rk-danger);
+}
+
+/* Task check */
+.rk-check {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--rk-touch);
+  height: var(--rk-touch);
+  padding: 0;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+}
+.rk-check__circle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  border: 2px solid var(--rk-outline);
+  border-radius: var(--rk-radius-full);
+  color: #ffffff;
+  font-size: 1rem;
+  transition: background-color 150ms ease;
+}
+.rk-check__circle--done {
+  background: var(--rk-success);
+  border-color: var(--rk-success);
+}
+
+/* Chat */
+.rk-msg {
+  display: flex;
+  flex-direction: column;
+  gap: var(--rk-space-1);
+  margin-bottom: var(--rk-space-3);
+}
+.rk-msg--user {
+  align-items: flex-end;
+}
+.rk-msg--agent {
+  align-items: flex-start;
+}
+.rk-bubble {
+  padding: 10px 14px;
+  overflow-wrap: anywhere;
+  font-size: 0.9375rem;
+  line-height: 1.25rem;
+}
+.rk-bubble--user {
+  max-width: 80%;
+  background: var(--rk-primary);
+  color: var(--rk-on-primary);
+  border-radius: var(--rk-radius-lg) var(--rk-radius-lg) 4px var(--rk-radius-lg);
+}
+.rk-bubble--agent {
+  max-width: 85%;
+  background: var(--rk-surface);
+  color: var(--rk-text);
+  border-radius: var(--rk-radius-lg) var(--rk-radius-lg) var(--rk-radius-lg) 4px;
+  box-shadow: var(--rk-shadow-card);
+}
+.rk-msg__failed {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--rk-space-1);
+  min-height: 2rem;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  color: var(--rk-danger);
+  font-family: var(--rk-font-sans);
+  cursor: pointer;
+}
+.rk-typing {
+  display: inline-flex;
+  gap: 5px;
+  align-items: center;
+}
+.rk-typing__dot {
+  width: 8px;
+  height: 8px;
+  background: var(--rk-text-muted);
+  border-radius: var(--rk-radius-full);
+  animation: rk-typing 1.2s infinite ease-in-out;
+}
+.rk-typing__dot:nth-child(2) {
+  animation-delay: 0.15s;
+}
+.rk-typing__dot:nth-child(3) {
+  animation-delay: 0.3s;
+}
+@keyframes rk-typing {
+  0%,
+  60%,
+  100% {
+    opacity: 0.35;
+  }
+  30% {
+    opacity: 1;
+  }
+}
+.rk-citation {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--rk-space-1);
+  min-height: var(--rk-touch);
+  padding: 0;
+  background: transparent;
+  border: 0;
+  color: var(--rk-text-muted);
+  font-family: var(--rk-font-sans);
+  text-align: left;
+  cursor: pointer;
+}
+.rk-citation ion-icon {
+  font-size: 1rem;
+}
+.rk-upload {
+  display: flex;
+  flex-direction: column;
+  gap: var(--rk-space-2);
+  min-width: 12rem;
+}
+.rk-upload__file {
+  display: flex;
+  align-items: center;
+  gap: var(--rk-space-2);
+}
+.rk-prompt {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: var(--rk-touch);
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  padding: var(--rk-space-3) 14px;
+  background: var(--rk-primary-tint);
+  border: 0;
+  border-radius: var(--rk-radius-md);
+  color: var(--rk-text);
+  font-family: var(--rk-font-sans);
+  text-align: left;
+  cursor: pointer;
+}
+.rk-prompt ion-icon {
+  flex: none;
+  font-size: 1.25rem;
+  color: var(--rk-primary-text);
+}
+
+/* Composer */
+.rk-composer {
+  display: flex;
+  align-items: center;
+  gap: var(--rk-space-1);
+  padding: 10px var(--rk-space-2);
+  background: var(--rk-surface);
+  border-top: 1px solid var(--rk-divider);
+}
+.rk-composer__input {
+  --padding-start: 14px;
+  --padding-end: 14px;
+  --padding-top: 0.6875rem;
+  --padding-bottom: 0.6875rem;
+  --background: var(--rk-background);
+  --placeholder-color: var(--rk-text-muted);
+  --placeholder-opacity: 1;
+  --highlight-height: 0;
+  flex: 1;
+  min-height: 2.75rem;
+  max-height: 7.5rem;
+  margin: 0;
+  overflow-y: auto;
+  background: var(--rk-background);
+  border: 1px solid var(--rk-outline);
+  border-radius: var(--rk-radius-md);
+  font-size: 0.9375rem;
+  line-height: 1.25rem;
+}
+/* 40 x 48 px hit area, pulled in so the bar stays 64 px high like the design */
+.rk-composer__input .native-textarea:focus {
+  outline: none;
+  box-shadow: none;
+}
+.rk-composer__btn {
+  flex: none;
+  width: 2.5rem;
+  height: var(--rk-touch);
+  margin: -2px 0;
+  --padding-start: 0;
+  --padding-end: 0;
+}
+/* Icon-only IonButton scales the icon to 1.8em of the button font; pin it to 24 px. */
+.rk-composer__btn ion-icon {
+  font-size: 1.5rem;
+}
+.rk-composer__btn--ready {
+  --color: var(--rk-primary);
+}
+.rk-composer__btn--empty {
+  --color: var(--rk-outline);
+}
+.rk-composer__btn[aria-label^='Attach'] {
+  --color: var(--rk-text-muted);
+}
+
+/* Proposal card */
+.rk-proposal {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--rk-space-3);
+  box-sizing: border-box;
+  width: min(100%, 22rem);
+  max-width: 100%;
+  min-width: 0;
+  padding: var(--rk-space-4);
+  overflow-wrap: anywhere;
+  background: var(--rk-surface);
+  border-radius: var(--rk-radius-lg);
+  box-shadow: var(--rk-shadow-card);
+}
+.rk-proposal ion-button {
+  width: 100%;
+  margin: 0;
+}
+.rk-proposal__head {
+  display: flex;
+  align-items: center;
+  gap: var(--rk-space-3);
+  min-width: 0;
+  max-width: 100%;
+}
+.rk-proposal__head > div {
+  min-width: 0;
+}
+.rk-proposal__head h3,
+.rk-proposal__summary {
+  margin: 0;
+}
+.rk-proposal__summary {
+  color: var(--rk-text-muted);
+}
+.rk-proposal__items {
+  display: flex;
+  flex-direction: column;
+  gap: var(--rk-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.rk-proposal__items li {
+  display: flex;
+  align-items: flex-start;
+  min-width: 0;
+  gap: var(--rk-space-2);
+}
+.rk-proposal__items ion-icon {
+  flex: none;
+  margin-top: 0.125rem;
+  color: var(--rk-text-muted);
+}
+
+/* Toast, banner */
+ion-toast.rk-toast {
+  --background: var(--rk-text);
+  --color: #ffffff;
+  --border-radius: var(--rk-radius-md);
+  --button-color: var(--rk-brand);
+  --box-shadow: var(--rk-shadow-raised);
+  font: 400 0.875rem/1.25rem var(--rk-font-sans);
+}
+ion-toast.rk-toast::part(button) {
+  font: 600 0.875rem/1.25rem var(--rk-font-sans);
+  text-transform: none;
+  letter-spacing: 0;
+}
+.rk-offline {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--rk-space-2);
+  min-height: 2.5rem;
+  padding: var(--rk-space-2) var(--rk-space-4);
+  background: var(--rk-warning-tint);
+  color: var(--rk-warning);
+}
+
+/* Empty and error state */
+.rk-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--rk-space-3);
+  padding: var(--rk-space-8) var(--rk-space-6);
+  text-align: center;
+}
+.rk-empty h2 {
+  margin: var(--rk-space-2) 0 0;
+  color: var(--rk-text);
+}
+.rk-empty__hint {
+  margin: 0;
+  color: var(--rk-text-muted);
+}
+
+/* Step checklist */
+.rk-steps {
+  margin: 0;
+  padding: var(--rk-space-2) var(--rk-space-4);
+  list-style: none;
+  background: var(--rk-surface);
+  border-radius: var(--rk-radius-lg);
+  box-shadow: var(--rk-shadow-card);
+}
+.rk-steps__item {
+  display: flex;
+  align-items: center;
+  gap: var(--rk-space-3);
+  min-height: 2.5rem;
+  border-bottom: 1px solid var(--rk-divider);
+  color: var(--rk-text);
+}
+.rk-steps__item:last-child {
+  border-bottom: 0;
+}
+.rk-steps__label {
+  flex: 1;
+}
+.rk-steps__icon {
+  flex: none;
+  width: 1.25rem;
+  height: 1.25rem;
+  font-size: 1.25rem;
+}
+.rk-steps__item--done .rk-steps__icon {
+  color: var(--rk-success);
+}
+.rk-steps__item--current .rk-steps__icon {
+  color: var(--rk-primary);
+}
+.rk-steps__item--pending {
+  color: var(--rk-text-muted);
+}
+.rk-steps__item--pending .rk-steps__icon {
+  color: var(--rk-outline);
+}
+.rk-steps__item--failed .rk-steps__icon {
+  color: var(--rk-danger);
+}
+
+/* Bottom sheet */
+ion-modal.rk-sheet {
+  /* Ionic turns modals into a 600 x 500 dialog on wide screens; a sheet always spans its parent. */
+  --width: 100%;
+  --max-width: 100%;
+  --background: var(--rk-surface);
+  --border-radius: var(--rk-radius-lg) var(--rk-radius-lg) 0 0;
+  --box-shadow: var(--rk-shadow-raised);
+  --height: auto;
+  --handle-background: var(--rk-divider);
+  --handle-width: 32px;
+  --handle-height: 4px;
+}
+ion-modal.rk-sheet::part(handle) {
+  background: var(--rk-divider);
+  width: 32px;
+  height: 4px;
+}
+.rk-sheet__body {
+  display: flex;
+  flex-direction: column;
+  padding: var(--rk-space-4) 0 var(--rk-space-4);
+}
+.rk-sheet__title {
+  margin: 0;
+  padding: var(--rk-space-2) var(--rk-space-4) var(--rk-space-3);
+  color: var(--rk-text);
+}
+.rk-sheet__row {
+  display: flex;
+  align-items: center;
+  gap: var(--rk-space-4);
+  width: 100%;
+  min-height: 3.5rem;
+  padding: 0 var(--rk-space-4);
+  background: transparent;
+  border: 0;
+  color: var(--rk-text);
+  font-family: var(--rk-font-sans);
+  text-align: left;
+  cursor: pointer;
+}
+.rk-sheet__row ion-icon {
+  flex: none;
+  font-size: 1.5rem;
+}
+.rk-sheet__row-label {
+  flex: 1;
+}
+.rk-sheet__check {
+  color: var(--rk-primary);
+}
+.rk-confirm {
+  display: flex;
+  flex-direction: column;
+  gap: var(--rk-space-3);
+  padding: var(--rk-space-2) var(--rk-space-4) 0;
+}
+.rk-confirm h2,
+.rk-confirm__detail {
+  margin: 0;
+}
+.rk-confirm__detail {
+  color: var(--rk-text-muted);
+}
+
+/* Logo and brand */
+.rk-logo {
+  display: block;
+  filter: drop-shadow(0 2px 5px rgba(84, 48, 30, 0.1));
+}
+.rk-brand {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+.rk-brand__word {
+  font: 400 2.125rem/1.1 var(--rk-font-serif);
+  color: var(--rk-text);
+}
+.rk-brand__tagline {
+  margin-top: -0.25rem;
+  color: var(--rk-text-muted);
+}

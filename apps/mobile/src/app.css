@@ -1,0 +1,391 @@
+/* Wide screens (desktop browser): keep the phone layout centered, 432 px at most. */
+@media (min-width: 30rem) {
+  body {
+    background: var(--rk-divider);
+  }
+  /* Full-screen modals (M1, M2, M3) fill the phone frame instead of Ionic's centered dialog. */
+  ion-modal:not(.rk-sheet) {
+    --width: 100%;
+    --height: 100%;
+    --border-radius: 0;
+  }
+  ion-app {
+    max-width: 27rem;
+    margin: 0 auto;
+    box-shadow: var(--rk-shadow-raised);
+  }
+}
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--rk-space-6);
+  padding: var(--rk-space-2) var(--rk-space-4) var(--rk-space-6);
+}
+.page--fab {
+  padding-bottom: 6rem;
+}
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--rk-space-2);
+}
+.row-end {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--rk-space-1);
+}
+.row-end__icons {
+  display: flex;
+  align-items: center;
+  gap: var(--rk-space-2);
+  color: var(--rk-text-muted);
+}
+.chat__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--rk-space-1);
+  padding: var(--rk-space-4);
+}
+.chat__list > * {
+  margin-bottom: 0;
+}
+.chat__empty {
+  display: flex;
+  flex-direction: column;
+  gap: var(--rk-space-3);
+  padding: var(--rk-space-8) var(--rk-space-6);
+}
+.chat__logo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 4.5rem;
+  height: 4.5rem;
+  border-radius: var(--rk-radius-full);
+  background: var(--rk-surface);
+  box-shadow: var(--rk-shadow-card);
+}
+.chat__hello {
+  margin: 0;
+  font: 400 1.875rem/2.5625rem var(--rk-font-serif);
+}
+.chat__empty p {
+  margin: 0;
+  color: var(--rk-text-muted);
+}
+.chat__prompts {
+  display: flex;
+  flex-direction: column;
+  gap: var(--rk-space-2);
+  padding-top: var(--rk-space-2);
+}
+.proposal-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--rk-space-3);
+  padding: var(--rk-space-4);
+}
+.proposal-card__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.proposal-card__remove {
+  position: relative;
+  border: 0;
+  background: none;
+  color: var(--rk-danger);
+  font-family: var(--rk-font-sans);
+  cursor: pointer;
+}
+.proposal-card__remove::after {
+  content: '';
+  position: absolute;
+  inset: -0.75rem -0.5rem;
+}
+.page--flush {
+  gap: var(--rk-space-4);
+  padding-top: 0;
+}
+.page--flush ion-card.rk-card {
+  margin: 0;
+}
+.page--flush .rk-section {
+  padding-top: 0;
+}
+.preview {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--rk-space-2);
+  min-height: 9.5rem;
+  border-radius: var(--rk-radius-md);
+  background: var(--rk-divider);
+  color: var(--rk-text-muted);
+  font-size: 2.125rem;
+}
+.found {
+  display: flex;
+  flex-direction: column;
+  gap: var(--rk-space-3);
+}
+.found__item {
+  display: flex;
+  align-items: center;
+  gap: var(--rk-space-3);
+  padding: var(--rk-space-3);
+  border-radius: var(--rk-radius-md);
+  background: var(--rk-surface);
+  box-shadow: var(--rk-shadow-card);
+}
+.found__kind {
+  display: block;
+  color: var(--rk-text-muted);
+}
+.found__text {
+  display: block;
+}
+.card-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.875rem;
+}
+.detail-link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--rk-space-1);
+  border: 0;
+  background: none;
+  color: var(--rk-primary-text);
+  font: inherit;
+  cursor: pointer;
+}
+.note-list {
+  padding: 0.875rem 0.875rem 0.5rem;
+}
+.note-list__title {
+  margin: 0 0 var(--rk-space-1);
+  color: var(--rk-text-muted);
+  font: 600 0.8125rem/1.0625rem var(--rk-font-sans);
+}
+.note-list__row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  padding: 0.75rem 0;
+  color: var(--rk-text);
+}
+.note-list__row ion-icon {
+  flex: none;
+  font-size: 1.125rem;
+  color: var(--rk-text-muted);
+}
+.read-text summary {
+  min-height: var(--rk-touch);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  list-style: none;
+  color: var(--rk-primary-text);
+  font-weight: 600;
+  cursor: pointer;
+}
+.read-text summary::-webkit-details-marker {
+  display: none;
+}
+.read-text[open] summary ion-icon {
+  transform: rotate(180deg);
+}
+
+.page--agenda {
+  gap: var(--rk-space-1);
+}
+.page--agenda .rk-section {
+  padding-top: var(--rk-space-3);
+}
+.controls {
+  display: flex;
+  flex-direction: column;
+  gap: var(--rk-space-3);
+  padding-bottom: var(--rk-space-2);
+}
+
+/* Family (T4): spacing, row text and settings rows from Rukun.pen */
+.page--family {
+  gap: 1.25rem;
+  padding-top: var(--rk-space-2);
+}
+.page--family .rk-section {
+  padding-top: 0;
+}
+.page--family .rk-section__head {
+  margin-bottom: 1.25rem;
+}
+.page--family ion-card.rk-card {
+  margin: 0;
+}
+.page--family ion-item.rk-row {
+  --padding-start: 14px;
+  --inner-padding-end: 14px;
+}
+.page--family .rk-row__title {
+  font: 600 0.9375rem/1.25rem var(--rk-font-sans);
+}
+.page--family .rk-row__subtitle {
+  font-size: 0.8125rem;
+  line-height: 1.0625rem;
+}
+.family__icon {
+  font-size: 1.375rem;
+  color: var(--rk-text);
+}
+.page--family > ion-card .rk-row__title {
+  font-weight: 400;
+}
+.family__signout {
+  border-top: 1px solid var(--rk-divider);
+}
+.page--family .family__signout .rk-row__title {
+  color: var(--rk-danger);
+  font-weight: 600;
+}
+.family__signout .family__icon {
+  color: var(--rk-danger);
+}
+
+/* Form modals (M2): 16 px padding and gap from Rukun.pen */
+.page--form {
+  gap: var(--rk-space-4);
+  padding: var(--rk-space-4);
+}
+.page--form ion-card.rk-card {
+  margin: 0;
+}
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.toggle-card {
+  padding: 0.875rem;
+}
+.toggle-card .rk-toggle {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  min-height: 0;
+}
+
+/* MCP token (M3) from Rukun.pen */
+.mcp__intro {
+  margin: 0;
+  color: var(--rk-text-muted);
+  line-height: 1.45;
+}
+.mcp__status {
+  display: flex;
+  align-items: center;
+  gap: var(--rk-space-3);
+  padding: 0.875rem;
+}
+.mcp__status p {
+  margin: 0;
+}
+.mcp__status-title {
+  font: 600 0.9375rem/1.25rem var(--rk-font-sans);
+}
+.mcp__status-sub {
+  color: var(--rk-text-muted);
+  font-size: 0.8125rem;
+}
+.mcp__warning {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 0.875rem;
+  border-radius: var(--rk-radius-lg);
+  background: var(--rk-warning-tint);
+}
+.mcp__warning-title {
+  margin: 0;
+  color: var(--rk-warning);
+  font: 600 0.75rem/1rem var(--rk-font-sans);
+}
+.mcp__token {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--rk-space-2);
+  padding: 10px var(--rk-space-3);
+  border-radius: 10px;
+  background: var(--rk-surface);
+}
+.mcp__token-value {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  user-select: text;
+  font:
+    400 0.875rem/1.125rem 'Roboto Mono',
+    ui-monospace,
+    monospace;
+  color: var(--rk-text);
+}
+.mcp__copy {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--rk-space-1);
+  border: 0;
+  background: none;
+  color: var(--rk-primary-text);
+  font: 600 0.8125rem/1.0625rem var(--rk-font-sans);
+  cursor: pointer;
+}
+.mcp__copy::after {
+  content: '';
+  position: absolute;
+  inset: -0.75rem -0.5rem;
+}
+
+/* Documents (T3): one card per document, 6 px apart, from Rukun.pen */
+.page--docs {
+  gap: 6px;
+}
+.page--docs .rk-section {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-top: 0;
+}
+.page--docs .rk-section__head {
+  margin: 0;
+}
+.page--docs ion-card.rk-card {
+  margin: 0;
+}
+.page--docs .filters {
+  margin-bottom: var(--rk-space-1);
+}
+
+.family__logo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  margin: 0 var(--rk-space-3) 0 0;
+  border-radius: var(--rk-radius-full);
+  background: var(--rk-surface);
+  box-shadow: var(--rk-shadow-card);
+}
+ion-header:has(.family__logo) ion-toolbar {
+  --padding-top: 0.5rem;
+  --padding-bottom: 0.5rem;
+}
+ion-header:has(.family__logo) ion-buttons {
+  margin: 0;
+}

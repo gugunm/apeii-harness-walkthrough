@@ -1,3 +1,6 @@
+# Keeps the original project name so existing volumes are reused after the move to infra/.
+name: apeii-harness
+
 services:
   postgres:
     image: postgres:17
@@ -10,5 +13,13 @@ services:
     volumes:
       - pgdata:/var/lib/postgresql/data
 
+  qdrant:
+    image: qdrant/qdrant:v1.15.5
+    ports:
+      - '63333:6333'
+    volumes:
+      - qdrantdata:/qdrant/storage
+
 volumes:
   pgdata:
+  qdrantdata:

@@ -6,10 +6,13 @@
   "scripts": {
     "lint": "oxlint",
     "format": "oxfmt",
-    "db:up": "docker compose up -d postgres",
+    "infra:up": "docker compose -f infra/docker-compose.yml up -d",
+    "infra:down": "docker compose -f infra/docker-compose.yml down",
+    "db:up": "docker compose -f infra/docker-compose.yml up -d postgres",
+    "qdrant:up": "docker compose -f infra/docker-compose.yml up -d qdrant",
     "runner:run": "pnpm --filter @apeii/agents runner:run",
-    "lens:up": "docker compose -f lens/docker-compose.yml --env-file lens/.env up -d",
-    "lens:down": "docker compose -f lens/docker-compose.yml --env-file lens/.env down"
+    "lens:up": "docker compose -f infra/lens/docker-compose.yml --env-file infra/lens/.env up -d",
+    "lens:down": "docker compose -f infra/lens/docker-compose.yml --env-file infra/lens/.env down"
   },
   "devDependencies": {
     "@apeii/agents": "workspace:*",

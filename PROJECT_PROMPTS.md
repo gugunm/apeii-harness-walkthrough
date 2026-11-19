@@ -160,3 +160,116 @@
     - no condiitonal spread operator
 
     please commit first before change everything.
+
+- tidy up the PRD file in @docs/plan/PRD.md
+
+- now, detail the tech stack section. if the stack existed in this project, write it in tech stack items. i will develop the mobile app in /apps/mobile
+
+- add capacitor as mobile app framework
+
+- use ionic react, update the PRD and add a decision doc. the @apeii/ui use for web app later, dont remove it.
+
+- complete the @AGENTS.md as follow: what Rukun is in 3 lines, the tech stack, how to run/test/lint, folder structure and coding conventions, links to other docs, explicit donts such as "dont add AI features" and "dont add packages without asking".
+
+- now, help me write the user stories in @docs/plan/user-stories.md refer to the @docs/plan/prd.md (what to build and when its done; one story per behavior with testable acceptance criteria, e.g. recurring bill with due day 31 and 08:00 WIB reminders)
+
+- review the @docs/plan/user-stories.md
+
+- go ahead (apply the user-stories review fixes)
+
+- children can upload for context needed, example for reciept (permissions table in user-stories.md)
+
+- upload mean is uploading docs/image in chat so dont need approval, isnt it?
+
+- write the detail for data model in @docs/plan/data-model.md tables & rules (users, families, family_members, bills, bill_payments, expenses, categories, events; field types, relations, family_id on every record; visibility shared/private; postgres main db, qdrant RAG vector db). as simple as possible, tell me what to append.
+
+- add the proposed tables and update the PRD scope
+
+- add the stories and expand the agent tools
+
+- raise tool routing eval cases to 13. if its primary, do it. but, dont make project too complex.
+
+- next, create me screens and flows in docs/plan/screens.md (screen list and navigation; per screen what it shows, what the user can do, empty/loading/error states; rough sketches)
+
+- write the ordered milestones @docs/plan/build-plan.md (small sequential tickets, each ending in something runnable: setup/auth/family, bills create/list/pay, bill reminders, expense log, calendar). as simple as possible, append other items not written yet.
+
+- add a concern to the agent to do one milestone at a time.
+
+- i renamed the prd to PRD.md
+
+- i created folder infra/ in the root. insert the lens/ into it, add other infra required by this project, such as qdrant, postgres.
+
+- track the lens compose
+
+- commit all changes
+
+- push it
+
+- can we start development?
+
+- /design:design-system
+
+- /design:design-system create file reference that can i used for app mobile designing in pen.dev. ask confirmation dont use your assumption for any ui taste decision
+
+- create the file inside /docs/plan/ folder
+
+- is it enough to send @docs/plan/screens.md adn @docs/plan/design-system.md to pen.dev?
+
+- yes, fix the conflict first
+- sorry, use floating button FAB
+
+- yes, add the missing components
+
+- UI text in English, logo later
+
+- Run an accessibility review against WCAG AA, what is WCAG AA
+
+- can you access Rukun.pen currently open?
+
+- pls help me to do following: export the logo (SVG + app-icon PNGs); generate a developer handoff spec (layout, tokens, component props, states, edge cases); run an accessibility review against WCAG AA; put all results into @docs/ui-design/ folder
+
+- identify and generate the components on the Rukun.pen into packages/mobile-ui/ folder as importable components while crafting the app pages. (answered: components only; deps react, react-dom, @ionic/react, ionicons + tailwind approved; keep package + decision 0006)
+
+now we jump into @apps/mobile/ do a scaffolding project for mobile app based on @docs/plan/build-plan.md milestone 1 point 1.6. create it using simple modular architecture. do it as simple as possible.
+
+now, build screens A1, A2, A3 base on Rukun.pen design plan. use the mobile components in @packages/mobile-ui to build each
+
+you only need to build the ui for now without real api implementation
+
+remove the underline while user focus on the email field on /signin
+
+good job, now build the screens T1-T4.
+
+now build the rest of the screens related to milestones
+
+look at this page http://localhost:5173/agenda/bill/2 revise it follow the design pls. all header with back button and title have to follow the header in layer "D1 Item detail". make a component for it and reuse for all needed pages
+
+where is the page to see the chat histories?
+
+follow the design pls for this page http://localhost:5173/family
+
+follow this layer M2 Add member
+
+(design feedback pasted from the browser for /agenda, /family, /documents, /chat, M3 MCP token: match the pen design, fix spacing, redesign the Family header)
+
+commit separately and push
+
+setup server.allowedHosts in apps/mobile/vite.config.js for this domain mac-gugun.tail68d62a.ts.net
+
+iam changing mind to edit the mobile app name from Rukun to Kinora with tagline "Life is better together"
+
+(design feedback pasted from the browser: chat composer, bubble spacing, proposal card, password reveal button, sign-in logo size 80x80 and wordmark spacing)
+
+set to 4px (gap between chat bubbles)
+
+commit separately and push
+
+you should add the max width, when i open with browser, the ui is not broken
+
+the bottom sheet brawer is broken
+
+commit and push
+
+organize the mobile routes files please
+
+good. commit and push
