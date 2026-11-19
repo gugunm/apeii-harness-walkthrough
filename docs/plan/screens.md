@@ -26,7 +26,7 @@ The PRD's 4 screens are the 4 tabs. Everything else is a step into or out of the
 - **Signed out:** A1 ↔ A2 → A3 → tabs. No tab bar.
 - **Signed in, no family:** always lands on A3.
 - **Signed in with family:** bottom tab bar with T1–T4. App opens on **T1 Chat**.
-- **Pushed pages** (D1, D2) slide in with a back button and iOS back gesture; the tab bar stays.
+- **Pushed pages** (D1, D2) slide in with a back arrow in the toolbar (Material style, no "Back" text); the edge swipe on iPhone also goes back. The tab bar stays.
 - **Modals** (M1–M3) slide up and close with **Cancel** or after saving.
 - **Push notification tap** opens D1 for that task, bill, event or reminder, on top of T2.
 - **Proposal card in chat** opens D2 for that document; parents get the **Review** button there (M1).
@@ -155,13 +155,13 @@ Every screen uses the same patterns, so each screen below only lists what differ
 │ [Tasks][Bills][Events]  │
 │ [All ▾] [Open ▾]        │
 ├─────────────────────────┤
-│ OVERDUE                 │
+│ Overdue                 │
 │ ○ Return library book   │
 │   Dika · 17 Nov  🔴     │
-│ TODAY                   │
+│ Today                   │
 │ ○ Take out the trash ↻  │
 │   Dika · Mon 23 Nov     │
-│ LATER                   │
+│ Later                   │
 │ ○ Pay school trip       │
 │   Mom · 1 Dec   Rp150k  │
 └─────────────────────────┘
@@ -186,26 +186,27 @@ One tab with a segment control: **Tasks**, **Bills**, **Events**. Items are adde
 
 ```
 ┌─────────────────────────┐
-│ Documents      [+ Add]  │
+│ Documents               │
 │ [All ▾]                 │
 ├─────────────────────────┤
-│ NEEDS APPROVAL          │
+│ Needs approval          │
 │ 📄 School trip letter   │
 │    school · Dika · 2 items│
-│ SAVED                   │
+│ Saved                   │
 │ 🧾 Indomaret receipt    │
 │    other · Sari · 12 Nov │
 │ 📝 Wi-Fi password       │
 │    note · Mom · 10 Nov  │
-│ FAILED                  │
+│ Failed                  │
 │ 📄 IMG_2031.jpg  Retry  │
+│                    (+)  │
 └─────────────────────────┘
 │ Chat  Agenda  Docs  Family│
 ```
 
 - **Shows:** documents and notes grouped by status (Needs approval first for parents), with type, uploader and date. Filter by type (`school`, `bill`, `other`, `note`).
 - **Can do:**
-  - **+ Add:** same action sheet as the chat attach button; the upload shows in chat and here.
+  - **+ Add** (floating button, bottom right above the tab bar): same action sheet as the chat attach button; the upload shows in chat and here.
   - Tap a row → D2.
   - **Retry** a failed document.
 - **Empty:** "No documents yet. Snap a school letter, bill or receipt." with **+ Add**.
@@ -217,7 +218,7 @@ One tab with a segment control: **Tasks**, **Bills**, **Events**. Items are adde
 ┌─────────────────────────┐
 │ Family: Keluarga Hadi   │
 ├─────────────────────────┤
-│ MEMBERS          [+ Add]│
+│ Members          [+ Add]│
 │ 👤 Mom      parent  ✓   │
 │ 👤 Dad      parent  ✓   │
 │ 👤 Sari     member  ✓   │
@@ -246,7 +247,7 @@ One page for a task, bill, event or plain reminder, opened from T2 or a push tap
 
 ```
 ┌─────────────────────────┐
-│ ◂ Back                  │
+│ ←                       │
 │ Electricity bill  🔒    │
 │ Rp420.000 · monthly, 20th│
 │ Payer: Mom              │
@@ -264,18 +265,18 @@ One page for a task, bill, event or plain reminder, opened from T2 or a push tap
 - **Shows:** all fields of the item, the source document link if any, upcoming reminders. Bills also show past payments.
 - **Can do:** the one main action for the kind: **Complete** (task), **Mark as paid** (bill), none for an event or reminder. Tap the source document → D2.
 - **Empty:** n/a.
-- **Loading / error:** shared states. An item that was deleted or is private to someone else → "This item is no longer available" and **Back**.
+- **Loading / error:** shared states. An item that was deleted or is private to someone else → "This item is no longer available" and a back arrow.
 
 ## D2 Document detail
 
 ```
 ┌─────────────────────────┐
-│ ◂ Back           [🗑]   │
+│ ←                [🗑]   │
 │ School trip letter      │
 │ school · Dika · 18 Nov  │
 │ [ image preview       ] │
 │                         │
-│ FOUND 2 ITEMS           │
+│ Found 2 items           │
 │ • Event: Trip, 5 Dec    │
 │ • Task: Pay Rp150k by   │
 │   1 Dec                 │
