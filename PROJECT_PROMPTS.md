@@ -253,3 +253,13 @@ follow this layer M2 Add member
 (design feedback pasted from the browser for /agenda, /family, /documents, /chat, M3 MCP token: match the pen design, fix spacing, redesign the Family header)
 
 commit separately and push
+
+setup server.allowedHosts in apps/mobile/vite.config.js for this domain mac-gugun.tail68d62a.ts.net
+
+iam changing mind to edit the mobile app name from Rukun to Kinora with tagline "Life is better together"
+
+(design feedback pasted from the browser: chat composer, bubble spacing, proposal card, password reveal button, sign-in logo size 80x80 and wordmark spacing)
+
+set to 4px (gap between chat bubbles)
+
+commit separately and push
