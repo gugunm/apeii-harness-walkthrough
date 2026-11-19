@@ -269,3 +269,7 @@ you should add the max width, when i open with browser, the ui is not broken
 the bottom sheet brawer is broken
 
 commit and push
+
+organize the mobile routes files please
+
+good. commit and push
