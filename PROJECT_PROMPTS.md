@@ -263,3 +263,9 @@ iam changing mind to edit the mobile app name from Rukun to Kinora with tagline 
 set to 4px (gap between chat bubbles)
 
 commit separately and push
+
+you should add the max width, when i open with browser, the ui is not broken
+
+the bottom sheet brawer is broken
+
+commit and push
