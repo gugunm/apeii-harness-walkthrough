@@ -231,3 +231,13 @@
 - identify and generate the components on the Rukun.pen into packages/mobile-ui/ folder as importable components while crafting the app pages. (answered: components only; deps react, react-dom, @ionic/react, ionicons + tailwind approved; keep package + decision 0006)
 
 now we jump into @apps/mobile/ do a scaffolding project for mobile app based on @docs/plan/build-plan.md milestone 1 point 1.6. create it using simple modular architecture. do it as simple as possible.
+
+now, build screens A1, A2, A3 base on Rukun.pen design plan. use the mobile components in @packages/mobile-ui to build each
+
+you only need to build the ui for now without real api implementation
+
+remove the underline while user focus on the email field on /signin
+
+good job, now build the screens T1-T4.
+
+now build the rest of the screens related to milestones
