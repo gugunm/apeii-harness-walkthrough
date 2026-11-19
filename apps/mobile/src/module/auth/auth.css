@@ -1,0 +1,30 @@
+.auth {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  min-height: 100%;
+  padding: calc(2.5rem + env(safe-area-inset-top)) 1.5rem calc(1.5rem + env(safe-area-inset-bottom));
+}
+.auth__back {
+  align-self: flex-start;
+  margin: -1rem 0 -1rem -0.75rem;
+}
+.auth__heading h1 {
+  margin: 0;
+}
+.auth__heading p {
+  margin: 0.5rem 0 0;
+  color: var(--rk-text-muted);
+}
+.auth__form {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+.auth__footer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  color: var(--rk-text-muted);
+}
