@@ -3,5 +3,8 @@ import { defineConfig } from 'vite'
 
 export default defineConfig({
   plugins: [react()],
-  server: { proxy: { '/api': 'http://localhost:3000' } },
+  server: {
+    allowedHosts: ['mac-gugun.tail68d62a.ts.net'],
+    proxy: { '/api': 'http://localhost:3000' },
+  },
 })
