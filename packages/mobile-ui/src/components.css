@@ -108,9 +108,14 @@ ion-button.rk-btn--text {
   --color: var(--rk-text);
   --placeholder-color: var(--rk-text-muted);
   --placeholder-opacity: 1;
+  --highlight-height: 0;
   flex: 1;
   min-height: 3rem;
   font: 400 1rem/1.5rem var(--rk-font-sans);
+}
+.rk-field__input .native-input:focus {
+  outline: none;
+  box-shadow: none;
 }
 .rk-field__icon {
   flex: none;
