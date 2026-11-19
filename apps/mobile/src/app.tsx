@@ -8,15 +8,15 @@ import {
   peopleOutline,
 } from 'ionicons/icons'
 import { Navigate, Route } from 'react-router-dom'
-import { AgendaPage } from './routes/agenda'
-import { ChatPage } from './routes/chat'
-import { CreateFamilyPage } from './routes/create-family'
-import { DocumentDetailPage } from './routes/document-detail'
-import { DocumentsPage } from './routes/documents'
-import { FamilyPage } from './routes/family'
-import { ItemDetailPage } from './routes/item-detail'
-import { SignInPage } from './routes/sign-in'
-import { SignUpPage } from './routes/sign-up'
+import { AgendaPage } from './routes/tabs/agenda'
+import { ChatPage } from './routes/tabs/chat'
+import { CreateFamilyPage } from './routes/auth/create-family'
+import { DocumentDetailPage } from './routes/detail/document-detail'
+import { DocumentsPage } from './routes/tabs/documents'
+import { FamilyPage } from './routes/tabs/family'
+import { ItemDetailPage } from './routes/detail/item-detail'
+import { SignInPage } from './routes/auth/sign-in'
+import { SignUpPage } from './routes/auth/sign-up'
 
 const tabs: TabItem[] = [
   { tab: 'chat', href: '/chat', label: 'Chat', icon: chatbubbleOutline },

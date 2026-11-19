@@ -21,9 +21,9 @@ import {
   trashOutline,
 } from 'ionicons/icons'
 import { useState } from 'react'
-import { sampleMembers, type Member } from '../module/family/sample'
-import { AddMemberModal } from './add-member'
-import { McpTokenModal } from './mcp-token'
+import { sampleMembers, type Member } from '../../module/family/sample'
+import { AddMemberModal } from '../modals/add-member'
+import { McpTokenModal } from '../modals/mcp-token'
 
 export function FamilyPage() {
   const router = useIonRouter()

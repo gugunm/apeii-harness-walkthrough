@@ -1,7 +1,7 @@
 import { useIonRouter } from '@ionic/react'
 import { Button, TextField } from '@apeii/mobile-ui'
 import { useState } from 'react'
-import { AuthHeading, AuthPage } from '../module/auth/auth-page'
+import { AuthHeading, AuthPage } from '../../module/auth/auth-page'
 
 // A3. Not wired to the API yet (ticket 1.7): a valid name goes on to the tabs.
 export function CreateFamilyPage() {

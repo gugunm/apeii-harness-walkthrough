@@ -14,8 +14,8 @@ import {
 } from '@apeii/mobile-ui'
 import { addOutline, createOutline, documentTextOutline, receiptOutline } from 'ionicons/icons'
 import { useState } from 'react'
-import { sampleDocs, type Doc, type DocStatus } from '../module/documents/sample'
-import { AttachSheet } from '../module/attach/attach-sheet'
+import { sampleDocs, type Doc, type DocStatus } from '../../module/documents/sample'
+import { AttachSheet } from '../../module/attach/attach-sheet'
 
 const kinds = ['All', 'school', 'bill', 'other', 'note']
 const groups: DocStatus[] = ['Needs approval', 'Reading', 'Saved', 'Failed']

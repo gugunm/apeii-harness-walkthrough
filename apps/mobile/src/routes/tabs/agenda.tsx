@@ -25,8 +25,8 @@ import {
   checkboxOutline,
 } from 'ionicons/icons'
 import { useState } from 'react'
-import { sampleMembers } from '../module/family/sample'
-import { sampleBills, sampleEvents, sampleTasks, type Group } from '../module/agenda/sample'
+import { sampleMembers } from '../../module/family/sample'
+import { sampleBills, sampleEvents, sampleTasks, type Group } from '../../module/agenda/sample'
 
 type Part = 'tasks' | 'bills' | 'events'
 

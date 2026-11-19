@@ -11,8 +11,8 @@ import {
 } from '@apeii/mobile-ui'
 import { calendarOutline, chevronDownOutline } from 'ionicons/icons'
 import { useState } from 'react'
-import type { ProposalDraft } from '../module/documents/sample'
-import { sampleMembers } from '../module/family/sample'
+import type { ProposalDraft } from '../../module/documents/sample'
+import { sampleMembers } from '../../module/family/sample'
 
 type ReviewProposalModalProps = {
   open: boolean

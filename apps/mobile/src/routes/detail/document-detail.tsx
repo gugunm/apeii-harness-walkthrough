@@ -21,8 +21,8 @@ import {
 } from 'ionicons/icons'
 import { useState } from 'react'
 import { useParams } from 'react-router-dom'
-import { sampleDocs } from '../module/documents/sample'
-import { ReviewProposalModal } from './review-proposal'
+import { sampleDocs } from '../../module/documents/sample'
+import { ReviewProposalModal } from '../modals/review-proposal'
 
 const processing: Step[] = [
   { label: 'Reading', status: 'current' },

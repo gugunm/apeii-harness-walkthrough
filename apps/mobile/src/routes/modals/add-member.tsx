@@ -1,7 +1,7 @@
 import { IonContent, IonModal } from '@ionic/react'
 import { Button, Card, ScreenHeader, Segment, TextField, Toggle } from '@apeii/mobile-ui'
 import { useState } from 'react'
-import type { Member } from '../module/family/sample'
+import type { Member } from '../../module/family/sample'
 
 type AddMemberModalProps = {
   open: boolean

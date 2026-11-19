@@ -16,8 +16,8 @@ import {
   searchOutline,
 } from 'ionicons/icons'
 import { useParams } from 'react-router-dom'
-import { sampleBills, sampleEvents, sampleTasks } from '../module/agenda/sample'
-import { sampleDocs } from '../module/documents/sample'
+import { sampleBills, sampleEvents, sampleTasks } from '../../module/agenda/sample'
+import { sampleDocs } from '../../module/documents/sample'
 
 type View = {
   title: string

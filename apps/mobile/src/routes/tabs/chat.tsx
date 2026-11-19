@@ -18,7 +18,7 @@ import {
 } from 'ionicons/icons'
 import { useEffect, useRef, useState } from 'react'
 import { useIonRouter } from '@ionic/react'
-import { AttachSheet } from '../module/attach/attach-sheet'
+import { AttachSheet } from '../../module/attach/attach-sheet'
 
 const examples = [
   { icon: alarmOutline, text: 'Remind me to pay electricity on the 20th' },
