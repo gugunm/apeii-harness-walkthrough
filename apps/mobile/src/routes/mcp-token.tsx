@@ -1,5 +1,6 @@
-import { IonContent, IonModal } from '@ionic/react'
-import { Badge, Button, Card, ConfirmSheet, ScreenHeader, Toast } from '@apeii/mobile-ui'
+import { IonContent, IonIcon, IonModal } from '@ionic/react'
+import { Button, Card, ConfirmSheet, IconTile, ScreenHeader, Toast } from '@apeii/mobile-ui'
+import { copyOutline, keyOutline } from 'ionicons/icons'
 import { useState } from 'react'
 
 type McpTokenModalProps = {
@@ -30,39 +31,47 @@ export function McpTokenModal({ open, onClose }: McpTokenModalProps) {
     <IonModal isOpen={open} onDidDismiss={close}>
       <ScreenHeader
         title="MCP access"
+        centered
         start={
           <Button variant="text" onClick={close}>
-            Close
+            Cancel
           </Button>
         }
       />
       <IonContent>
-        <div className="page">
-          <p className="rk-type-body">
-            Connect Claude Desktop or another MCP client to your family's tasks and documents.
+        <div className="page page--form">
+          <p className="mcp__intro rk-type-body-sm">
+            Give an MCP client like Claude Desktop read and write access to this family's data with
+            a private token.
           </p>
-          <div>
-            {active && <Badge tone="success">Active</Badge>}
-            {!active && <Badge tone="neutral">No token</Badge>}
-            {active && <p className="rk-type-body-sm">Last used: never</p>}
-          </div>
-          {token && (
-            <Card>
-              <div className="token">
-                <p className="rk-type-label">Your token</p>
-                <code className="token__value">{token}</code>
-                <p className="rk-type-caption">You will not see this again.</p>
-                <Button variant="tonal" onClick={copy}>
-                  Copy
-                </Button>
+          <Card>
+            <div className="mcp__status">
+              <IconTile icon={keyOutline} tone={active ? 'success' : 'neutral'} />
+              <div>
+                <p className="mcp__status-title">{active ? 'Token active' : 'No token yet'}</p>
+                <p className="rk-type-body-sm mcp__status-sub">
+                  {active ? 'Last used: never' : 'Create one to connect a client'}
+                </p>
               </div>
-            </Card>
+            </div>
+          </Card>
+          {token && (
+            <div className="mcp__warning">
+              <p className="mcp__warning-title">Copy it now — you will not see this again</p>
+              <div className="mcp__token">
+                <code className="mcp__token-value">{token}</code>
+                <button type="button" className="mcp__copy rk-focusable" onClick={copy}>
+                  <IonIcon icon={copyOutline} aria-hidden="true" />
+                  Copy
+                </button>
+              </div>
+            </div>
           )}
           {!active && (
             <Button
               fullWidth
               onClick={() => {
-                setToken(`rk_${crypto.randomUUID().replaceAll('-', '')}`)
+                setToken(`rukn_${crypto.randomUUID().replaceAll('-', '')}`)
                 setActive(true)
               }}
             >
@@ -71,7 +80,7 @@ export function McpTokenModal({ open, onClose }: McpTokenModalProps) {
           )}
           {active && (
             <Button variant="danger" fullWidth onClick={() => setRevokeOpen(true)}>
-              Revoke
+              Revoke token
             </Button>
           )}
         </div>

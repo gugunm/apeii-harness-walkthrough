@@ -1,5 +1,6 @@
 import { IonContent, IonModal } from '@ionic/react'
 import {
+  Badge,
   BottomSheet,
   Button,
   Card,
@@ -8,7 +9,7 @@ import {
   SheetRow,
   TextField,
 } from '@apeii/mobile-ui'
-import { chevronDownOutline } from 'ionicons/icons'
+import { calendarOutline, chevronDownOutline } from 'ionicons/icons'
 import { useState } from 'react'
 import type { ProposalDraft } from '../module/documents/sample'
 import { sampleMembers } from '../module/family/sample'
@@ -55,6 +56,7 @@ export function ReviewProposalModal({ open, items, onClose, onDone }: ReviewProp
     <IonModal isOpen={open} onDidDismiss={onClose}>
       <ScreenHeader
         title="Review"
+        centered
         start={
           <Button variant="text" onClick={onClose}>
             Cancel
@@ -71,7 +73,16 @@ export function ReviewProposalModal({ open, items, onClose, onDone }: ReviewProp
           {drafts.map((d) => (
             <Card key={d.id}>
               <div className="proposal-card">
-                <h2 className="rk-type-section">{d.kind}</h2>
+                <div className="proposal-card__head">
+                  <Badge>{d.kind}</Badge>
+                  <button
+                    type="button"
+                    className="proposal-card__remove rk-focusable rk-type-label"
+                    onClick={() => setDrafts((all) => all.filter((x) => x.id !== d.id))}
+                  >
+                    Remove
+                  </button>
+                </div>
                 <TextField
                   label="Title"
                   value={d.title}
@@ -80,6 +91,7 @@ export function ReviewProposalModal({ open, items, onClose, onDone }: ReviewProp
                 />
                 <TextField
                   label={d.kind === 'Task' ? 'Due' : 'Date'}
+                  trailingIcon={calendarOutline}
                   value={d.date}
                   onChange={(v) => edit(d.id, { date: v })}
                   error={required(d.date)}
@@ -99,14 +111,6 @@ export function ReviewProposalModal({ open, items, onClose, onDone }: ReviewProp
                   trailingIcon={chevronDownOutline}
                   onPress={() => setPicking(d.id)}
                 />
-                <div className="proposal-card__remove">
-                  <Button
-                    variant="text"
-                    onClick={() => setDrafts((all) => all.filter((x) => x.id !== d.id))}
-                  >
-                    Remove
-                  </Button>
-                </div>
               </div>
             </Card>
           ))}

@@ -5,13 +5,16 @@ import {
   Card,
   DetailRow,
   EmptyState,
-  ListGroup,
-  ListRow,
-  ListSection,
-  ScreenHeader,
+  DetailHeader,
   type Tone,
 } from '@apeii/mobile-ui'
-import { lockClosedOutline, searchOutline } from 'ionicons/icons'
+import {
+  checkmarkCircleOutline,
+  chevronForwardOutline,
+  lockClosedOutline,
+  notificationsOutline,
+  searchOutline,
+} from 'ionicons/icons'
 import { useParams } from 'react-router-dom'
 import { sampleBills, sampleEvents, sampleTasks } from '../module/agenda/sample'
 import { sampleDocs } from '../module/documents/sample'
@@ -58,7 +61,12 @@ function viewOf(kind: string | undefined, id: number): View | undefined {
         ['Category', b.category],
       ],
       sourceDoc: b.sourceDoc,
-      status: b.paid ? { label: 'Paid', tone: 'success' } : { label: b.soon, tone: 'warning' },
+      status: b.paid
+        ? { label: 'Paid', tone: 'success' }
+        : {
+            label: b.soon === 'Overdue' ? 'Overdue' : 'Unpaid',
+            tone: b.soon === 'Overdue' ? 'danger' : 'warning',
+          },
       reminders: b.reminders,
       past: b.past,
       action: b.paid ? undefined : 'Mark as paid',
@@ -87,7 +95,7 @@ export function ItemDetailPage() {
   if (!item) {
     return (
       <IonPage>
-        <ScreenHeader title="Item" onBack={() => router.goBack()} />
+        <DetailHeader title="Item" onBack={() => router.goBack()} />
         <IonContent>
           <EmptyState icon={searchOutline} title="This item is no longer available" />
         </IonContent>
@@ -97,55 +105,65 @@ export function ItemDetailPage() {
 
   return (
     <IonPage>
-      <ScreenHeader
+      <DetailHeader
         title={item.title}
         subtitle={item.summary}
+        titleIcon={item.private ? { icon: lockClosedOutline, label: 'Private' } : undefined}
         onBack={() => router.goBack()}
-        end={
-          item.private ? (
-            <IonIcon icon={lockClosedOutline} aria-label="Private" style={{ marginRight: 16 }} />
-          ) : undefined
-        }
       />
       <IonContent>
-        <div className="page">
+        <div className="page page--flush">
           <Card>
             {item.fields.map(([label, value]) => (
               <DetailRow key={label} label={label}>
                 {value}
               </DetailRow>
             ))}
-            {item.status && (
-              <DetailRow label="This month">
-                <Badge tone={item.status.tone}>{item.status.label}</Badge>
+            {doc && (
+              <DetailRow label="From">
+                <button
+                  type="button"
+                  className="detail-link rk-focusable"
+                  onClick={() => router.push(`/documents/${doc.id}`)}
+                >
+                  {doc.title}
+                  <IonIcon icon={chevronForwardOutline} aria-hidden="true" />
+                </button>
               </DetailRow>
             )}
           </Card>
-          {doc && (
-            <ListGroup>
-              <ListRow
-                title={`From: ${doc.title}`}
-                chevron
-                onPress={() => router.push(`/documents/${doc.id}`)}
-              />
-            </ListGroup>
+          {item.status && (
+            <Card>
+              <div className="card-row">
+                <span className="rk-type-label">This month</span>
+                <Badge tone={item.status.tone}>{item.status.label}</Badge>
+              </div>
+            </Card>
           )}
-          <ListSection title="Reminders">
-            {item.reminders.length === 0 && <p className="rk-type-body-sm">None scheduled.</p>}
-            <ul className="reminders rk-type-body">
+          <Card>
+            <div className="note-list">
+              <h2 className="note-list__title">Reminders</h2>
+              {item.reminders.length === 0 && <p className="rk-type-body-sm">None scheduled.</p>}
               {item.reminders.map((r) => (
-                <li key={r}>{r}</li>
+                <p key={r} className="note-list__row rk-type-body">
+                  <IonIcon icon={notificationsOutline} aria-hidden="true" />
+                  {r.replace(/ (\d\d:\d\d)$/, ' · $1')}
+                </p>
               ))}
-            </ul>
-          </ListSection>
+            </div>
+          </Card>
           {item.past && (
-            <ListSection title="Past payments">
-              <ul className="reminders rk-type-body">
+            <Card>
+              <div className="note-list">
+                <h2 className="note-list__title">Past payments</h2>
                 {item.past.map((p) => (
-                  <li key={p}>{p}</li>
+                  <p key={p} className="note-list__row rk-type-body">
+                    <IonIcon icon={checkmarkCircleOutline} aria-hidden="true" />
+                    {p}
+                  </p>
                 ))}
-              </ul>
-            </ListSection>
+              </div>
+            </Card>
           )}
           {item.action && (
             <Button fullWidth onClick={() => router.goBack()}>

@@ -7,11 +7,18 @@ import {
   ListGroup,
   ListRow,
   ListSection,
-  ScreenHeader,
+  DetailHeader,
   StepChecklist,
   type Step,
 } from '@apeii/mobile-ui'
-import { calendarOutline, checkboxOutline, documentTextOutline, trashOutline } from 'ionicons/icons'
+import {
+  calendarOutline,
+  checkboxOutline,
+  chevronDownOutline,
+  documentTextOutline,
+  imageOutline,
+  trashOutline,
+} from 'ionicons/icons'
 import { useState } from 'react'
 import { useParams } from 'react-router-dom'
 import { sampleDocs } from '../module/documents/sample'
@@ -30,6 +37,8 @@ const failed: Step[] = [
   { label: 'Finding items', status: 'pending' },
 ]
 
+const fileName = (title: string) => `${title.toLowerCase().replaceAll(' ', '-')}.jpg`
+
 // D2. Sample data only. The signed-in user is assumed to be a parent.
 export function DocumentDetailPage() {
   const { id } = useParams()
@@ -41,7 +50,7 @@ export function DocumentDetailPage() {
   if (!doc) {
     return (
       <IonPage>
-        <ScreenHeader title="Document" onBack={() => router.goBack()} />
+        <DetailHeader title="Document" onBack={() => router.goBack()} />
         <IonContent>
           <EmptyState icon={documentTextOutline} title="This document is no longer available" />
         </IonContent>
@@ -51,9 +60,10 @@ export function DocumentDetailPage() {
 
   return (
     <IonPage>
-      <ScreenHeader
+      <DetailHeader
         title={doc.title}
         subtitle={`${doc.kind} · ${doc.who} · ${doc.date}`}
+        subtitleTone="muted"
         onBack={() => router.goBack()}
         end={
           <IonButton aria-label="Delete document" onClick={() => setDeleteOpen(true)}>
@@ -62,26 +72,28 @@ export function DocumentDetailPage() {
         }
       />
       <IonContent>
-        <div className="page">
-          <div className="preview">
-            <IconTile icon={documentTextOutline} size="lg" />
-          </div>
+        <div className="page page--flush">
+          {doc.kind !== 'note' && (
+            <div className="preview">
+              <IonIcon icon={imageOutline} aria-hidden="true" />
+              <span className="rk-type-caption">{fileName(doc.title)}</span>
+            </div>
+          )}
           {doc.status === 'Reading' && <StepChecklist steps={processing} />}
           {doc.status === 'Failed' && <StepChecklist steps={failed} onRetry={() => {}} />}
           {doc.proposal && (
             <ListSection title={`Found ${doc.proposal.length} items`}>
-              <ListGroup>
+              <div className="found">
                 {doc.proposal.map((p) => (
-                  <ListRow
-                    key={p.id}
-                    leading={
-                      <IconTile icon={p.kind === 'Event' ? calendarOutline : checkboxOutline} />
-                    }
-                    title={`${p.kind}: ${p.title}`}
-                    subtitle={p.date}
-                  />
+                  <div key={p.id} className="found__item">
+                    <IconTile icon={p.kind === 'Event' ? calendarOutline : checkboxOutline} />
+                    <div>
+                      <span className="rk-type-caption found__kind">{p.kind}</span>
+                      <span className="rk-type-body found__text">{`${p.title}, ${p.date}`}</span>
+                    </div>
+                  </div>
                 ))}
-              </ListGroup>
+              </div>
             </ListSection>
           )}
           {doc.status === 'Needs approval' && (
@@ -100,7 +112,10 @@ export function DocumentDetailPage() {
           )}
           {doc.text && (
             <details className="read-text rk-type-body-sm">
-              <summary>Read text</summary>
+              <summary>
+                Read text
+                <IonIcon icon={chevronDownOutline} aria-hidden="true" />
+              </summary>
               <p lang="id">{doc.text}</p>
             </details>
           )}

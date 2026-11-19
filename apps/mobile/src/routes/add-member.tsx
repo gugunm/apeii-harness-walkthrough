@@ -1,5 +1,5 @@
 import { IonContent, IonModal } from '@ionic/react'
-import { Button, ScreenHeader, Segment, TextField, Toggle } from '@apeii/mobile-ui'
+import { Button, Card, ScreenHeader, Segment, TextField, Toggle } from '@apeii/mobile-ui'
 import { useState } from 'react'
 import type { Member } from '../module/family/sample'
 
@@ -54,6 +54,7 @@ export function AddMemberModal({ open, existing, onClose, onSave }: AddMemberMod
     <IonModal isOpen={open} onDidDismiss={close}>
       <ScreenHeader
         title="Add member"
+        centered
         start={
           <Button variant="text" onClick={close}>
             Cancel
@@ -66,7 +67,7 @@ export function AddMemberModal({ open, existing, onClose, onSave }: AddMemberMod
         }
       />
       <IonContent>
-        <div className="page">
+        <div className="page page--form">
           <TextField
             label="Display name"
             autocomplete="off"
@@ -74,16 +75,23 @@ export function AddMemberModal({ open, existing, onClose, onSave }: AddMemberMod
             onChange={setName}
             error={errors.name}
           />
-          <Segment
-            label="Role"
-            value={role}
-            onChange={setRole}
-            items={[
-              { value: 'member', label: 'Member' },
-              { value: 'parent', label: 'Parent' },
-            ]}
-          />
-          <Toggle label="Can sign in" checked={login} onChange={setLogin} />
+          <div className="form-group">
+            <span className="rk-type-label">Role</span>
+            <Segment
+              label="Role"
+              value={role}
+              onChange={setRole}
+              items={[
+                { value: 'parent', label: 'Parent' },
+                { value: 'member', label: 'Member' },
+              ]}
+            />
+          </div>
+          <Card>
+            <div className="toggle-card">
+              <Toggle label="Can sign in" checked={login} onChange={setLogin} />
+            </div>
+          </Card>
           {login && (
             <>
               <TextField
@@ -97,6 +105,7 @@ export function AddMemberModal({ open, existing, onClose, onSave }: AddMemberMod
               />
               <TextField
                 label="Initial password"
+                placeholder="Set a password"
                 type="password"
                 autocomplete="new-password"
                 hint="At least 8 characters"
