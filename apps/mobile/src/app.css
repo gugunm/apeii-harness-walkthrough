@@ -44,7 +44,7 @@
 .chat__list {
   display: flex;
   flex-direction: column;
-  gap: var(--rk-space-1);
+  gap: 2px;
   padding: var(--rk-space-4);
 }
 .chat__list > * {
