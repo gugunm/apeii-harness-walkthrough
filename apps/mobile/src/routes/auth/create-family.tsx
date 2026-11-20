@@ -2,14 +2,20 @@ import { useIonRouter } from '@ionic/react'
 import { Button, TextField } from '@apeii/mobile-ui'
 import { useState } from 'react'
 import { AuthHeading, AuthPage } from '../../module/auth/auth-page'
+import { ApiError } from '../../module/api/client'
+import { createFamily, getMyFamily } from '../../module/family/api'
 
-// A3. Not wired to the API yet (ticket 1.7): a valid name goes on to the tabs.
-export function CreateFamilyPage() {
+type CreateFamilyPageProps = {
+  onCreated: () => void
+}
+
+export function CreateFamilyPage({ onCreated }: CreateFamilyPageProps) {
   const router = useIonRouter()
   const [name, setName] = useState('')
+  const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string>()
 
-  function submit(e: React.FormEvent) {
+  async function submit(e: React.FormEvent) {
     e.preventDefault()
 
     const trimmed = name.trim()
@@ -19,12 +25,32 @@ export function CreateFamilyPage() {
       return
     }
 
+    setLoading(true)
     setError(undefined)
-    router.push('/chat', 'root', 'replace')
+
+    try {
+      // The account may already have a family (sign-in without one, or a double submit).
+      const existing = await getMyFamily()
+
+      if (existing === null) {
+        await createFamily(trimmed)
+      }
+
+      onCreated()
+    } catch (caught) {
+      if (caught instanceof ApiError && caught.status === 409) {
+        onCreated()
+        return
+      }
+
+      setError(caught instanceof Error ? caught.message : 'Could not create the family. Try again.')
+    } finally {
+      setLoading(false)
+    }
   }
 
   return (
-    <AuthPage>
+    <AuthPage onBack={router.canGoBack() ? () => router.goBack() : undefined}>
       <AuthHeading
         title="Create your family"
         subtitle="You'll be the parent and can add members next."
@@ -37,7 +63,7 @@ export function CreateFamilyPage() {
           onChange={setName}
           error={error}
         />
-        <Button type="submit" fullWidth>
+        <Button type="submit" fullWidth loading={loading}>
           Continue
         </Button>
       </form>

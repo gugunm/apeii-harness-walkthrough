@@ -4,15 +4,23 @@ import { mailOutline } from 'ionicons/icons'
 import { useState } from 'react'
 import { PasswordField } from '../../module/auth/password-field'
 import { AuthPage } from '../../module/auth/auth-page'
+import { signIn } from '../../module/auth/api'
+import { getMyFamily } from '../../module/family/api'
 
-// A1. Not wired to the API yet (ticket 1.7): a valid form goes on to the tabs.
-export function SignInPage() {
+type SignInPageProps = {
+  /** True when the account has a family: the app goes straight to the tabs. */
+  onAuthed: (hasFamily: boolean) => void
+}
+
+export function SignInPage({ onAuthed }: SignInPageProps) {
   const router = useIonRouter()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
+  const [loading, setLoading] = useState(false)
+  const [formError, setFormError] = useState<string>()
   const [errors, setErrors] = useState<{ email?: string; password?: string }>({})
 
-  function submit(e: React.FormEvent) {
+  async function submit(e: React.FormEvent) {
     e.preventDefault()
 
     const next = {
@@ -21,7 +29,25 @@ export function SignInPage() {
     }
     setErrors(next)
 
-    if (!next.email && !next.password) router.push('/chat', 'root', 'replace')
+    if (next.email || next.password) return
+
+    setLoading(true)
+    setFormError(undefined)
+
+    try {
+      await signIn(email, password)
+
+      const family = await getMyFamily()
+      onAuthed(family !== null)
+
+      if (family === null) {
+        router.push('/create-family', 'root', 'replace')
+      }
+    } catch (error) {
+      setFormError(error instanceof Error ? error.message : 'Could not sign in. Try again.')
+    } finally {
+      setLoading(false)
+    }
   }
 
   return (
@@ -45,7 +71,12 @@ export function SignInPage() {
           onChange={setPassword}
           error={errors.password}
         />
-        <Button type="submit" fullWidth>
+        {formError && (
+          <p className="auth__error rk-type-caption" role="alert">
+            {formError}
+          </p>
+        )}
+        <Button type="submit" fullWidth loading={loading}>
           Sign in
         </Button>
       </form>

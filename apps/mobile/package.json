@@ -12,6 +12,7 @@
     "@capacitor/android": "^8.0.0",
     "@capacitor/core": "^8.0.0",
     "@capacitor/ios": "^8.0.0",
+    "@capacitor/preferences": "^8.0.1",
     "@ionic/react": "^9.0.12",
     "@ionic/react-router": "^9.0.12",
     "ionicons": "^8.1.0",

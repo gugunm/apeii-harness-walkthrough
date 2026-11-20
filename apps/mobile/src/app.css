@@ -278,6 +278,10 @@
   font-weight: 600;
   min-height: 0;
 }
+.form-error {
+  margin: 0;
+  color: var(--rk-danger);
+}
 
 /* MCP token (M3) from Rukun.pen */
 .mcp__intro {

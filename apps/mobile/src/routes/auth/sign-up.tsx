@@ -3,16 +3,18 @@ import { Button, TextField } from '@apeii/mobile-ui'
 import { useState } from 'react'
 import { AuthHeading, AuthPage } from '../../module/auth/auth-page'
 import { PasswordField } from '../../module/auth/password-field'
+import { signUp } from '../../module/auth/api'
 
-// A2. Not wired to the API yet (ticket 1.7): a valid form goes on to A3.
 export function SignUpPage() {
   const router = useIonRouter()
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
+  const [loading, setLoading] = useState(false)
+  const [formError, setFormError] = useState<string>()
   const [errors, setErrors] = useState<{ name?: string; email?: string; password?: string }>({})
 
-  function submit(e: React.FormEvent) {
+  async function submit(e: React.FormEvent) {
     e.preventDefault()
 
     const next = {
@@ -22,7 +24,25 @@ export function SignUpPage() {
     }
     setErrors(next)
 
-    if (!next.name && !next.email && !next.password) router.push('/create-family')
+    if (next.name || next.email || next.password) return
+
+    setLoading(true)
+    setFormError(undefined)
+
+    try {
+      await signUp({ name: name.trim(), email, password })
+      router.push('/create-family', 'root', 'replace')
+    } catch (error) {
+      const message = error instanceof Error ? error.message : 'Could not sign up. Try again.'
+
+      if (/already exists/i.test(message)) {
+        setErrors({ email: 'This email is already registered. Sign in instead.' })
+      } else {
+        setFormError(message)
+      }
+    } finally {
+      setLoading(false)
+    }
   }
 
   return (
@@ -56,7 +76,12 @@ export function SignUpPage() {
           onChange={setPassword}
           error={errors.password}
         />
-        <Button type="submit" fullWidth>
+        {formError && (
+          <p className="auth__error rk-type-caption" role="alert">
+            {formError}
+          </p>
+        )}
+        <Button type="submit" fullWidth loading={loading}>
           Create account
         </Button>
       </form>

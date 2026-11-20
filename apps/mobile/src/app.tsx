@@ -1,4 +1,4 @@
-import { IonApp, IonRouterOutlet, IonTabs } from '@ionic/react'
+import { IonApp, IonContent, IonRouterOutlet, IonSpinner, IonTabs } from '@ionic/react'
 import { IonReactRouter } from '@ionic/react-router'
 import { TabBar, type TabItem } from '@apeii/mobile-ui'
 import {
@@ -7,7 +7,11 @@ import {
   documentTextOutline,
   peopleOutline,
 } from 'ionicons/icons'
+import { useEffect, useState } from 'react'
 import { Navigate, Route } from 'react-router-dom'
+import { setOnUnauthorized } from './module/api/client'
+import { clearToken, readToken } from './module/api/session'
+import { getMyFamily } from './module/family/api'
 import { AgendaPage } from './routes/tabs/agenda'
 import { ChatPage } from './routes/tabs/chat'
 import { CreateFamilyPage } from './routes/auth/create-family'
@@ -25,7 +29,7 @@ const tabs: TabItem[] = [
   { tab: 'family', href: '/family', label: 'Family', icon: peopleOutline },
 ]
 
-function Tabs() {
+function Tabs({ onSignedOut }: { onSignedOut: () => void }) {
   return (
     <IonTabs>
       <IonRouterOutlet>
@@ -34,7 +38,7 @@ function Tabs() {
         <Route path="/agenda/:kind/:id" element={<ItemDetailPage />} />
         <Route path="/documents" element={<DocumentsPage />} />
         <Route path="/documents/:id" element={<DocumentDetailPage />} />
-        <Route path="/family" element={<FamilyPage />} />
+        <Route path="/family" element={<FamilyPage onSignedOut={onSignedOut} />} />
       </IonRouterOutlet>
       <TabBar tabs={tabs} />
     </IonTabs>
@@ -42,15 +46,81 @@ function Tabs() {
 }
 
 export function App() {
+  const [ready, setReady] = useState(false)
+  const [signedIn, setSignedIn] = useState(false)
+
+  useEffect(() => {
+    setOnUnauthorized(() => setSignedIn(false))
+  }, [])
+
+  useEffect(() => {
+    async function restore() {
+      const token = await readToken()
+
+      if (!token) {
+        setReady(true)
+        return
+      }
+
+      try {
+        const family = await getMyFamily()
+
+        setSignedIn(family !== null)
+      } catch {
+        await clearToken()
+      }
+
+      setReady(true)
+    }
+
+    restore()
+  }, [])
+
+  if (!ready) {
+    return (
+      <IonApp>
+        <IonContent className="app__boot">
+          <IonSpinner aria-label="Loading" />
+        </IonContent>
+      </IonApp>
+    )
+  }
+
   return (
     <IonApp>
       <IonReactRouter>
         <IonRouterOutlet>
-          <Route path="/signin" element={<SignInPage />} />
-          <Route path="/signup" element={<SignUpPage />} />
-          <Route path="/create-family" element={<CreateFamilyPage />} />
-          <Route path="/" element={<Navigate to="/signin" replace />} />
-          <Route path="/*" element={<Tabs />} />
+          {/* Route children must be plain <Route> elements: Ionic walks them to register routes. */}
+          <Route
+            path="/signin"
+            element={
+              signedIn ? <Navigate to="/chat" replace /> : <SignInPage onAuthed={setSignedIn} />
+            }
+          />
+          <Route
+            path="/signup"
+            element={signedIn ? <Navigate to="/chat" replace /> : <SignUpPage />}
+          />
+          <Route
+            path="/create-family"
+            element={
+              signedIn ? (
+                <Navigate to="/chat" replace />
+              ) : (
+                <CreateFamilyPage onCreated={() => setSignedIn(true)} />
+              )
+            }
+          />
+          <Route
+            path="/*"
+            element={
+              signedIn ? (
+                <Tabs onSignedOut={() => setSignedIn(false)} />
+              ) : (
+                <Navigate to="/signin" replace />
+              )
+            }
+          />
         </IonRouterOutlet>
       </IonReactRouter>
     </IonApp>

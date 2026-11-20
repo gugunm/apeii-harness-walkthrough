@@ -1,24 +1,26 @@
 import { IonContent, IonModal } from '@ionic/react'
 import { Button, Card, ScreenHeader, Segment, TextField, Toggle } from '@apeii/mobile-ui'
 import { useState } from 'react'
-import type { Member } from '../../module/family/sample'
+import { ApiError } from '../../module/api/client'
+import { addMember, type Member } from '../../module/family/api'
 
 type AddMemberModalProps = {
   open: boolean
   existing: Member[]
   onClose: () => void
-  onSave: (member: Member) => void
+  onSaved: (member: Member) => void
 }
 
 type Errors = { name?: string; email?: string; password?: string }
 
-// M2. Local only: saving adds the member to the T4 list, nothing is sent to the API yet.
-export function AddMemberModal({ open, existing, onClose, onSave }: AddMemberModalProps) {
+export function AddMemberModal({ open, existing, onClose, onSaved }: AddMemberModalProps) {
   const [name, setName] = useState('')
   const [role, setRole] = useState<'parent' | 'member'>('member')
   const [login, setLogin] = useState(false)
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
+  const [saving, setSaving] = useState(false)
+  const [formError, setFormError] = useState<string>()
   const [errors, setErrors] = useState<Errors>({})
 
   function close() {
@@ -27,27 +29,71 @@ export function AddMemberModal({ open, existing, onClose, onSave }: AddMemberMod
     setLogin(false)
     setEmail('')
     setPassword('')
+    setSaving(false)
+    setFormError(undefined)
     setErrors({})
     onClose()
   }
 
-  function save() {
+  async function save() {
     const next: Errors = {}
 
-    if (!name.trim()) next.name = 'Enter a name'
-    else if (existing.some((m) => m.name.toLowerCase() === name.trim().toLowerCase()))
+    if (!name.trim()) {
+      next.name = 'Enter a name'
+    } else if (existing.some((m) => m.displayName.toLowerCase() === name.trim().toLowerCase())) {
       next.name = 'This name is already in your family'
+    }
 
-    if (login && !/^\S+@\S+\.\S+$/.test(email)) next.email = 'Enter a valid email address'
+    if (login && !/^\S+@\S+\.\S+$/.test(email)) {
+      next.email = 'Enter a valid email address'
+    }
 
-    if (login && password.length < 8) next.password = 'Use at least 8 characters'
+    // A password is only needed to create a new account; an existing user keeps their own.
+    if (login && password.length > 0 && password.length < 8) {
+      next.password = 'Use at least 8 characters'
+    }
 
     setErrors(next)
 
     if (Object.keys(next).length > 0) return
 
-    onSave({ id: Date.now(), name: name.trim(), role, login })
-    close()
+    setSaving(true)
+    setFormError(undefined)
+
+    try {
+      const member = await addMember({
+        displayName: name.trim(),
+        role,
+        email: login ? email : undefined,
+        password: login && password.length > 0 ? password : undefined,
+      })
+
+      onSaved(member)
+      close()
+    } catch (error) {
+      if (error instanceof ApiError) {
+        if (error.code === 'duplicate-name') {
+          setErrors({ name: 'This name is already in your family' })
+          return
+        }
+
+        if (error.code === 'already-in-family') {
+          setErrors({ email: 'This user already belongs to a family' })
+          return
+        }
+
+        if (error.code === 'no-account') {
+          setErrors({
+            password: 'No account with this email yet — set a password (8+) to create one',
+          })
+          return
+        }
+      }
+
+      setFormError('Could not save the member. Try again.')
+    } finally {
+      setSaving(false)
+    }
   }
 
   return (
@@ -61,7 +107,7 @@ export function AddMemberModal({ open, existing, onClose, onSave }: AddMemberMod
           </Button>
         }
         end={
-          <Button variant="text" onClick={save}>
+          <Button variant="text" onClick={save} disabled={saving} loading={saving}>
             Save
           </Button>
         }
@@ -108,12 +154,17 @@ export function AddMemberModal({ open, existing, onClose, onSave }: AddMemberMod
                 placeholder="Set a password"
                 type="password"
                 autocomplete="new-password"
-                hint="At least 8 characters"
+                hint="Only for a new account — leave empty if they already have one"
                 value={password}
                 onChange={setPassword}
                 error={errors.password}
               />
             </>
+          )}
+          {formError && (
+            <p className="form-error rk-type-caption" role="alert">
+              {formError}
+            </p>
           )}
         </div>
       </IonContent>
