@@ -5,20 +5,30 @@ Stack: Hono, zod, `@hono/zod-validator`.
 ## Layout
 
 ```
+src/index.ts                 # starts the server only
+src/app.ts                   # creates the Hono app, mounts middleware and module routers
+src/middleware/              # HTTP code used by more than one module (see docs/decision/0007-api-shared-folders.md)
+  family-guard.ts            # requireFamily(): session (401), family_members row (404), parent-only (403); sets userId, familyId, role
 src/module/:module-name/
-  router.ts    # Hono routes, validation with zValidator, no business logic
-  schema.ts    # zod schemas and inferred types
-  service.ts   # business logic, no Hono imports
+  router.ts                  # Hono routes, validation with zValidator, no business logic
+  schema.ts                  # zod schemas and inferred types
+  service.ts                 # business logic, no Hono imports
+  router.test.ts             # one test file per module, next to its router
 ```
 
 ## Rules
 
 - `router.ts` parses input with `zValidator` using schemas from `schema.ts`, calls `service.ts`, returns the response.
 - `service.ts` never touches the Hono context (`c`). It takes plain values and returns plain values.
-- Export one Hono instance per module router and mount it in `src/index.ts`.
+- Export one Hono instance per module router and mount it in `src/app.ts`.
 - Validate all external input (json, query, params) with zod.
 - Only add files beyond these three when a module truly needs them.
+- Each module has its own `router.test.ts`. Tests call the app over HTTP, not mocks.
+- Shared HTTP code goes in `src/middleware/` only when two modules use it. Do not add `core/`, `utils/`, or `services/` until a second real use exists.
+- Every family-scoped route mounts `requireFamily` from `src/middleware/family-guard.ts`. It resolves the signed-in user (401), loads the caller's `family_members` row (404 when there is none), enforces parent-only access (403), and sets `userId`, `familyId` and `role` on the context. Every query uses that `family_id`, never a value from the request.
 
 ## Auth
 
-`module/auth` wraps better-auth (email + password). `service.ts` holds the `auth` instance and `router.ts` mounts its handler at `/api/auth/*`; there is no `schema.ts` because better-auth validates its own input. Auth tables live in `packages/db`. Env: `BETTER_AUTH_SECRET` (set it outside dev), `BETTER_AUTH_URL`, `PLATFORM_URL`.
+`module/auth` wraps better-auth (email + password) with the bearer plugin. `service.ts` holds the `auth` instance and `router.ts` mounts its handler at `/api/auth/*`; there is no `schema.ts` because better-auth validates its own input. Auth tables live in `packages/db`. Sign-up and sign-in return the session token in the `set-auth-token` header; the app sends it back as `Authorization: Bearer`. A route that requires a session returns 401 without a valid token.
+
+CORS is applied to `/api/*` from `src/middleware/cors.ts` for the web app, the mobile dev server and the Capacitor origins (`capacitor://localhost`, `https://localhost`). An unknown origin is not allowed. Env: `BETTER_AUTH_SECRET` (set it outside dev), `BETTER_AUTH_URL`, `PLATFORM_URL`, `MOBILE_URL`.
