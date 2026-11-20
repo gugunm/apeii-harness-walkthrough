@@ -32,6 +32,10 @@ pnpm --filter mobile build && npx cap sync     # copy web build into android/ an
 npx cap run android                            # emulator or device (run in apps/mobile)
 ```
 
+- In the browser, Vite proxies `/api` to the API on port 3000. On a device or emulator the app talks to the API directly: build with `VITE_API_URL=http://<host>:3000 pnpm --filter mobile build` before `npx cap sync`. On an Android emulator use `VITE_API_URL=http://10.0.2.2:3000` (the emulator's alias for the host). The API allows the Capacitor origins (`capacitor://localhost`, `https://localhost`, `http://localhost`).
+- `capacitor.config.ts` sets `androidScheme: 'http'` and `AndroidManifest.xml` sets `usesCleartextTraffic` so the app can call self-hosted plain-http APIs; bearer-token auth (decision 0004) does not need a secure origin.
+- The bearer token is stored with `@capacitor/preferences` (falls back to `localStorage` in the browser).
+
 ## Android build setup
 
 - Capacitor 8 needs JDK 21 and the Android SDK (platform 36, build-tools 36.0.0, platform-tools). With Homebrew: `brew install openjdk@21` and `brew install --cask android-commandlinetools`, then `sdkmanager` for the SDK packages.
