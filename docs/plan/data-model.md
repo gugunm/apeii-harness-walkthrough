@@ -49,8 +49,11 @@ Auth account. Shape is set by better-auth; regenerate, do not hand-edit (`packag
 | id         | uuid        | PK                                 |
 | name       | text        | not null, 1–60 characters          |
 | timezone   | text        | not null, default `'Asia/Jakarta'` |
+| owner_id   | text        | FK → `user`, the creator           |
 | created_at | timestamptz |                                    |
 | updated_at | timestamptz |                                    |
+
+- The owner cannot be removed from their own family. `owner_id` has no cascade: the owner's account cannot be deleted while the family exists.
 
 ### `family_members`
 
@@ -274,6 +277,7 @@ An uploaded file or a "remember that…" note. Source of the RAG chunks in Qdran
 
 ```
 user 1 ── 0..1 family_members
+families * ── 1 user (owner_id: the creator)
 families 1 ── * family_members
 families 1 ── * categories, bills, bill_payments, expenses, events, tasks, reminders, documents, push_tokens, mcp_tokens
 categories 1 ── * bills, expenses          (nullable)

@@ -24,7 +24,7 @@ Source: [PRD.md](PRD.md). One story per behavior. A story is done when every acc
 - **Language:** the agent replies in the language of the user's message (Indonesian or English). The not-found phrase is exactly `I don't know` in English and `Saya tidak tahu` in Indonesian.
 - **Document types (`doc_type`):** `school`, `bill`, `other` (from the classifier) and `note` (from "remember that…" messages).
 - **Every query is scoped by `family_id`.** This is an AC of every story that reads or writes family data (see S-60).
-- **Assumptions to confirm** (the PRD does not fix these; change them here if wrong): 08:00 WIB reminder time; task visible within 2 seconds (S-10); push within 60 seconds (S-23); chat timeout 30 seconds (S-25); upload limit 10 MB (S-30); one family per user (S-02); 404 for another family's data (S-60); reply language rule above.
+- **Assumptions to confirm** (the PRD does not fix these; change them here if wrong): 08:00 WIB reminder time; task visible within 2 seconds (S-10); push within 60 seconds (S-23); chat timeout 30 seconds (S-25); upload limit 10 MB (S-30); one family per user (S-02; multi-family is a proposed post-MVP feature, see PRD 07); 404 for another family's data (S-60); reply language rule above.
 
 ## 1. Account and family
 
@@ -44,7 +44,7 @@ As a parent, I can create an account and sign in on the phone.
 As a parent, I can create a family so my data has a home.
 
 - Required: family name (1–60 characters).
-- The creator becomes the family's parent.
+- The creator becomes the family's owner and its first parent.
 - A family gets a unique `family_id`; every row created later carries it.
 - A user belongs to exactly one family in the MVP; creating a second family is rejected.
 
@@ -53,13 +53,14 @@ As a parent, I can create a family so my data has a home.
 As a parent, I can add family members so tasks can be assigned to them.
 
 - Required: display name, role (`parent` or `member`).
-- Optional login: email plus an initial password that I set (8 characters or more). There is no invite email in the MVP.
+- Optional login: email. If no account exists for the email, I also set an initial password (8 characters or more) and the account is created. If the email belongs to an existing registered user without a family, Kinora attaches that account to my family — the member keeps their own password. An email whose user already belongs to a family is rejected. There is no invite email in the MVP.
 - A member with login signs in with that email and password and sees only their own family.
 - A member without login cannot sign in; their reminders go to the parents (see Conventions).
 - Display names are unique within a family; a duplicate is rejected.
 - The family screen lists all members and shows who has a login.
 - Removing a member keeps their past tasks but unassigns open ones.
 - Only a parent can add or remove members.
+- The creator of a family is its owner and cannot be removed from their own family, even by another parent.
 
 ## 2. Tasks (agent, chat)
 

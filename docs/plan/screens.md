@@ -326,9 +326,9 @@ One page for a task, bill, event or plain reminder, opened from T2 or a push tap
 
 ## M2 Add member (parent)
 
-- **Shows:** display name, role (`parent` / `member`), toggle **Can sign in**; when on, email and initial password (8+ characters).
+- **Shows:** display name, role (`parent` / `member`), toggle **Can sign in**; when on, email, and an initial password (8+ characters) — the password is only needed when the email has no account yet; an existing account keeps its own password.
 - **Can do:** **Save** → member appears in T4; **Cancel**.
-- **Error:** duplicate name or email → message under the field.
+- **Error:** duplicate name → message under the field; a user whose email already belongs to a family → message under the email field; an unknown email without a password → hint under the password field.
 
 ## M3 MCP token (parent)
 

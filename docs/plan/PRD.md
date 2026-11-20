@@ -104,7 +104,7 @@ When a run goes wrong in testing, we add that case to the eval set.
 | Scope is too big to finish                                          | Build in this order: backend agent → app chat → RAG → workflow → MCP → evals. If time runs short, cut MCP write tools and `@anvia/durable` first |
 | API cost grows during testing                                       | A smaller, cheaper model for simple steps; cost per message tracked in Lens                                                                      |
 
-**We will not build (MVP):** App Store / Play Store release (test builds only), web dashboard, payment processing (no money moves through Kinora), budgets or spending reports, calendar sync (later, via MCP consumer), voice messages, medical documents, a hosted SaaS version (self-host only).
+**We will not build (MVP):** App Store / Play Store release (test builds only), web dashboard, payment processing (no money moves through Kinora), budgets or spending reports, calendar sync (later, via MCP consumer), voice messages, medical documents, a hosted SaaS version (self-host only), a user joining more than one family (proposed post-MVP — the MVP keeps one family per user; supporting several needs a family switcher, a family selection in the session, and every guard and query to follow that selection).
 
 ## 08 Tech stack
 
