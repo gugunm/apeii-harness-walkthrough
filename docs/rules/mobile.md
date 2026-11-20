@@ -31,3 +31,15 @@ pnpm --filter mobile dev                       # browser
 pnpm --filter mobile build && npx cap sync     # copy web build into android/ and ios/ (run in apps/mobile)
 npx cap run android                            # emulator or device (run in apps/mobile)
 ```
+
+## Android build setup
+
+- Capacitor 8 needs JDK 21 and the Android SDK (platform 36, build-tools 36.0.0, platform-tools). With Homebrew: `brew install openjdk@21` and `brew install --cask android-commandlinetools`, then `sdkmanager` for the SDK packages.
+- Point the build at them before `npx cap run android`:
+
+```sh
+export JAVA_HOME=/opt/homebrew/opt/openjdk@21
+export ANDROID_HOME=/opt/homebrew/share/android-commandlinetools
+```
+
+- BlueStacks Air works as the emulator: turn on Android Debug Bridge in its Settings, then `adb devices` lists it (for example `emulator-5554`) and `npx cap run android --target emulator-5554` installs the app.
