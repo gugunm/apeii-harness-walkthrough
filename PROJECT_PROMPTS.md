@@ -279,3 +279,17 @@ merge this branch into main, dont need PR right now
 try adjust the gap bubble chat to 2px
 
 ok commit and push
+
+organize the mobile routes files please
+
+how to know the milestone items are done?
+
+yes, add a status column
+
+what have not done in item 1.6?
+
+i have installed bluestack air and run it. run this app on emulator
+
+try again, i have turn on ADB in bluestack
+
+commit and push
