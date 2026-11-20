@@ -80,7 +80,7 @@ Coding conventions live in `docs/rules/`, not here. Read the file for the area y
 Work follows [docs/plan/build-plan.md](docs/plan/build-plan.md).
 
 - Work on one milestone only: the first one that is not done. Do its tickets in order.
-- A ticket is done only when its "Done when" check runs and passes. Show the output.
+- A ticket is done only when its "Done when" check runs and passes. Show the output. Then set its Status in the build plan to `Done`.
 - Stop after each milestone and wait for the user to confirm before starting the next one.
 - Don't build ahead: no tables, routes, tools or screens for a later milestone, even "while you're there".
 - If a ticket is blocked or the plan looks wrong, stop and ask. Don't skip or reorder tickets on your own.
