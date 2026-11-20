@@ -1,4 +1,5 @@
-import { boolean, pgTable, text, timestamp } from 'drizzle-orm/pg-core'
+import { sql } from 'drizzle-orm'
+import { boolean, check, pgTable, text, timestamp, unique, uuid } from 'drizzle-orm/pg-core'
 
 // Shape is dictated by better-auth's drizzle adapter; regenerate rather than hand-edit.
 export const user = pgTable('user', {
@@ -50,4 +51,41 @@ export const verification = pgTable('verification', {
   createdAt: timestamp('created_at').defaultNow().notNull(),
   updatedAt: timestamp('updated_at').defaultNow().notNull(),
 })
+
+const timestamps = {
+  createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
+  updatedAt: timestamp('updated_at', { withTimezone: true }).defaultNow().notNull(),
+}
+
+export const families = pgTable('families', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  name: text('name').notNull(),
+  timezone: text('timezone').notNull().default('Asia/Jakarta'),
+  // The creator of the family. Cannot be removed from their own family.
+  ownerId: text('owner_id')
+    .notNull()
+    .references(() => user.id),
+  ...timestamps,
+})
+
+export const familyMembers = pgTable(
+  'family_members',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    familyId: uuid('family_id')
+      .notNull()
+      .references(() => families.id, { onDelete: 'cascade' }),
+    userId: text('user_id')
+      .unique()
+      .references(() => user.id, { onDelete: 'cascade' }),
+    displayName: text('display_name').notNull(),
+    role: text('role').notNull(),
+    ...timestamps,
+  },
+  (table) => [
+    unique('family_members_family_id_display_name_unique').on(table.familyId, table.displayName),
+    check('family_members_role_check', sql`${table.role} in ('parent', 'member')`),
+  ],
+)
+
 export * from './anvia-memory'

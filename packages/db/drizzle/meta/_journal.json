@@ -15,6 +15,20 @@
       "when": 1794585490599,
       "tag": "0001_eager_roland_deschain",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1795144132728,
+      "tag": "0002_unusual_saracen",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1795165145882,
+      "tag": "0003_aspiring_patch",
+      "breakpoints": true
     }
   ]
 }
