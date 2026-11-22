@@ -211,3 +211,18 @@ export async function removeMember(
 
   return { ok: true }
 }
+
+export async function familyTimezone(familyId: string): Promise<string> {
+  const [family] = await db
+    .select({ timezone: families.timezone })
+    .from(families)
+    .where(eq(families.id, familyId))
+    .limit(1)
+
+  return family?.timezone ?? 'Asia/Jakarta'
+}
+
+/** A moment as YYYY-MM-DD in the family's timezone. */
+export function dayIn(timezone: string, at: Date): string {
+  return new Intl.DateTimeFormat('en-CA', { timeZone: timezone }).format(at)
+}

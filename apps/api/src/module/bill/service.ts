@@ -1,4 +1,5 @@
-import { billPayments, bills, db, families } from '@apeii/db'
+import { billPayments, bills, db } from '@apeii/db'
+import { dayIn, familyTimezone } from '../family/service'
 import { cancelBillReminders, createBillReminders } from '../reminder/service'
 import { and, eq, inArray, or } from 'drizzle-orm'
 import type { CreateBillInput } from './schema'
@@ -24,11 +25,6 @@ export function dueDateFor(year: number, month: number, dueDay: number): string 
   const day = Math.min(dueDay, lastDay)
 
   return `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`
-}
-
-/** A moment as YYYY-MM-DD in the family's timezone. */
-function dayIn(timezone: string, at: Date): string {
-  return new Intl.DateTimeFormat('en-CA', { timeZone: timezone }).format(at)
 }
 
 /**
@@ -73,16 +69,6 @@ function remindBill(bill: typeof bills.$inferSelect, period: string, timezone: s
 
 function visibleTo(memberId: string) {
   return or(eq(bills.visibility, 'shared'), eq(bills.createdBy, memberId))
-}
-
-async function familyTimezone(familyId: string): Promise<string> {
-  const [family] = await db
-    .select({ timezone: families.timezone })
-    .from(families)
-    .where(eq(families.id, familyId))
-    .limit(1)
-
-  return family?.timezone ?? 'Asia/Jakarta'
 }
 
 function toView(
