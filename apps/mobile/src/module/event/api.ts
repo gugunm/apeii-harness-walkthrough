@@ -18,6 +18,10 @@ export function getEvents(): Promise<CalendarEvent[]> {
   return apiFetch<CalendarEvent[]>('/api/events')
 }
 
+export function deleteEvent(id: string): Promise<void> {
+  return apiFetch<void>(`/api/events/${id}`, { method: 'DELETE' })
+}
+
 /** "All day", "09:00", "09:00–10:30", or "All day, until 7 Dec" for a multi-day event. */
 export function timeLabel(event: CalendarEvent, formatDay: (day: string) => string): string {
   if (event.allDay) {

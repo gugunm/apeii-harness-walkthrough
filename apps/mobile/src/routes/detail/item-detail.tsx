@@ -3,6 +3,7 @@ import {
   Badge,
   Button,
   Card,
+  ConfirmSheet,
   DetailRow,
   EmptyState,
   DetailHeader,
@@ -17,8 +18,9 @@ import {
 } from 'ionicons/icons'
 import { useEffect, useState } from 'react'
 import { useParams } from 'react-router-dom'
-import { sampleTasks } from '../../module/agenda/sample'
-import { getEvents, timeLabel, type CalendarEvent } from '../../module/event/api'
+import { completeTask, getTasks, repeatLabel, type Task } from '../../module/task/api'
+import { deleteEvent, getEvents, timeLabel, type CalendarEvent } from '../../module/event/api'
+import { getReminders } from '../../module/reminder/api'
 import { useOnline } from '../../module/api/network'
 import {
   dueLabel,
@@ -57,24 +59,21 @@ function billView(b: Bill): View {
   }
 }
 
-function viewOf(kind: string | undefined, id: number): View | undefined {
-  if (kind === 'task') {
-    const t = sampleTasks.find((x) => x.id === id)
+function taskView(t: Task): View {
+  const fields: [string, string][] = [['Assignee', t.assignee ?? 'Unassigned']]
+  const repeats = repeatLabel(t)
 
-    if (!t) return undefined
+  if (repeats) fields.push(['Repeats', repeats])
 
-    return {
-      title: t.title,
-      private: t.private,
-      summary: [t.amount, t.repeat, `due ${t.due}`].filter(Boolean).join(' · '),
-      fields: [['Assignee', t.who]],
-      sourceDoc: t.sourceDoc,
-      reminders: t.reminders,
-      action: t.done ? undefined : 'Complete',
-    }
+  return {
+    title: t.title,
+    private: t.visibility === 'private',
+    summary: t.dueDate ? `due ${formatDay(t.dueDate)}` : 'No due date',
+    fields,
+    status: t.status === 'done' ? { label: 'Done', tone: 'success' } : undefined,
+    reminders: [],
+    action: t.status === 'open' ? 'Complete' : undefined,
   }
-
-  return undefined
 }
 
 function eventView(e: CalendarEvent): View {
@@ -87,14 +86,18 @@ function eventView(e: CalendarEvent): View {
   return { title: e.title, summary: formatDay(e.date), fields, reminders: [] }
 }
 
-// D1. Bills and events come from the API; tasks are still sample data (M7).
+// D1. Bills, events and tasks come from the API.
 export function ItemDetailPage() {
   const { kind, id } = useParams()
   const router = useIonRouter()
   const online = useOnline()
   const [bill, setBill] = useState<Bill | null | undefined>(undefined)
   const [event, setEvent] = useState<CalendarEvent | null | undefined>(undefined)
+  const [task, setTask] = useState<Task | null | undefined>(undefined)
   const [busy, setBusy] = useState(false)
+  const [reminders, setReminders] = useState<string[]>([])
+  const [deleting, setDeleting] = useState(false)
+  const [deleteFailed, setDeleteFailed] = useState(false)
 
   useEffect(() => {
     if (kind !== 'bill') return
@@ -112,6 +115,55 @@ export function ItemDetailPage() {
       .catch(() => setEvent(null))
   }, [kind, id])
 
+  useEffect(() => {
+    if (kind !== 'task') return
+
+    // Open tasks first; a task already done is found in the done list.
+    getTasks('open')
+      .then(
+        async (open) =>
+          open.find((t) => t.id === id) ?? (await getTasks('done')).find((t) => t.id === id),
+      )
+      .then((found) => setTask(found ?? null))
+      .catch(() => setTask(null))
+  }, [kind, id])
+
+  useEffect(() => {
+    getReminders()
+      .then((all) =>
+        setReminders(
+          all
+            .filter((r) => r.source === kind && r.sourceId === id)
+            .map((r) => `${formatDay(r.date)} ${r.time}`),
+        ),
+      )
+      .catch(() => undefined)
+  }, [kind, id])
+
+  function finishTask() {
+    if (!id) return
+
+    setBusy(true)
+    completeTask(id).then(
+      () => router.goBack(),
+      () => setBusy(false),
+    )
+  }
+
+  function removeEvent() {
+    if (!id) return
+
+    setDeleting(false)
+    setBusy(true)
+    deleteEvent(id).then(
+      () => router.goBack(),
+      () => {
+        setBusy(false)
+        setDeleteFailed(true)
+      },
+    )
+  }
+
   function markPaid() {
     if (!id) return
 
@@ -124,15 +176,20 @@ export function ItemDetailPage() {
 
   const isBill = kind === 'bill'
   const isEvent = kind === 'event'
+  const isTask = kind === 'task'
   let item: View | undefined
 
   if (isBill && bill) item = billView(bill)
   else if (isEvent && event) item = eventView(event)
-  else if (!isBill && !isEvent) item = viewOf(kind, Number(id))
+  else if (isTask && task) item = taskView(task)
+
+  if (item) item = { ...item, reminders }
 
   const doc = sampleDocs.find((d) => d.id === item?.sourceDoc)
 
   if ((isBill && bill === undefined) || (isEvent && event === undefined)) return null
+
+  if (isTask && task === undefined) return null
 
   if (!item) {
     return (
@@ -208,16 +265,37 @@ export function ItemDetailPage() {
             </Card>
           )}
           {item.action && (
-            <Button
-              fullWidth
-              disabled={busy || (isBill && !online)}
-              onClick={isBill ? markPaid : () => router.goBack()}
-            >
+            <Button fullWidth disabled={busy || !online} onClick={isBill ? markPaid : finishTask}>
               {item.action}
             </Button>
           )}
+          {isEvent && (
+            <Button
+              fullWidth
+              variant="danger"
+              disabled={busy || !online}
+              onClick={() => setDeleting(true)}
+            >
+              Delete event
+            </Button>
+          )}
+          {deleteFailed && (
+            <p className="rk-type-body-sm" role="alert">
+              Only the creator or a parent can delete this event.
+            </p>
+          )}
         </div>
       </IonContent>
+      <ConfirmSheet
+        open={deleting}
+        title="Delete this event?"
+        detail="Its reminders are deleted too. This cannot be undone."
+        confirmLabel="Delete"
+        destructive
+        disabled={!online}
+        onConfirm={removeEvent}
+        onCancel={() => setDeleting(false)}
+      />
     </IonPage>
   )
 }

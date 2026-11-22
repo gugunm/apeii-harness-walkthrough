@@ -1,7 +1,15 @@
-import { IonContent, IonIcon, IonPage, useIonRouter, useIonViewWillEnter } from '@ionic/react'
+import {
+  IonContent,
+  IonIcon,
+  IonPage,
+  useIonRouter,
+  useIonViewWillEnter,
+  useIonViewWillLeave,
+} from '@ionic/react'
 import {
   Badge,
   BottomSheet,
+  ConfirmSheet,
   EmptyState,
   FilterChip,
   ListGroup,
@@ -21,14 +29,17 @@ import {
   checkmarkCircleOutline,
   chatbubbleOutline,
   lockClosedOutline,
+  notificationsOutline,
   receiptOutline,
   repeatOutline,
   checkboxOutline,
+  trashOutline,
 } from 'ionicons/icons'
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useOnline } from '../../module/api/network'
-import { sampleMembers } from '../../module/family/sample'
-import { sampleTasks, type Group } from '../../module/agenda/sample'
+import { listMembers } from '../../module/family/api'
+import { completeTask, getTasks, groupOf, type Group, type Task } from '../../module/task/api'
+import { deleteReminder, getReminders, type Reminder } from '../../module/reminder/api'
 import { getEvents, timeLabel, type CalendarEvent } from '../../module/event/api'
 import {
   dueLabel,
@@ -39,7 +50,7 @@ import {
   type Bill,
 } from '../../module/bill/api'
 
-type Part = 'tasks' | 'bills' | 'events'
+type Part = 'tasks' | 'bills' | 'events' | 'reminders'
 
 const groups: Group[] = ['Overdue', 'Today', 'Later']
 const statuses = ['Open', 'Done']
@@ -60,25 +71,38 @@ const empty = {
     title: 'No upcoming events',
     hint: "Ask in Chat: 'school trip for Dika on 5 Dec'",
   },
+  reminders: {
+    icon: notificationsOutline,
+    title: 'No upcoming reminders',
+    hint: "Ask in Chat: 'remind me to call the dentist tomorrow at 10'",
+  },
 }
 
 export function AgendaPage() {
   const router = useIonRouter()
   const online = useOnline()
-  const people = ['All', ...sampleMembers.map((m) => m.name)]
+  const [people, setPeople] = useState(['All'])
   const [part, setPart] = useState<Part>('tasks')
-  const [tasks, setTasks] = useState(sampleTasks)
+  const [tasks, setTasks] = useState<Task[]>([])
+  // Ticked tasks stay hidden while the Undo toast is up; the API call is made when it closes.
+  const [ticked, setTicked] = useState<string[]>([])
+  const pending = useRef<string | null>(null)
   const [bills, setBills] = useState<Bill[]>([])
   const [events, setEvents] = useState<CalendarEvent[]>([])
+  const [reminders, setReminders] = useState<Reminder[]>([])
+  const [removing, setRemoving] = useState<Reminder | null>(null)
   const [who, setWho] = useState('All')
   const [status, setStatus] = useState('Open')
   const [picker, setPicker] = useState<'who' | 'status' | null>(null)
-  const [undoId, setUndoId] = useState<number | null>(null)
+  const [undoId, setUndoId] = useState<string | null>(null)
 
-  const shown = tasks.filter(
-    (t) => (who === 'All' || t.who === who) && t.done === (status === 'Done'),
-  )
-  const counts = { tasks: shown.length, bills: bills.length, events: events.length }
+  const shown = tasks.filter((t) => (who === 'All' || t.assignee === who) && !ticked.includes(t.id))
+  const counts = {
+    tasks: shown.length,
+    bills: bills.length,
+    events: events.length,
+    reminders: reminders.length,
+  }
   const goChat = {
     label: 'Go to Chat',
     icon: chatbubbleOutline,
@@ -97,18 +121,72 @@ export function AgendaPage() {
       .catch(() => undefined)
   }
 
+  function loadReminders() {
+    getReminders()
+      .then(setReminders)
+      .catch(() => undefined)
+  }
+
+  function loadTasks() {
+    getTasks(status === 'Done' ? 'done' : 'open')
+      .then((rows) => {
+        setTasks(rows)
+        setTicked([])
+      })
+      .catch(() => undefined)
+  }
+
   useIonViewWillEnter(() => {
     loadBills()
     loadEvents()
+    loadReminders()
+    loadTasks()
+    listMembers()
+      .then((rows) => setPeople(['All', ...rows.map((m) => m.displayName)]))
+      .catch(() => undefined)
   })
+
+  useEffect(loadTasks, [status])
+
+  // Sends the pending completion now (Undo window over, another tick, or leaving the screen).
+  function commitPending() {
+    const id = pending.current
+
+    pending.current = null
+    setUndoId(null)
+
+    if (id) completeTask(id).then(loadTasks, loadTasks)
+  }
+
+  useIonViewWillLeave(commitPending)
+
+  function confirmRemove() {
+    const target = removing
+
+    setRemoving(null)
+
+    if (target) deleteReminder(target.id).then(loadReminders, loadReminders)
+  }
 
   function markPaid(id: string) {
     payBill(id).then(loadBills, loadBills)
   }
 
-  function setDone(id: number, done: boolean) {
-    setTasks((all) => all.map((t) => (t.id === id ? { ...t, done } : t)))
-    setUndoId(done ? id : null)
+  function tick(id: string) {
+    if (!online || status === 'Done') return
+
+    commitPending()
+    pending.current = id
+    setTicked((all) => [...all, id])
+    setUndoId(id)
+  }
+
+  function undo() {
+    const id = pending.current
+
+    pending.current = null
+    setUndoId(null)
+    setTicked((all) => all.filter((x) => x !== id))
   }
 
   return (
@@ -126,6 +204,7 @@ export function AgendaPage() {
                 { value: 'tasks', label: 'Tasks' },
                 { value: 'bills', label: 'Bills' },
                 { value: 'events', label: 'Events' },
+                { value: 'reminders', label: 'Reminders' },
               ]}
             />
             {part === 'tasks' && (
@@ -147,8 +226,8 @@ export function AgendaPage() {
           </div>
           {counts[part] === 0 && <EmptyState {...empty[part]} action={goChat} />}
           {part === 'tasks' &&
-            groups.map((g) => {
-              const rows = shown.filter((t) => t.group === g)
+            (status === 'Done' ? ['Done'] : groups).map((g) => {
+              const rows = shown.filter((t) => status === 'Done' || groupOf(t) === g)
 
               if (rows.length === 0) return null
 
@@ -160,28 +239,28 @@ export function AgendaPage() {
                         key={t.id}
                         leading={
                           <TaskCheck
-                            checked={t.done}
-                            onChange={(c) => setDone(t.id, c)}
+                            checked={t.status === 'done'}
+                            onChange={() => tick(t.id)}
                             label={t.title}
                           />
                         }
                         title={t.title}
                         titleIcons={
                           <>
-                            {t.repeat && <IonIcon icon={repeatOutline} aria-label="Repeats" />}
-                            {t.private && <IonIcon icon={lockClosedOutline} aria-label="Private" />}
-                          </>
-                        }
-                        subtitle={`${t.who} · ${t.due}`}
-                        onPress={() => router.push(`/agenda/task/${t.id}`)}
-                        trailing={
-                          <>
-                            {g === 'Overdue' && <Badge tone="danger">Overdue</Badge>}
-                            {t.amount && (
-                              <span className="rk-type-label">{t.amount.replace('.000', 'k')}</span>
+                            {t.repeat !== 'none' && (
+                              <IonIcon icon={repeatOutline} aria-label="Repeats" />
+                            )}
+                            {t.visibility === 'private' && (
+                              <IonIcon icon={lockClosedOutline} aria-label="Private" />
                             )}
                           </>
                         }
+                        subtitle={[
+                          t.assignee ?? 'Unassigned',
+                          t.dueDate ? formatDay(t.dueDate) : 'No date',
+                        ].join(' · ')}
+                        onPress={() => router.push(`/agenda/task/${t.id}`)}
+                        trailing={g === 'Overdue' && <Badge tone="danger">Overdue</Badge>}
                       />
                     ))}
                   </ListGroup>
@@ -251,8 +330,54 @@ export function AgendaPage() {
               ))}
             </ListGroup>
           )}
+          {part === 'reminders' && reminders.length > 0 && (
+            <ListGroup>
+              {reminders.map((r) => {
+                const row = (
+                  <ListRow
+                    key={r.id}
+                    leading={<IconTile icon={notificationsOutline} />}
+                    title={r.text}
+                    subtitle={[formatDay(r.date), r.time, r.recipients.join(', ')].join(' · ')}
+                    chevron={r.source !== null}
+                    onPress={
+                      r.source ? () => router.push(`/agenda/${r.source}/${r.sourceId}`) : undefined
+                    }
+                  />
+                )
+
+                if (r.source || !online) return row
+
+                return (
+                  <SwipeRow
+                    key={r.id}
+                    actions={[
+                      {
+                        label: 'Delete',
+                        icon: trashOutline,
+                        tone: 'danger',
+                        onPress: () => setRemoving(r),
+                      },
+                    ]}
+                  >
+                    {row}
+                  </SwipeRow>
+                )
+              })}
+            </ListGroup>
+          )}
         </div>
       </IonContent>
+      <ConfirmSheet
+        open={removing !== null}
+        title="Delete this reminder?"
+        detail={removing ? `"${removing.text}" will not be sent.` : undefined}
+        confirmLabel="Delete"
+        destructive
+        disabled={!online}
+        onConfirm={confirmRemove}
+        onCancel={() => setRemoving(null)}
+      />
       <BottomSheet
         open={picker !== null}
         onClose={() => setPicker(null)}
@@ -276,8 +401,8 @@ export function AgendaPage() {
         open={undoId !== null}
         message="Task completed"
         actionLabel="Undo"
-        onAction={() => undoId !== null && setDone(undoId, false)}
-        onDismiss={() => setUndoId(null)}
+        onAction={undo}
+        onDismiss={commitPending}
       />
     </IonPage>
   )

@@ -53,6 +53,8 @@ function Tabs({ onSignedOut }: { onSignedOut: () => void }) {
       if (data.billId) routerRef.current.push(`/agenda/bill/${data.billId}`)
 
       if (data.eventId) routerRef.current.push(`/agenda/event/${data.eventId}`)
+
+      if (data.taskId) routerRef.current.push(`/agenda/task/${data.taskId}`)
     })
 
     return () => {
