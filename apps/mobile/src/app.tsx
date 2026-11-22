@@ -1,4 +1,11 @@
-import { IonApp, IonContent, IonRouterOutlet, IonSpinner, IonTabs } from '@ionic/react'
+import {
+  IonApp,
+  IonContent,
+  IonRouterOutlet,
+  IonSpinner,
+  IonTabs,
+  useIonRouter,
+} from '@ionic/react'
 import { IonReactRouter } from '@ionic/react-router'
 import { TabBar, type TabItem } from '@apeii/mobile-ui'
 import {
@@ -7,10 +14,11 @@ import {
   documentTextOutline,
   peopleOutline,
 } from 'ionicons/icons'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Navigate, Route } from 'react-router-dom'
 import { setOnUnauthorized, ApiError } from './module/api/client'
 import { readToken } from './module/api/session'
+import { onPushTap, registerPush } from './module/push/push'
 import { getMyFamily } from './module/family/api'
 import { AgendaPage } from './routes/tabs/agenda'
 import { ChatPage } from './routes/tabs/chat'
@@ -30,6 +38,26 @@ const tabs: TabItem[] = [
 ]
 
 function Tabs({ onSignedOut }: { onSignedOut: () => void }) {
+  const router = useIonRouter()
+
+  // A tapped reminder opens D1 for its bill, on top of the Agenda. Subscribe once and read the
+  // latest router from a ref, so route changes do not drop or stale the listener.
+  const routerRef = useRef(router)
+
+  useEffect(() => {
+    routerRef.current = router
+  })
+
+  useEffect(() => {
+    const stop = onPushTap((data) => {
+      if (data.billId) routerRef.current.push(`/agenda/bill/${data.billId}`)
+    })
+
+    return () => {
+      void stop.then((off) => off())
+    }
+  }, [])
+
   return (
     <IonTabs>
       <IonRouterOutlet>
@@ -52,6 +80,12 @@ export function App() {
   useEffect(() => {
     setOnUnauthorized(() => setSignedIn(false))
   }, [])
+
+  useEffect(() => {
+    if (signedIn) {
+      registerPush().catch(() => undefined)
+    }
+  }, [signedIn])
 
   useEffect(() => {
     async function restore() {

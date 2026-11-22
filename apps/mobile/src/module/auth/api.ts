@@ -1,5 +1,6 @@
 import { apiFetch, apiUrl } from '../api/client'
 import { clearToken, saveToken } from '../api/session'
+import { unregisterPush } from '../push/push'
 
 async function post(path: string, body: unknown): Promise<Response> {
   try {
@@ -42,6 +43,8 @@ export async function signUp(input: {
 }
 
 export async function signOut(): Promise<void> {
+  await unregisterPush()
+
   try {
     await apiFetch('/api/auth/sign-out', { method: 'POST' })
   } catch {

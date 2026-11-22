@@ -47,3 +47,10 @@ export ANDROID_HOME=/opt/homebrew/share/android-commandlinetools
 ```
 
 - BlueStacks Air works as the emulator: turn on Android Debug Bridge in its Settings, then `adb devices` lists it (for example `emulator-5554`) and `npx cap run android --target emulator-5554` installs the app.
+
+## Push notifications (Android)
+
+- `@capacitor/push-notifications` plus `apps/mobile/android/app/google-services.json` from the Firebase project (package `dev.rukun.app`); the manifest declares `POST_NOTIFICATIONS`. `src/module/push/push.ts` asks for permission after sign-in, registers the FCM token with the API and removes it on sign-out (before the session token is cleared).
+- A reminder's data carries `billId`; tapping the notification opens D1 for that bill (`src/app.tsx`, `Tabs`).
+- The server needs a Firebase service-account key: set `FIREBASE_SERVICE_ACCOUNT_PATH` (see `.env.example`). Never commit the key.
+- BlueStacks needs Google Play Services for FCM; its ADB can drop, reconnect with `adb connect localhost:5555`.

@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "194415133309",
+    "project_id": "kinora-dev",
+    "storage_bucket": "kinora-dev.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:194415133309:android:83446205a0928c1ee5a714",
+        "android_client_info": {
+          "package_name": "dev.rukun.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAC7I4leT_PiEIA3_Ptdy5MHKvY0bXY5t4"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

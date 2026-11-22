@@ -197,4 +197,22 @@ export const reminders = pgTable(
   (table) => [index('reminders_fire_at_idx').on(table.fireAt)],
 )
 
+export const pushTokens = pgTable(
+  'push_tokens',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    familyId: uuid('family_id')
+      .notNull()
+      .references(() => families.id, { onDelete: 'cascade' }),
+    memberId: uuid('member_id')
+      .notNull()
+      .references(() => familyMembers.id, { onDelete: 'cascade' }),
+    // FCM device token.
+    token: text('token').notNull().unique(),
+    platform: text('platform').notNull(),
+    ...timestamps,
+  },
+  (table) => [check('push_tokens_platform_check', sql`${table.platform} in ('android', 'ios')`)],
+)
+
 export * from './anvia-memory'

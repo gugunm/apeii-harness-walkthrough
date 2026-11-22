@@ -4,6 +4,7 @@ import { authRouter } from './module/auth/router'
 import { chatRouter } from './module/chat/router'
 import { billRouter } from './module/bill/router'
 import { familyRouter } from './module/family/router'
+import { pushTokenRouter } from './module/push-token/router'
 
 export const app = new Hono()
 
@@ -13,5 +14,6 @@ app.route('/', authRouter)
 app.route('/', familyRouter)
 app.route('/', chatRouter)
 app.route('/', billRouter)
+app.route('/', pushTokenRouter)
 
 app.get('/', (c) => c.text('ok'))
