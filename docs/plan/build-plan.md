@@ -57,10 +57,10 @@ Bills, expenses and events are added in chat, so the agent comes first.
 
 | #   | Ticket                                                                  | Done when                                                                                            | Status |
 | --- | ----------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- | ------ |
-| 5.1 | Table `expenses`                                                        | Migration creates it                                                                                 | Todo   |
-| 5.2 | API `module/expense`: create and list (date range, category)            | `curl` adds Rp85.000 groceries today and lists it                                                    | Todo   |
-| 5.3 | Agent tools `add_expense`, `list_expenses`; unknown category is created | In chat: "I spent Rp85.000 at Indomaret for groceries" → "what did we spend on groceries this week?" | Todo   |
-| 5.4 | Private expenses hidden from other members                              | Member A adds a private expense; member B's list does not show it                                    | Todo   |
+| 5.1 | Table `expenses`                                                        | Migration creates it                                                                                 | Done   |
+| 5.2 | API `module/expense`: create and list (date range, category)            | `curl` adds Rp85.000 groceries today and lists it                                                    | Done   |
+| 5.3 | Agent tools `add_expense`, `list_expenses`; unknown category is created | In chat: "I spent Rp85.000 at Indomaret for groceries" → "what did we spend on groceries this week?" | Done   |
+| 5.4 | Private expenses hidden from other members                              | Member A adds a private expense; member B's list does not show it                                    | Done   |
 
 ## M6 Calendar
 
