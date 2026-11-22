@@ -36,12 +36,12 @@ Bills, expenses and events are added in chat, so the agent comes first.
 
 ## M3 Bills: create, list, mark as paid
 
-| #   | Ticket                                                                           | Done when                                                                                         | Status      |
-| --- | -------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- | ----------- |
-| 3.1 | Tables `categories`, `bills`, `bill_payments`                                    | Migration creates them                                                                            | Done        |
-| 3.2 | API `module/bill`: create, list (paid/unpaid for current period), pay            | `curl` creates a monthly bill due on the 31st; list shows next due 30 Nov; pay marks Nov as paid  | Done        |
-| 3.3 | Agent tools `add_bill`, `list_bills`, `pay_bill` calling the same service        | In chat: "internet bill Rp350.000 due the 31st monthly" → "which bills are unpaid?" → "I paid it" | Done        |
-| 3.4 | Screen T2 Agenda with the **Bills** segment, D1 Item detail, swipe **Mark paid** | On the phone: the bill from chat is listed; Mark paid shows **Paid**                              | In progress |
+| #   | Ticket                                                                           | Done when                                                                                         | Status |
+| --- | -------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- | ------ |
+| 3.1 | Tables `categories`, `bills`, `bill_payments`                                    | Migration creates them                                                                            | Done   |
+| 3.2 | API `module/bill`: create, list (paid/unpaid for current period), pay            | `curl` creates a monthly bill due on the 31st; list shows next due 30 Nov; pay marks Nov as paid  | Done   |
+| 3.3 | Agent tools `add_bill`, `list_bills`, `pay_bill` calling the same service        | In chat: "internet bill Rp350.000 due the 31st monthly" → "which bills are unpaid?" → "I paid it" | Done   |
+| 3.4 | Screen T2 Agenda with the **Bills** segment, D1 Item detail, swipe **Mark paid** | On the phone: the bill from chat is listed; Mark paid shows **Paid**                              | Done   |
 
 ## M4 Bill reminders
 
