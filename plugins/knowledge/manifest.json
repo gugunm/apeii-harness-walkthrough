@@ -1,0 +1,6 @@
+{
+  "name": "knowledge",
+  "version": "0.0.0",
+  "description": "Family knowledge: remember a fact and search what the family saved.",
+  "entry": "index.ts"
+}

@@ -46,7 +46,7 @@ Fixed steps; the LLM does work inside a step but never chooses the next step.
 
 It handles any chat message in the app. The agent decides which tool to call (or none), with which arguments, and when it is done (`maxTurns` = 6).
 
-- **Tools:** `add_task`, `list_tasks`, `complete_task`, `add_reminder`, `list_reminders`, `add_bill`, `list_bills`, `pay_bill`, `add_expense`, `list_expenses`, `add_event`, `list_events`, `search_knowledge`
+- **Tools:** `add_task`, `list_tasks`, `complete_task`, `add_reminder`, `list_reminders`, `add_bill`, `list_bills`, `pay_bill`, `add_expense`, `list_expenses`, `add_event`, `list_events`, `remember_note`, `search_knowledge`
 - **Guardrails:** write tools only for registered family members; it asks a clarifying question when a date or person is ambiguous.
 
 ### Family records
@@ -147,13 +147,13 @@ The app only talks to the backend API, so it stays a thin client. It does not us
 
 ### Data
 
-| Item                 | Choice                                                                      | Status  |
-| -------------------- | --------------------------------------------------------------------------- | ------- |
-| Database             | Postgres 17 (Docker Compose)                                                | In repo |
-| ORM + migrations     | Drizzle ORM, drizzle-kit, `postgres` driver (`@apeii/db`)                   | In repo |
-| Vector store         | Qdrant, in Docker Compose (see `docs/decision/0005-qdrant-vector-store.md`) | In repo |
-| Embeddings           | Local embedding model                                                       | New     |
-| Doc and chunk tables | `family_id`, `doc_type`, `source`, `date` on every chunk                    | New     |
+| Item                 | Choice                                                                        | Status  |
+| -------------------- | ----------------------------------------------------------------------------- | ------- |
+| Database             | Postgres 17 (Docker Compose)                                                  | In repo |
+| ORM + migrations     | Drizzle ORM, drizzle-kit, `postgres` driver (`@apeii/db`)                     | In repo |
+| Vector store         | Qdrant, in Docker Compose (see `docs/decision/0005-qdrant-vector-store.md`)   | In repo |
+| Embeddings           | `multilingual-e5-small`, local (see `docs/decision/0012-local-embeddings.md`) | In repo |
+| Doc and chunk tables | `family_id`, `doc_type`, `source`, `date` on every chunk                      | New     |
 
 ### Agent + workflow (`@apeii/agents`)
 

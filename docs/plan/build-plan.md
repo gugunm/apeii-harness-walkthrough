@@ -87,10 +87,10 @@ Bills, expenses and events are added in chat, so the agent comes first.
 
 | #   | Ticket                                                                             | Done when                                                                      | Status |
 | --- | ---------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ | ------ |
-| 8.1 | Qdrant in Docker Compose; local embedding model; table `documents`                 | `docker compose up` starts Qdrant; a test script embeds and finds a sentence   | Todo   |
-| 8.2 | "Remember that…" saves a note (document `note`) and its chunk in Qdrant            | "remember the Wi-Fi password is hello123" → a point with my `family_id`        | Todo   |
-| 8.3 | Agent tool `search_knowledge`: filter by family and visibility, top 5, cite source | "what's the Wi-Fi password?" answers hello123 and cites the note               | Todo   |
-| 8.4 | "I don't know" rule                                                                | 3 of 3 out-of-scope questions get `I don't know`; family B never gets A's note | Todo   |
+| 8.1 | Qdrant in Docker Compose; local embedding model; table `documents`                 | `docker compose up` starts Qdrant; a test script embeds and finds a sentence   | Done   |
+| 8.2 | "Remember that…" saves a note (document `note`) and its chunk in Qdrant            | "remember the Wi-Fi password is hello123" → a point with my `family_id`        | Done   |
+| 8.3 | Agent tool `search_knowledge`: filter by family and visibility, top 5, cite source | "what's the Wi-Fi password?" answers hello123 and cites the note               | Done   |
+| 8.4 | "I don't know" rule                                                                | 3 of 3 out-of-scope questions get `I don't know`; family B never gets A's note | Done   |
 
 ## M9 Document Intake _(added)_
 

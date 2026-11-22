@@ -307,7 +307,8 @@ One collection, `family_knowledge`. One point per chunk.
 | date          | string | ISO date of the document                   |
 | text          | string | chunk text                                 |
 
-- Vector size and distance follow the local embedding model (cosine).
+- Vector size 384 and cosine distance, from the local model `multilingual-e5-small` ([decision 0012](../decision/0012-local-embeddings.md)).
+- `source` holds the document title (the file name, or the first words of a note), which is the citation.
 - Every search has a filter: `family_id = <mine>` and (`visibility = shared` or `created_by = <me>`). Then top 5 by similarity.
 - Deleting a source deletes its points by `source_id` filter.
 - Postgres keeps the source records; Qdrant can be rebuilt by re-embedding them.

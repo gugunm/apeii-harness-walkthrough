@@ -307,7 +307,7 @@ As the team, we can show the workflow works on realistic documents.
 As a member, I can tell the bot a household fact.
 
 - Example: "remember that the Wi-Fi password is `hello123`".
-- The fact is stored as a note with `family_id`, `doc_type` = `note`, `source` and `date`.
+- The agent calls `remember_note`. The fact is stored as a note with `family_id`, `doc_type` = `note`, `source` and `date`.
 - The reply confirms what was saved.
 - A fact is searchable in chat right away.
 

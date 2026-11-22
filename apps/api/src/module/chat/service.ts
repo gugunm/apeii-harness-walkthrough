@@ -6,11 +6,13 @@ import { eq } from 'drizzle-orm'
 import type { BillService } from '@apeii/plugin-bill'
 import type { EventService } from '@apeii/plugin-event'
 import type { ExpenseService } from '@apeii/plugin-expense'
+import type { KnowledgeService } from '@apeii/plugin-knowledge'
 import type { ReminderService } from '@apeii/plugin-reminder'
 import type { TaskService } from '@apeii/plugin-task'
 import * as billService from '../bill/service'
 import * as eventService from '../event/service'
 import * as expenseService from '../expense/service'
+import * as knowledgeService from '../knowledge/service'
 import * as reminderService from '../reminder/service'
 import * as taskService from '../task/service'
 
@@ -27,6 +29,7 @@ const pluginServices = {
   event: eventService satisfies EventService,
   task: taskService satisfies TaskService,
   reminder: reminderService satisfies ReminderService,
+  knowledge: knowledgeService satisfies KnowledgeService,
 }
 
 async function findCaller(

@@ -5,6 +5,7 @@ import {
   check,
   date,
   index,
+  jsonb,
   pgTable,
   smallint,
   text,
@@ -314,6 +315,44 @@ export const tasks = pgTable(
         or (${table.repeat} in ('none', 'daily') and ${table.repeatDay} is null)`,
     ),
     index('tasks_family_status_idx').on(table.familyId, table.status),
+  ],
+)
+
+// An uploaded file or a "remember that..." note; the source of the chunks in Qdrant.
+export const documents = pgTable(
+  'documents',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    familyId: uuid('family_id')
+      .notNull()
+      .references(() => families.id, { onDelete: 'cascade' }),
+    docType: text('doc_type').notNull(),
+    // File name or the first words of a note; used as the citation.
+    title: text('title').notNull(),
+    // Null for a note.
+    filePath: text('file_path'),
+    mimeType: text('mime_type'),
+    // The note itself, or the text read from a file.
+    text: text('text'),
+    docDate: date('doc_date', { mode: 'string' }),
+    status: text('status').notNull().default('processing'),
+    failedStep: text('failed_step'),
+    // Extracted action items waiting for a parent to approve (M9).
+    proposal: jsonb('proposal'),
+    visibility: text('visibility').notNull().default('shared'),
+    createdBy: uuid('created_by')
+      .notNull()
+      .references(() => familyMembers.id),
+    ...timestamps,
+  },
+  (table) => [
+    check('documents_doc_type_check', sql`${table.docType} in ('school', 'bill', 'other', 'note')`),
+    check(
+      'documents_status_check',
+      sql`${table.status} in ('processing', 'saved', 'needs_approval', 'failed')`,
+    ),
+    check('documents_visibility_check', sql`${table.visibility} in ('shared', 'private')`),
+    index('documents_family_idx').on(table.familyId),
   ],
 )
 
