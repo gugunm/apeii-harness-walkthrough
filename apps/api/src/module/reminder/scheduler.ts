@@ -1,22 +1,42 @@
 import { db, reminders } from '@apeii/db'
 import { and, isNull, lte } from 'drizzle-orm'
+import { pushToMember } from './push'
 
 /**
  * Sends every reminder that is due. One UPDATE claims the rows (sent_at is set in the same
  * statement), so a restart or a second instance never sends the same row twice.
- * Sending is a log line until FCM is wired (4.5); no LLM is involved.
+ * Each claimed row is pushed through FCM to the recipient's devices; no LLM is involved.
+ * ponytail: claim then send, so a failed send is not retried. Add a retry state if that bites.
  */
 export async function sendDueReminders(now = new Date()) {
   const due = await db
     .update(reminders)
     .set({ sentAt: now })
     .where(and(lte(reminders.fireAt, now), isNull(reminders.sentAt), isNull(reminders.canceledAt)))
-    .returning({ id: reminders.id, recipientId: reminders.recipientId, fireAt: reminders.fireAt })
+    .returning({
+      id: reminders.id,
+      familyId: reminders.familyId,
+      recipientId: reminders.recipientId,
+      billId: reminders.billId,
+      text: reminders.text,
+      fireAt: reminders.fireAt,
+    })
 
   for (const reminder of due) {
+    let devices = 0
+
+    try {
+      devices = await pushToMember(reminder.familyId, reminder.recipientId, {
+        body: reminder.text,
+        data: reminder.billId ? { billId: reminder.billId } : {},
+      })
+    } catch (error) {
+      console.error(`[reminder] ${reminder.id} push failed`, error)
+    }
+
     // Ids only: the reminder text holds family data and stays out of logs.
     console.log(
-      `[reminder] ${reminder.id} sent to member ${reminder.recipientId} (due ${reminder.fireAt.toISOString()})`,
+      `[reminder] ${reminder.id} sent to member ${reminder.recipientId}, ${devices} device(s) (due ${reminder.fireAt.toISOString()})`,
     )
   }
 
