@@ -215,4 +215,31 @@ export const pushTokens = pgTable(
   (table) => [check('push_tokens_platform_check', sql`${table.platform} in ('android', 'ios')`)],
 )
 
+// `document_id` is added with the documents table (M9).
+export const expenses = pgTable(
+  'expenses',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    familyId: uuid('family_id')
+      .notNull()
+      .references(() => families.id, { onDelete: 'cascade' }),
+    categoryId: uuid('category_id').references(() => categories.id, { onDelete: 'set null' }),
+    amount: bigint('amount', { mode: 'number' }).notNull(),
+    spentOn: date('spent_on', { mode: 'string' }).notNull(),
+    note: text('note'),
+    spentBy: uuid('spent_by')
+      .notNull()
+      .references(() => familyMembers.id),
+    visibility: text('visibility').notNull().default('shared'),
+    createdBy: uuid('created_by')
+      .notNull()
+      .references(() => familyMembers.id),
+    ...timestamps,
+  },
+  (table) => [
+    check('expenses_amount_check', sql`${table.amount} > 0`),
+    check('expenses_visibility_check', sql`${table.visibility} in ('shared', 'private')`),
+  ],
+)
+
 export * from './anvia-memory'
