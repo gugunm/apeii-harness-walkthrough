@@ -168,16 +168,18 @@ Every screen uses the same patterns, so each screen below only lists what differ
 │ Chat  Agenda  Docs  Family│
 ```
 
-One tab with a segment control: **Tasks**, **Bills**, **Events**. Items are added in chat; this screen is for seeing and ticking off.
+One tab with a segment control: **Tasks**, **Bills**, **Events**, **Reminders**. Items are added in chat; this screen is for seeing and ticking off.
 
 - **Shows:**
   - **Tasks:** open tasks grouped Overdue / Today / Later, with assignee, due date, ↻ for repeating. Filters: assignee, Open / Done.
   - **Bills:** active bills with amount, next due date, payer, and **Paid** or **Unpaid** for the current period.
   - **Events:** upcoming events, soonest first, with date, time or "All day", attendee.
+  - **Reminders:** upcoming reminders, soonest first, with day, time and who gets each. A reminder of a bill, event or task opens that item.
   - 🔒 marks `private` items (only the creator sees them).
 - **Can do:**
   - Tap the circle → complete a task (S-15). Undo toast for 5 seconds.
   - Swipe a bill → **Mark paid** (S-27).
+  - Swipe a plain reminder → **Delete**, after a confirmation (creator or a parent).
   - Tap any row → D1.
 - **Empty:** per segment, for example "No open tasks. Ask in Chat: 'remind Dika to take out the trash every Monday'", with a **Go to Chat** button.
 - **Loading / error:** shared states.
@@ -263,7 +265,7 @@ One page for a task, bill, event or plain reminder, opened from T2 or a push tap
 ```
 
 - **Shows:** all fields of the item, the source document link if any, upcoming reminders. Bills also show past payments.
-- **Can do:** the one main action for the kind: **Complete** (task), **Mark as paid** (bill), none for an event or reminder. Tap the source document → D2.
+- **Can do:** the one main action for the kind: **Complete** (task), **Mark as paid** (bill), **Delete event** (event, with a confirmation; only its creator or a parent), none for a reminder. Tap the source document → D2.
 - **Empty:** n/a.
 - **Loading / error:** shared states. An item that was deleted or is private to someone else → "This item is no longer available" and a back arrow.
 

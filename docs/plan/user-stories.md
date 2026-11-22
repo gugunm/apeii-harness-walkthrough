@@ -158,6 +158,7 @@ As a member, I can see upcoming reminders.
 - `list_reminders` returns upcoming reminders for the family, soonest first, with text, fire time, recipients and repeat.
 - Past and already-fired reminders are not listed unless I ask for history.
 - `list_reminders` respects visibility: private items of other members are not listed.
+- The Reminders segment of the Agenda lists the same upcoming reminders (`GET /api/reminders`); the creator or a parent can delete a plain reminder before it fires (the reminders of a bill, event or task go with that item). The detail page of a bill, event or task shows its own upcoming reminders.
 
 ### S-23 Push notification arrives on time (P2)
 
@@ -221,6 +222,7 @@ As a member, I can add an event and see what is coming.
 - An event gets one reminder at 08:00 WIB on its day, to the attendee (or the parents if the attendee has no login).
 - `list_events` returns upcoming events, soonest first, with optional date range and attendee filters.
 - An end before the start is rejected.
+- The creator or a parent can delete an event from its detail page (D1) after a confirmation; its reminders are deleted with it. A member cannot delete someone else's event (403).
 
 ## 5. Chat screen
 
