@@ -65,6 +65,7 @@ function Tabs({ onSignedOut }: { onSignedOut: () => void }) {
   return (
     <IonTabs>
       <IonRouterOutlet>
+        <Route path="/" element={<Navigate to="/chat" replace />} />
         <Route path="/chat" element={<ChatPage />} />
         <Route path="/agenda" element={<AgendaPage />} />
         <Route path="/agenda/:kind/:id" element={<ItemDetailPage />} />

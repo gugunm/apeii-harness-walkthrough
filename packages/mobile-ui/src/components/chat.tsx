@@ -3,6 +3,7 @@ import { alertCircleOutline, attachOutline, documentTextOutline, sendOutline } f
 import type { ReactNode } from 'react'
 import { Badge, type Tone } from './badge'
 import { IconTile } from './icon-tile'
+import { Markdown } from './markdown'
 import { ProgressBar } from './progress-bar'
 
 export type ChatBubbleProps = {
@@ -18,7 +19,7 @@ export function ChatBubble({ from, children, failed = false, onRetry }: ChatBubb
     <div className={`rk-msg rk-msg--${from}`}>
       <div className={`rk-bubble rk-bubble--${from} rk-type-body`}>
         <span className="rk-sr-only">{from === 'user' ? 'You: ' : 'Kinora: '}</span>
-        {children}
+        {from === 'agent' && typeof children === 'string' ? <Markdown text={children} /> : children}
       </div>
       {failed && (
         <button
