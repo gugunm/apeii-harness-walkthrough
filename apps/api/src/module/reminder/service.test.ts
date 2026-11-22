@@ -1,4 +1,4 @@
-import { eq } from 'drizzle-orm'
+import { eq, sql } from 'drizzle-orm'
 import { db, families, familyMembers, reminders, user } from '@apeii/db'
 import { afterAll, beforeAll, describe, expect, test } from 'vitest'
 import { app } from '../../app'
@@ -225,6 +225,26 @@ describe('reminder routes', () => {
     expect((await call(tokens.a, `/api/reminders/${mine?.id}`, 'DELETE')).status).toBe(200)
     expect(await plain(tokens.a, 'Cancel me')).toBeUndefined()
     expect(await plain(tokens.a, 'Parent only')).toBeDefined()
+  })
+
+  test('cancels a reminder whose time has microseconds, as rows inserted by SQL have', async () => {
+    const [row] = await db
+      .insert(reminders)
+      .values({
+        familyId: familyIds[0],
+        text: 'Micro',
+        fireAt: sql`now() + interval '1 day'`,
+        recipientId: ids.a,
+        createdBy: ids.a,
+      })
+      .returning({ id: reminders.id })
+
+    expect((await call(tokens.a, `/api/reminders/${row.id}`, 'DELETE')).status).toBe(200)
+    expect(await plain(tokens.a, 'Micro')).toBeUndefined()
+
+    const [after] = await db.select().from(reminders).where(eq(reminders.id, row.id))
+
+    expect(after.canceledAt).not.toBeNull()
   })
 
   test('an item reminder cannot be canceled on its own; unknown, other-family and bad ids fail', async () => {

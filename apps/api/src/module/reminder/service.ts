@@ -1,5 +1,5 @@
 import { bills, db, events, familyMembers, reminders, tasks } from '@apeii/db'
-import { and, asc, desc, eq, gt, isNotNull, isNull, or } from 'drizzle-orm'
+import { and, asc, desc, eq, gt, inArray, isNotNull, isNull, or } from 'drizzle-orm'
 import {
   addDays,
   dayIn,
@@ -337,14 +337,15 @@ export async function cancelReminder(
 
   if (row.createdBy !== memberId && role !== 'parent') return { ok: false, reason: 'forbidden' }
 
-  await db
-    .update(reminders)
-    .set({ canceledAt: now })
+  // The same reminder for every recipient. Compared in JS at millisecond precision, because the
+  // column holds microseconds while a Date does not.
+  const siblings = await db
+    .select({ id: reminders.id, fireAt: reminders.fireAt })
+    .from(reminders)
     .where(
       and(
         eq(reminders.familyId, familyId),
         eq(reminders.text, row.text),
-        eq(reminders.fireAt, row.fireAt),
         eq(reminders.createdBy, row.createdBy),
         isNull(reminders.billId),
         isNull(reminders.eventId),
@@ -353,6 +354,14 @@ export async function cancelReminder(
         isNull(reminders.canceledAt),
       ),
     )
+  const ids = siblings
+    .filter((r) => Math.floor(r.fireAt.getTime()) === Math.floor(row.fireAt.getTime()))
+    .map((r) => r.id)
+
+  await db
+    .update(reminders)
+    .set({ canceledAt: now })
+    .where(and(eq(reminders.familyId, familyId), inArray(reminders.id, [row.id, ...ids])))
 
   return { ok: true }
 }
