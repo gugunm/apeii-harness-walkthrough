@@ -4,6 +4,7 @@ import {
   boolean,
   check,
   date,
+  index,
   pgTable,
   smallint,
   text,
@@ -168,6 +169,32 @@ export const billPayments = pgTable(
     unique('bill_payments_bill_id_period_unique').on(table.billId, table.period),
     check('bill_payments_amount_check', sql`${table.amount} > 0`),
   ],
+)
+
+// `task_id` and `event_id` are added with the tasks and events tables (M6, M7).
+export const reminders = pgTable(
+  'reminders',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    familyId: uuid('family_id')
+      .notNull()
+      .references(() => families.id, { onDelete: 'cascade' }),
+    text: text('text').notNull(),
+    fireAt: timestamp('fire_at', { withTimezone: true }).notNull(),
+    recipientId: uuid('recipient_id')
+      .notNull()
+      .references(() => familyMembers.id),
+    billId: uuid('bill_id').references(() => bills.id, { onDelete: 'cascade' }),
+    // Set when sent, so a restart never sends it twice.
+    sentAt: timestamp('sent_at', { withTimezone: true }),
+    // Set when the bill is paid.
+    canceledAt: timestamp('canceled_at', { withTimezone: true }),
+    createdBy: uuid('created_by')
+      .notNull()
+      .references(() => familyMembers.id),
+    ...timestamps,
+  },
+  (table) => [index('reminders_fire_at_idx').on(table.fireAt)],
 )
 
 export * from './anvia-memory'

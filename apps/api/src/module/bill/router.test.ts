@@ -1,7 +1,8 @@
 import { eq } from 'drizzle-orm'
-import { db, families, user } from '@apeii/db'
+import { bills, db, families, reminders, user } from '@apeii/db'
 import { afterAll, beforeAll, describe, expect, test } from 'vitest'
 import { app } from '../../app'
+import { addDays, reminderTime } from '../reminder/service'
 import { dueDateFor } from './service'
 
 const origin = 'http://localhost:5174'
@@ -161,5 +162,97 @@ describe('bills', () => {
 
     expect(seen.find((b) => b.id === bill.id)).toBeUndefined()
     expect((await call(tokens.member, `/api/bills/${bill.id}/pay`, 'POST', {})).status).toBe(404)
+  })
+})
+
+describe('reminders', () => {
+  const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Jakarta' }).format(new Date())
+
+  async function firesOf(billId: string) {
+    const rows = await db.select().from(reminders).where(eq(reminders.billId, billId))
+
+    return rows.map((r) => r.fireAt.toISOString()).sort()
+  }
+
+  test('reminderTime is 08:00 WIB and addDays crosses a month', () => {
+    expect(reminderTime('2026-12-01', 'Asia/Jakarta').toISOString()).toBe(
+      '2026-12-01T01:00:00.000Z',
+    )
+    expect(addDays('2026-12-01', -3)).toBe('2026-11-28')
+  })
+
+  test('a bill creates a reminder 3 days before and on the due date at 08:00 WIB', async () => {
+    const due = addDays(today, 10)
+    const response = await call(tokens.a, '/api/bills', 'POST', {
+      name: 'Water',
+      amount: 90000,
+      repeat: 'once',
+      dueDate: due,
+    })
+    const bill = (await response.json()) as Bill
+
+    expect(await firesOf(bill.id)).toEqual([
+      reminderTime(addDays(due, -3), 'Asia/Jakarta').toISOString(),
+      reminderTime(due, 'Asia/Jakarta').toISOString(),
+    ])
+  })
+
+  test('a reminder time already in the past is skipped', async () => {
+    const response = await call(tokens.a, '/api/bills', 'POST', {
+      name: 'Soon',
+      amount: 1000,
+      repeat: 'once',
+      dueDate: addDays(today, 1),
+    })
+    const bill = (await response.json()) as Bill
+
+    expect(await firesOf(bill.id)).toEqual([
+      reminderTime(addDays(today, 1), 'Asia/Jakarta').toISOString(),
+    ])
+  })
+
+  test('a monthly bill whose day already passed this month starts next month, not overdue', async () => {
+    const response = await call(tokens.a, '/api/bills', 'POST', {
+      name: 'Monthly',
+      amount: 1000,
+      repeat: 'monthly',
+      dueDay: 1,
+    })
+    const bill = (await response.json()) as Bill
+    const [row] = await db.select().from(bills).where(eq(bills.id, bill.id))
+
+    expect(row.repeat).toBe('monthly')
+    expect(bill.dueDate > today || today.endsWith('-01')).toBe(true)
+  })
+
+  test('paying cancels the period reminders and creates the next month ones', async () => {
+    const due = addDays(today, 10)
+    const dueDay = Number(due.slice(8))
+    const created = await call(tokens.a, '/api/bills', 'POST', {
+      name: 'Cycle',
+      amount: 1000,
+      repeat: 'monthly',
+      dueDay,
+    })
+    const bill = (await created.json()) as Bill
+
+    expect(bill.dueDate).toBe(due)
+    expect((await call(tokens.a, `/api/bills/${bill.id}/pay`, 'POST', {})).status).toBe(200)
+
+    const [year, month] = due.split('-').map(Number)
+    const next =
+      month === 12 ? dueDateFor(year + 1, 1, dueDay) : dueDateFor(year, month + 1, dueDay)
+    const rows = await db.select().from(reminders).where(eq(reminders.billId, bill.id))
+    const canceled = rows.filter((r) => r.canceledAt !== null).map((r) => r.fireAt.toISOString())
+    const open = rows.filter((r) => r.canceledAt === null).map((r) => r.fireAt.toISOString())
+
+    expect(canceled).toEqual([
+      reminderTime(addDays(due, -3), 'Asia/Jakarta').toISOString(),
+      reminderTime(due, 'Asia/Jakarta').toISOString(),
+    ])
+    expect(open).toEqual([
+      reminderTime(addDays(next, -3), 'Asia/Jakarta').toISOString(),
+      reminderTime(next, 'Asia/Jakarta').toISOString(),
+    ])
   })
 })

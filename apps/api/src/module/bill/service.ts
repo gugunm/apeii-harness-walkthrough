@@ -1,4 +1,5 @@
 import { billPayments, bills, db, families } from '@apeii/db'
+import { cancelBillReminders, createBillReminders } from '../reminder/service'
 import { and, eq, inArray, or } from 'drizzle-orm'
 import type { CreateBillInput } from './schema'
 
@@ -25,33 +26,63 @@ export function dueDateFor(year: number, month: number, dueDay: number): string 
   return `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`
 }
 
-/** Today as YYYY-MM-DD in the family's timezone. */
-function todayIn(timezone: string, now: Date): string {
-  return new Intl.DateTimeFormat('en-CA', { timeZone: timezone }).format(now)
+/** A moment as YYYY-MM-DD in the family's timezone. */
+function dayIn(timezone: string, at: Date): string {
+  return new Intl.DateTimeFormat('en-CA', { timeZone: timezone }).format(at)
 }
 
-function currentPeriod(bill: typeof bills.$inferSelect, today: string): string {
+/**
+ * The period a bill is in today. A monthly bill whose due date this month already passed
+ * before the bill existed starts at next month's due date, so it is never born overdue.
+ */
+function currentPeriod(bill: typeof bills.$inferSelect, today: string, timezone: string): string {
   if (bill.repeat === 'once') {
     return bill.dueDate ?? today
   }
 
   const [year, month] = today.split('-').map(Number)
+  const thisMonth = dueDateFor(year, month, bill.dueDay ?? 1)
 
-  return dueDateFor(year, month, bill.dueDay ?? 1)
+  if (thisMonth >= today || dayIn(timezone, bill.createdAt) <= thisMonth) {
+    return thisMonth
+  }
+
+  return monthAfter(year, month, bill.dueDay ?? 1)
+}
+
+/** Due date in the month after year-month. */
+function monthAfter(year: number, month: number, dueDay: number): string {
+  return month === 12 ? dueDateFor(year + 1, 1, dueDay) : dueDateFor(year, month + 1, dueDay)
+}
+
+function remindBill(bill: typeof bills.$inferSelect, period: string, timezone: string, now: Date) {
+  return createBillReminders(
+    {
+      familyId: bill.familyId,
+      billId: bill.id,
+      name: bill.name,
+      amountLabel: `Rp${bill.amount.toLocaleString('id-ID')}`,
+      period,
+      payerId: bill.assigneeId ?? bill.createdBy,
+      createdBy: bill.createdBy,
+      timezone,
+    },
+    now,
+  )
 }
 
 function visibleTo(memberId: string) {
   return or(eq(bills.visibility, 'shared'), eq(bills.createdBy, memberId))
 }
 
-async function familyToday(familyId: string, now: Date): Promise<string> {
+async function familyTimezone(familyId: string): Promise<string> {
   const [family] = await db
     .select({ timezone: families.timezone })
     .from(families)
     .where(eq(families.id, familyId))
     .limit(1)
 
-  return todayIn(family?.timezone ?? 'Asia/Jakarta', now)
+  return family?.timezone ?? 'Asia/Jakarta'
 }
 
 function toView(
@@ -90,7 +121,12 @@ export async function createBill(
     })
     .returning()
 
-  return toView(bill, currentPeriod(bill, await familyToday(familyId, now)), undefined)
+  const timezone = await familyTimezone(familyId)
+  const period = currentPeriod(bill, dayIn(timezone, now), timezone)
+
+  await remindBill(bill, period, timezone, now)
+
+  return toView(bill, period, undefined)
 }
 
 /** Active bills the member can see, each with its current period and whether it is paid. */
@@ -109,7 +145,8 @@ export async function listBills(
     return []
   }
 
-  const today = await familyToday(familyId, now)
+  const timezone = await familyTimezone(familyId)
+  const today = dayIn(timezone, now)
   const payments = await db
     .select()
     .from(billPayments)
@@ -125,7 +162,7 @@ export async function listBills(
 
   return rows
     .map((bill) => {
-      const period = currentPeriod(bill, today)
+      const period = currentPeriod(bill, today, timezone)
       const payment = payments.find((p) => p.billId === bill.id && p.period === period)
 
       return toView(bill, period, payment?.paidAt)
@@ -157,7 +194,8 @@ export async function payBill(
     return { ok: false, reason: 'not-found' }
   }
 
-  const period = currentPeriod(bill, await familyToday(familyId, now))
+  const timezone = await familyTimezone(familyId)
+  const period = currentPeriod(bill, dayIn(timezone, now), timezone)
   const [payment] = await db
     .insert(billPayments)
     .values({
@@ -173,6 +211,16 @@ export async function payBill(
 
   if (!payment) {
     return { ok: false, reason: 'already-paid' }
+  }
+
+  // The paid period's unsent reminders are canceled, then the next period's are created.
+  // ponytail: not one transaction; a crash in between leaves the next period without reminders.
+  await cancelBillReminders(familyId, billId, now)
+
+  if (bill.repeat === 'monthly') {
+    const [year, month] = period.split('-').map(Number)
+
+    await remindBill(bill, monthAfter(year, month, bill.dueDay ?? 1), timezone, now)
   }
 
   return { ok: true, bill: toView(bill, period, payment.paidAt) }

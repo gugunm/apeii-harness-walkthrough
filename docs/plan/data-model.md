@@ -111,6 +111,7 @@ A bill that is due once or every month (S-21).
 | updated_at  | timestamptz |                                                          |
 
 - Monthly due date = `due_day`, or the last day of the month if the month is shorter.
+- A monthly bill's first period is its first due date on or after the day it is created, so a new bill is never born overdue.
 
 ### `bill_payments`
 
