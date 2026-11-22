@@ -1,5 +1,5 @@
 import { billPayments, bills, db } from '@apeii/db'
-import { dayIn, familyTimezone } from '../family/service'
+import { dayIn, dueDateFor, familyTimezone, monthAfter } from '../family/service'
 import { cancelBillReminders, createBillReminders } from '../reminder/service'
 import { and, eq, inArray, or } from 'drizzle-orm'
 import type { CreateBillInput } from './schema'
@@ -19,14 +19,6 @@ export type PayBillResult =
   | { ok: true; bill: BillView }
   | { ok: false; reason: 'not-found' | 'already-paid' }
 
-/** Monthly due date: `dueDay`, or the last day of the month when the month is shorter. */
-export function dueDateFor(year: number, month: number, dueDay: number): string {
-  const lastDay = new Date(Date.UTC(year, month, 0)).getUTCDate()
-  const day = Math.min(dueDay, lastDay)
-
-  return `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`
-}
-
 /**
  * The period a bill is in today. A monthly bill whose due date this month already passed
  * before the bill existed starts at next month's due date, so it is never born overdue.
@@ -44,11 +36,6 @@ function currentPeriod(bill: typeof bills.$inferSelect, today: string, timezone:
   }
 
   return monthAfter(year, month, bill.dueDay ?? 1)
-}
-
-/** Due date in the month after year-month. */
-function monthAfter(year: number, month: number, dueDay: number): string {
-  return month === 12 ? dueDateFor(year + 1, 1, dueDay) : dueDateFor(year, month + 1, dueDay)
 }
 
 function remindBill(bill: typeof bills.$inferSelect, period: string, timezone: string, now: Date) {

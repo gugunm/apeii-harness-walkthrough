@@ -19,6 +19,7 @@ export async function sendDueReminders(now = new Date()) {
       recipientId: reminders.recipientId,
       billId: reminders.billId,
       eventId: reminders.eventId,
+      taskId: reminders.taskId,
       text: reminders.text,
       fireAt: reminders.fireAt,
     })
@@ -48,10 +49,13 @@ export async function sendDueReminders(now = new Date()) {
 function reminderData(reminder: {
   billId: string | null
   eventId: string | null
+  taskId: string | null
 }): Record<string, string> {
   if (reminder.billId) return { billId: reminder.billId }
 
   if (reminder.eventId) return { eventId: reminder.eventId }
+
+  if (reminder.taskId) return { taskId: reminder.taskId }
 
   return {}
 }

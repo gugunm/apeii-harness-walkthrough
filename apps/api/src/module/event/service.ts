@@ -1,7 +1,14 @@
 import { db, events, familyMembers } from '@apeii/db'
 import { and, asc, eq, lt, or, sql } from 'drizzle-orm'
-import { dayIn, familyTimezone, timeIn, zonedInstant } from '../family/service'
-import { addDays, createEventReminder } from '../reminder/service'
+import {
+  addDays,
+  dayIn,
+  familyTimezone,
+  findMemberByName,
+  timeIn,
+  zonedInstant,
+} from '../family/service'
+import { createDayReminder } from '../reminder/service'
 import type { CreateEventInput, ListEventsInput } from './schema'
 
 export type EventView = {
@@ -22,6 +29,7 @@ export type CreateEventResult =
   | { ok: true; event: EventView }
   | { ok: false; reason: 'end-before-start' }
   | { ok: false; reason: 'unknown-attendee'; members: string[] }
+  | { ok: false; reason: 'ambiguous-attendee'; candidates: string[] }
 
 function visibleTo(memberId: string) {
   return or(eq(events.visibility, 'shared'), eq(events.createdBy, memberId))
@@ -59,13 +67,20 @@ export async function createEvent(
   input: CreateEventInput,
 ): Promise<CreateEventResult> {
   const timezone = await familyTimezone(familyId)
-  const members = await familyMemberNames(familyId)
-  const attendee = input.attendee
-    ? members.find((m) => m.name.toLowerCase() === input.attendee?.toLowerCase())
-    : undefined
+  let attendee: { id: string; name: string } | undefined
 
-  if (input.attendee && !attendee) {
-    return { ok: false, reason: 'unknown-attendee', members: members.map((m) => m.name) }
+  if (input.attendee) {
+    const match = await findMemberByName(familyId, input.attendee)
+
+    if (match.status === 'unknown') {
+      return { ok: false, reason: 'unknown-attendee', members: match.members }
+    }
+
+    if (match.status === 'ambiguous') {
+      return { ok: false, reason: 'ambiguous-attendee', candidates: match.candidates }
+    }
+
+    attendee = match
   }
 
   const allDay = input.time === undefined
@@ -99,12 +114,11 @@ export async function createEvent(
 
   const view = toView(row, attendee?.name ?? null, timezone)
 
-  await createEventReminder({
+  await createDayReminder({
     familyId,
     eventId: row.id,
-    title: row.title,
+    text: view.time ? `${row.title} today at ${view.time}` : `${row.title} today (all day)`,
     day: view.date,
-    time: view.time,
     attendeeId: attendee?.id ?? memberId,
     createdBy: memberId,
     timezone,
@@ -125,13 +139,13 @@ export async function listEvents(
 ): Promise<EventView[]> {
   const timezone = await familyTimezone(familyId)
   const members = await familyMemberNames(familyId)
-  const attendee = filter.attendee
-    ? members.find((m) => m.name.toLowerCase() === filter.attendee?.toLowerCase())
-    : undefined
+  const match = filter.attendee ? await findMemberByName(familyId, filter.attendee) : undefined
 
-  if (filter.attendee && !attendee) {
+  if (match && match.status !== 'found') {
     return []
   }
+
+  const attendee = match
 
   const rangeStart = zonedInstant(filter.from ?? dayIn(timezone, now), '00:00', timezone)
   const rangeEnd = filter.to ? zonedInstant(addDays(filter.to, 1), '00:00', timezone) : undefined
@@ -155,4 +169,35 @@ export async function listEvents(
   return rows.map((row) =>
     toView(row, row.assigneeId ? (names.get(row.assigneeId) ?? null) : null, timezone),
   )
+}
+
+export type DeleteEventResult = { ok: true } | { ok: false; reason: 'not-found' | 'forbidden' }
+
+/**
+ * Deletes an event and its reminders (cascade). Only its creator or a parent may, and a
+ * private event is invisible to everyone else, so it reads as not found.
+ */
+export async function deleteEvent(
+  familyId: string,
+  memberId: string,
+  role: string,
+  eventId: string,
+): Promise<DeleteEventResult> {
+  const [event] = await db
+    .select({ createdBy: events.createdBy })
+    .from(events)
+    .where(and(eq(events.id, eventId), eq(events.familyId, familyId), visibleTo(memberId)))
+    .limit(1)
+
+  if (!event) {
+    return { ok: false, reason: 'not-found' }
+  }
+
+  if (event.createdBy !== memberId && role !== 'parent') {
+    return { ok: false, reason: 'forbidden' }
+  }
+
+  await db.delete(events).where(and(eq(events.id, eventId), eq(events.familyId, familyId)))
+
+  return { ok: true }
 }

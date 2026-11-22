@@ -2,7 +2,8 @@ import { eq } from 'drizzle-orm'
 import { db, families, familyMembers, reminders, user } from '@apeii/db'
 import { afterAll, beforeAll, describe, expect, test } from 'vitest'
 import { app } from '../../app'
-import { addDays, reminderTime } from '../reminder/service'
+import { addDays } from '../family/service'
+import { reminderTime } from '../reminder/service'
 
 const origin = 'http://localhost:5174'
 const stamp = Date.now()
@@ -221,5 +222,45 @@ describe('reminders', () => {
     const created = (await (await add(tokens.a, { title: 'Past', date: day(-2) })).json()) as Event
 
     expect(await remindersOf(created.id)).toHaveLength(0)
+  })
+})
+
+describe('delete', () => {
+  test('the creator deletes their event and its reminders go with it', async () => {
+    const created = (await (
+      await add(tokens.member, { title: 'Delete me', date: day(9) })
+    ).json()) as Event
+    const response = await call(tokens.member, `/api/events/${created.id}`, 'DELETE')
+
+    expect(response.status).toBe(200)
+    expect((await list(tokens.member)).map((e) => e.id)).not.toContain(created.id)
+    expect(await db.select().from(reminders).where(eq(reminders.eventId, created.id))).toHaveLength(
+      0,
+    )
+  })
+
+  test("a parent deletes another member's event; a member cannot delete a parent's", async () => {
+    const memberEvent = (await (
+      await add(tokens.member, { title: 'By member', date: day(9) })
+    ).json()) as Event
+    const parentEvent = (await (
+      await add(tokens.a, { title: 'By parent', date: day(9) })
+    ).json()) as Event
+
+    expect((await call(tokens.member, `/api/events/${parentEvent.id}`, 'DELETE')).status).toBe(403)
+    expect((await call(tokens.a, `/api/events/${memberEvent.id}`, 'DELETE')).status).toBe(200)
+    expect((await call(tokens.a, `/api/events/${parentEvent.id}`, 'DELETE')).status).toBe(200)
+  })
+
+  test('another family and private events read as not found; bad ids are 400', async () => {
+    const shared = (await (await add(tokens.a, { title: 'Keep', date: day(9) })).json()) as Event
+    const secret = (await (
+      await add(tokens.member, { title: 'Secret', date: day(9), visibility: 'private' })
+    ).json()) as Event
+
+    expect((await call(tokens.b, `/api/events/${shared.id}`, 'DELETE')).status).toBe(404)
+    expect((await call(tokens.a, `/api/events/${secret.id}`, 'DELETE')).status).toBe(404)
+    expect((await call(tokens.a, '/api/events/nope', 'DELETE')).status).toBe(400)
+    expect((await list(tokens.a)).map((e) => e.id)).toContain(shared.id)
   })
 })

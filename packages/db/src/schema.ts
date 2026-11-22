@@ -171,7 +171,6 @@ export const billPayments = pgTable(
   ],
 )
 
-// `task_id` is added with the tasks table (M7).
 export const reminders = pgTable(
   'reminders',
   {
@@ -186,6 +185,7 @@ export const reminders = pgTable(
       .references(() => familyMembers.id),
     billId: uuid('bill_id').references(() => bills.id, { onDelete: 'cascade' }),
     eventId: uuid('event_id').references(() => events.id, { onDelete: 'cascade' }),
+    taskId: uuid('task_id').references(() => tasks.id, { onDelete: 'cascade' }),
     // Set when sent, so a restart never sends it twice.
     sentAt: timestamp('sent_at', { withTimezone: true }),
     // Set when the bill is paid.
@@ -197,7 +197,10 @@ export const reminders = pgTable(
   },
   (table) => [
     index('reminders_fire_at_idx').on(table.fireAt),
-    check('reminders_one_source_check', sql`num_nonnulls(${table.billId}, ${table.eventId}) <= 1`),
+    check(
+      'reminders_one_source_check',
+      sql`num_nonnulls(${table.billId}, ${table.eventId}, ${table.taskId}) <= 1`,
+    ),
   ],
 )
 
@@ -274,6 +277,43 @@ export const events = pgTable(
       sql`${table.endsAt} is null or ${table.endsAt} >= ${table.startsAt}`,
     ),
     index('events_starts_at_idx').on(table.startsAt),
+  ],
+)
+
+// `document_id` is added with the documents table (M9).
+export const tasks = pgTable(
+  'tasks',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    familyId: uuid('family_id')
+      .notNull()
+      .references(() => families.id, { onDelete: 'cascade' }),
+    title: text('title').notNull(),
+    assigneeId: uuid('assignee_id').references(() => familyMembers.id, { onDelete: 'set null' }),
+    dueDate: date('due_date', { mode: 'string' }),
+    repeat: text('repeat').notNull().default('none'),
+    // Weekday 0 (Sunday) to 6 for weekly, day 1-31 for monthly, null otherwise.
+    repeatDay: smallint('repeat_day'),
+    status: text('status').notNull().default('open'),
+    doneAt: timestamp('done_at', { withTimezone: true }),
+    doneBy: uuid('done_by').references(() => familyMembers.id),
+    visibility: text('visibility').notNull().default('shared'),
+    createdBy: uuid('created_by')
+      .notNull()
+      .references(() => familyMembers.id),
+    ...timestamps,
+  },
+  (table) => [
+    check('tasks_repeat_check', sql`${table.repeat} in ('none', 'daily', 'weekly', 'monthly')`),
+    check('tasks_status_check', sql`${table.status} in ('open', 'done')`),
+    check('tasks_visibility_check', sql`${table.visibility} in ('shared', 'private')`),
+    check(
+      'tasks_repeat_day_check',
+      sql`(${table.repeat} = 'weekly' and ${table.repeatDay} between 0 and 6)
+        or (${table.repeat} = 'monthly' and ${table.repeatDay} between 1 and 31)
+        or (${table.repeat} in ('none', 'daily') and ${table.repeatDay} is null)`,
+    ),
+    index('tasks_family_status_idx').on(table.familyId, table.status),
   ],
 )
 

@@ -32,5 +32,7 @@ export const listEventsSchema = z
   })
   .refine((v) => !v.from || !v.to || v.from <= v.to, { message: 'from must not be after to' })
 
+export const eventIdParamSchema = z.object({ id: z.uuid() })
+
 export type CreateEventInput = z.infer<typeof createEventSchema>
 export type ListEventsInput = z.infer<typeof listEventsSchema>

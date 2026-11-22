@@ -1,13 +1,16 @@
-import { db, familyMembers, reminders } from '@apeii/db'
-import { and, eq, isNull } from 'drizzle-orm'
-import { zonedInstant } from '../family/service'
+import { bills, db, events, familyMembers, reminders, tasks } from '@apeii/db'
+import { and, asc, desc, eq, gt, isNotNull, isNull, or } from 'drizzle-orm'
+import {
+  addDays,
+  dayIn,
+  familyTimezone,
+  findMemberByName,
+  timeIn,
+  zonedInstant,
+} from '../family/service'
+import type { AddReminderInput, ListRemindersInput } from './schema'
 
 const REMINDER_HOUR = 8
-
-/** Adds days to a YYYY-MM-DD string. */
-export function addDays(day: string, days: number): string {
-  return new Date(Date.parse(`${day}T00:00:00Z`) + days * 86_400_000).toISOString().slice(0, 10)
-}
 
 /** 08:00 on `day` in the family's timezone, as an instant. */
 export function reminderTime(day: string, timezone: string): Date {
@@ -74,40 +77,38 @@ export async function createBillReminders(bill: BillPeriod, now = new Date()): P
   }
 }
 
-type EventDay = {
+type DayReminder = {
   familyId: string
-  eventId: string
-  title: string
-  /** First day of the event, YYYY-MM-DD. */
+  /** The row this reminder belongs to: an event or a task. */
+  eventId?: string
+  taskId?: string
+  text: string
+  /** The day it fires, YYYY-MM-DD, at 08:00 in the family timezone. */
   day: string
-  /** HH:mm, null for an all-day event. */
-  time: string | null
-  /** The attendee, or the creator when there is none. */
+  /** The person it is for; parents get it instead when they have no login. */
   attendeeId: string
   createdBy: string
   timezone: string
 }
 
-/** One reminder at 08:00 on the event's first day, to the attendee (parents when they have no login). */
-export async function createEventReminder(event: EventDay, now = new Date()): Promise<void> {
-  const fireAt = reminderTime(event.day, event.timezone)
+/** One reminder at 08:00 on a day (an event's first day, a task's due date). Past times are skipped. */
+export async function createDayReminder(reminder: DayReminder, now = new Date()): Promise<void> {
+  const fireAt = reminderTime(reminder.day, reminder.timezone)
 
   if (fireAt <= now) return
 
-  const text = event.time
-    ? `${event.title} today at ${event.time}`
-    : `${event.title} today (all day)`
-  const recipients = await reminderRecipients(event.familyId, event.attendeeId)
+  const recipients = await reminderRecipients(reminder.familyId, reminder.attendeeId)
 
   if (recipients.length > 0) {
     await db.insert(reminders).values(
       recipients.map((recipientId) => ({
-        familyId: event.familyId,
-        eventId: event.eventId,
-        text,
+        familyId: reminder.familyId,
+        eventId: reminder.eventId,
+        taskId: reminder.taskId,
+        text: reminder.text,
         fireAt,
         recipientId,
-        createdBy: event.createdBy,
+        createdBy: reminder.createdBy,
       })),
     )
   }
@@ -126,4 +127,232 @@ export async function cancelBillReminders(familyId: string, billId: string, now 
         isNull(reminders.canceledAt),
       ),
     )
+}
+
+/** Cancels a task's unsent reminders (the task was completed). */
+export async function cancelTaskReminders(familyId: string, taskId: string, now = new Date()) {
+  await db
+    .update(reminders)
+    .set({ canceledAt: now })
+    .where(
+      and(
+        eq(reminders.familyId, familyId),
+        eq(reminders.taskId, taskId),
+        isNull(reminders.sentAt),
+        isNull(reminders.canceledAt),
+      ),
+    )
+}
+
+export type ReminderView = {
+  /** Id of the first row of the reminder; pass it to `cancelReminder`. */
+  id: string
+  text: string
+  date: string
+  time: string
+  recipients: string[]
+  /** What it belongs to; null for a plain reminder. */
+  source: 'bill' | 'event' | 'task' | null
+  /** Id of that bill, event or task; null for a plain reminder. */
+  sourceId: string | null
+}
+
+export type AddReminderResult =
+  | { ok: true; reminder: ReminderView }
+  | { ok: false; reason: 'in-past' }
+  | { ok: false; reason: 'unknown-recipient'; members: string[] }
+  | { ok: false; reason: 'ambiguous-recipient'; candidates: string[] }
+
+/** A plain reminder (no bill, event or task) at a day and time, for the member or the one named. */
+export async function addReminder(
+  familyId: string,
+  memberId: string,
+  input: AddReminderInput,
+  now = new Date(),
+): Promise<AddReminderResult> {
+  const timezone = await familyTimezone(familyId)
+  const fireAt = zonedInstant(input.date, input.time ?? '08:00', timezone)
+
+  if (fireAt <= now) return { ok: false, reason: 'in-past' }
+
+  let targetId = memberId
+
+  if (input.recipient) {
+    const match = await findMemberByName(familyId, input.recipient)
+
+    if (match.status === 'unknown') {
+      return { ok: false, reason: 'unknown-recipient', members: match.members }
+    }
+
+    if (match.status === 'ambiguous') {
+      return { ok: false, reason: 'ambiguous-recipient', candidates: match.candidates }
+    }
+
+    targetId = match.id
+  }
+
+  const recipientIds = await reminderRecipients(familyId, targetId)
+
+  const inserted = await db
+    .insert(reminders)
+    .values(
+      recipientIds.map((recipientId) => ({
+        familyId,
+        text: input.text,
+        fireAt,
+        recipientId,
+        createdBy: memberId,
+      })),
+    )
+    .returning({ id: reminders.id })
+
+  const names = await db
+    .select({ id: familyMembers.id, name: familyMembers.displayName })
+    .from(familyMembers)
+    .where(eq(familyMembers.familyId, familyId))
+  const nameOf = new Map(names.map((n) => [n.id, n.name]))
+
+  return {
+    ok: true,
+    reminder: {
+      id: inserted[0].id,
+      text: input.text,
+      date: dayIn(timezone, fireAt),
+      time: timeIn(timezone, fireAt),
+      recipients: recipientIds.map((id) => nameOf.get(id) ?? '?'),
+      source: null,
+      sourceId: null,
+    },
+  }
+}
+
+function sourceOf(row: { billId: string | null; eventId: string | null; taskId: string | null }) {
+  if (row.billId) return 'bill'
+
+  if (row.eventId) return 'event'
+
+  return row.taskId ? 'task' : null
+}
+
+/**
+ * Upcoming reminders of the family, soonest first (or those already sent, newest first).
+ * A reminder of someone else's private bill, event or task is left out; plain ones are shared.
+ */
+export async function listReminders(
+  familyId: string,
+  memberId: string,
+  input: ListRemindersInput,
+  now = new Date(),
+): Promise<ReminderView[]> {
+  const timezone = await familyTimezone(familyId)
+  const rows = await db
+    .select({
+      id: reminders.id,
+      text: reminders.text,
+      fireAt: reminders.fireAt,
+      billId: reminders.billId,
+      eventId: reminders.eventId,
+      taskId: reminders.taskId,
+      recipient: familyMembers.displayName,
+    })
+    .from(reminders)
+    .innerJoin(familyMembers, eq(familyMembers.id, reminders.recipientId))
+    .leftJoin(bills, eq(bills.id, reminders.billId))
+    .leftJoin(events, eq(events.id, reminders.eventId))
+    .leftJoin(tasks, eq(tasks.id, reminders.taskId))
+    .where(
+      and(
+        eq(reminders.familyId, familyId),
+        input.history
+          ? isNotNull(reminders.sentAt)
+          : and(gt(reminders.fireAt, now), isNull(reminders.sentAt), isNull(reminders.canceledAt)),
+        or(isNull(reminders.billId), eq(bills.visibility, 'shared'), eq(bills.createdBy, memberId)),
+        or(
+          isNull(reminders.eventId),
+          eq(events.visibility, 'shared'),
+          eq(events.createdBy, memberId),
+        ),
+        or(isNull(reminders.taskId), eq(tasks.visibility, 'shared'), eq(tasks.createdBy, memberId)),
+      ),
+    )
+    .orderBy(input.history ? desc(reminders.fireAt) : asc(reminders.fireAt))
+    .limit(100)
+
+  // One row per recipient in the table; one entry per reminder in the answer.
+  const grouped = new Map<string, ReminderView>()
+
+  for (const row of rows) {
+    const key = `${row.fireAt.toISOString()}|${row.text}|${row.billId}|${row.eventId}|${row.taskId}`
+    const existing = grouped.get(key)
+
+    if (existing) {
+      existing.recipients.push(row.recipient)
+    } else {
+      grouped.set(key, {
+        id: row.id,
+        text: row.text,
+        date: dayIn(timezone, row.fireAt),
+        time: timeIn(timezone, row.fireAt),
+        recipients: [row.recipient],
+        source: sourceOf(row),
+        sourceId: row.billId ?? row.eventId ?? row.taskId,
+      })
+    }
+  }
+
+  return [...grouped.values()].slice(0, 50)
+}
+
+export type CancelReminderResult =
+  | { ok: true }
+  | { ok: false; reason: 'not-found' | 'forbidden' | 'not-plain' }
+
+/**
+ * Cancels a plain reminder that has not fired yet, for every recipient it was set for. Only its
+ * creator or a parent may. A bill, event or task reminder goes away with its item, not on its own.
+ */
+export async function cancelReminder(
+  familyId: string,
+  memberId: string,
+  role: string,
+  reminderId: string,
+  now = new Date(),
+): Promise<CancelReminderResult> {
+  const [row] = await db
+    .select()
+    .from(reminders)
+    .where(
+      and(
+        eq(reminders.id, reminderId),
+        eq(reminders.familyId, familyId),
+        isNull(reminders.sentAt),
+        isNull(reminders.canceledAt),
+      ),
+    )
+    .limit(1)
+
+  if (!row) return { ok: false, reason: 'not-found' }
+
+  if (row.billId || row.eventId || row.taskId) return { ok: false, reason: 'not-plain' }
+
+  if (row.createdBy !== memberId && role !== 'parent') return { ok: false, reason: 'forbidden' }
+
+  await db
+    .update(reminders)
+    .set({ canceledAt: now })
+    .where(
+      and(
+        eq(reminders.familyId, familyId),
+        eq(reminders.text, row.text),
+        eq(reminders.fireAt, row.fireAt),
+        eq(reminders.createdBy, row.createdBy),
+        isNull(reminders.billId),
+        isNull(reminders.eventId),
+        isNull(reminders.taskId),
+        isNull(reminders.sentAt),
+        isNull(reminders.canceledAt),
+      ),
+    )
+
+  return { ok: true }
 }

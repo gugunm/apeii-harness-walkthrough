@@ -255,3 +255,54 @@ export function zonedInstant(day: string, time: string, timezone: string): Date 
   // ponytail: one offset lookup, wrong only across a DST change; WIB has none.
   return new Date(guess - (local - guess))
 }
+
+/** Adds days to a YYYY-MM-DD string. */
+export function addDays(day: string, days: number): string {
+  return new Date(Date.parse(`${day}T00:00:00Z`) + days * 86_400_000).toISOString().slice(0, 10)
+}
+
+/** Day of the week of a YYYY-MM-DD string, 0 = Sunday ... 6 = Saturday. */
+export function weekdayOf(day: string): number {
+  return new Date(`${day}T00:00:00Z`).getUTCDay()
+}
+
+/** Monthly due date: `dueDay`, or the last day of the month if the month is shorter. */
+export function dueDateFor(year: number, month: number, dueDay: number): string {
+  const lastDay = new Date(Date.UTC(year, month, 0)).getUTCDate()
+  const day = Math.min(dueDay, lastDay)
+
+  return `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`
+}
+
+/** Due date in the month after year-month. */
+export function monthAfter(year: number, month: number, dueDay: number): string {
+  return month === 12 ? dueDateFor(year + 1, 1, dueDay) : dueDateFor(year, month + 1, dueDay)
+}
+
+export type MemberMatch =
+  | { status: 'found'; id: string; name: string }
+  | { status: 'unknown'; members: string[] }
+  | { status: 'ambiguous'; candidates: string[] }
+
+/**
+ * Finds a family member by display name. An exact match (any case) wins; otherwise a name
+ * that contains the text matches, and two such members are reported as ambiguous.
+ */
+export async function findMemberByName(familyId: string, name: string): Promise<MemberMatch> {
+  const members = await db
+    .select({ id: familyMembers.id, name: familyMembers.displayName })
+    .from(familyMembers)
+    .where(eq(familyMembers.familyId, familyId))
+  const wanted = name.trim().toLowerCase()
+  const exact = members.find((m) => m.name.toLowerCase() === wanted)
+
+  if (exact) return { status: 'found', ...exact }
+
+  const partial = members.filter((m) => m.name.toLowerCase().includes(wanted))
+
+  if (partial.length === 1) return { status: 'found', ...partial[0] }
+
+  if (partial.length > 1) return { status: 'ambiguous', candidates: partial.map((m) => m.name) }
+
+  return { status: 'unknown', members: members.map((m) => m.name) }
+}
