@@ -17,7 +17,7 @@ import {
   ListSection,
   OfflineBanner,
   ScreenHeader,
-  Segment,
+  SectionTabs,
   SheetRow,
   SwipeRow,
   TaskCheck,
@@ -196,15 +196,15 @@ export function AgendaPage() {
         {!online && <OfflineBanner />}
         <div className="page page--agenda">
           <div className="controls">
-            <Segment
+            <SectionTabs
               label="Agenda sections"
               value={part}
               onChange={setPart}
               items={[
-                { value: 'tasks', label: 'Tasks' },
-                { value: 'bills', label: 'Bills' },
-                { value: 'events', label: 'Events' },
-                { value: 'reminders', label: 'Reminders' },
+                { value: 'tasks', label: 'Tasks', count: counts.tasks },
+                { value: 'bills', label: 'Bills', count: counts.bills },
+                { value: 'events', label: 'Events', count: counts.events },
+                { value: 'reminders', label: 'Reminders', count: counts.reminders },
               ]}
             />
             {part === 'tasks' && (

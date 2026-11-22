@@ -168,7 +168,7 @@ Every screen uses the same patterns, so each screen below only lists what differ
 │ Chat  Agenda  Docs  Family│
 ```
 
-One tab with a segment control: **Tasks**, **Bills**, **Events**, **Reminders**. Items are added in chat; this screen is for seeing and ticking off.
+One tab with section tabs (pills that scroll sideways, each with a count): **Tasks**, **Bills**, **Events**, **Reminders**. Items are added in chat; this screen is for seeing and ticking off.
 
 - **Shows:**
   - **Tasks:** open tasks grouped Overdue / Today / Later, with assignee, due date, ↻ for repeating. Filters: assignee, Open / Done.
