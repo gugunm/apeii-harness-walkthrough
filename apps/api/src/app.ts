@@ -3,6 +3,7 @@ import { corsMiddleware } from './middleware/cors'
 import { authRouter } from './module/auth/router'
 import { chatRouter } from './module/chat/router'
 import { billRouter } from './module/bill/router'
+import { eventRouter } from './module/event/router'
 import { expenseRouter } from './module/expense/router'
 import { familyRouter } from './module/family/router'
 import { pushTokenRouter } from './module/push-token/router'
@@ -16,6 +17,7 @@ app.route('/', familyRouter)
 app.route('/', chatRouter)
 app.route('/', billRouter)
 app.route('/', expenseRouter)
+app.route('/', eventRouter)
 app.route('/', pushTokenRouter)
 
 app.get('/', (c) => c.text('ok'))

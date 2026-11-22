@@ -4,6 +4,7 @@ import { families, familyMembers, db } from '@apeii/db'
 import { observability } from '@apeii/observability'
 import { eq } from 'drizzle-orm'
 import { billTools } from '../bill/tools'
+import { eventTools } from '../event/tools'
 import { expenseTools } from '../expense/tools'
 
 // One agent conversation per family member: the memory scope key is
@@ -43,7 +44,11 @@ export async function sendMessage(
   const stream = await runAgent({
     prompt: message,
     caller: await findCaller(familyId, userId),
-    callerTools: [...billTools(familyId, memberId), ...expenseTools(familyId, memberId)],
+    callerTools: [
+      ...billTools(familyId, memberId),
+      ...expenseTools(familyId, memberId),
+      ...eventTools(familyId, memberId),
+    ],
     memory: createMemory(),
     session: chatSession(familyId, userId),
     observability,

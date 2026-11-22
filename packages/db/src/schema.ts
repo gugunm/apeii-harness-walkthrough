@@ -171,7 +171,7 @@ export const billPayments = pgTable(
   ],
 )
 
-// `task_id` and `event_id` are added with the tasks and events tables (M6, M7).
+// `task_id` is added with the tasks table (M7).
 export const reminders = pgTable(
   'reminders',
   {
@@ -185,6 +185,7 @@ export const reminders = pgTable(
       .notNull()
       .references(() => familyMembers.id),
     billId: uuid('bill_id').references(() => bills.id, { onDelete: 'cascade' }),
+    eventId: uuid('event_id').references(() => events.id, { onDelete: 'cascade' }),
     // Set when sent, so a restart never sends it twice.
     sentAt: timestamp('sent_at', { withTimezone: true }),
     // Set when the bill is paid.
@@ -194,7 +195,10 @@ export const reminders = pgTable(
       .references(() => familyMembers.id),
     ...timestamps,
   },
-  (table) => [index('reminders_fire_at_idx').on(table.fireAt)],
+  (table) => [
+    index('reminders_fire_at_idx').on(table.fireAt),
+    check('reminders_one_source_check', sql`num_nonnulls(${table.billId}, ${table.eventId}) <= 1`),
+  ],
 )
 
 export const pushTokens = pgTable(
@@ -239,6 +243,37 @@ export const expenses = pgTable(
   (table) => [
     check('expenses_amount_check', sql`${table.amount} > 0`),
     check('expenses_visibility_check', sql`${table.visibility} in ('shared', 'private')`),
+  ],
+)
+
+// `document_id` is added with the documents table (M9).
+export const events = pgTable(
+  'events',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    familyId: uuid('family_id')
+      .notNull()
+      .references(() => families.id, { onDelete: 'cascade' }),
+    title: text('title').notNull(),
+    startsAt: timestamp('starts_at', { withTimezone: true }).notNull(),
+    // For an all-day event: midnight of its last day, null for a single day.
+    endsAt: timestamp('ends_at', { withTimezone: true }),
+    allDay: boolean('all_day').notNull().default(false),
+    location: text('location'),
+    assigneeId: uuid('assignee_id').references(() => familyMembers.id, { onDelete: 'set null' }),
+    visibility: text('visibility').notNull().default('shared'),
+    createdBy: uuid('created_by')
+      .notNull()
+      .references(() => familyMembers.id),
+    ...timestamps,
+  },
+  (table) => [
+    check('events_visibility_check', sql`${table.visibility} in ('shared', 'private')`),
+    check(
+      'events_ends_check',
+      sql`${table.endsAt} is null or ${table.endsAt} >= ${table.startsAt}`,
+    ),
+    index('events_starts_at_idx').on(table.startsAt),
   ],
 )
 

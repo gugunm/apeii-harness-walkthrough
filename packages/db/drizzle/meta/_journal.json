@@ -57,6 +57,20 @@
       "when": 1795322189262,
       "tag": "0007_productive_donald_blake",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1795322577216,
+      "tag": "0008_hard_roxanne_simpson",
+      "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1795322759340,
+      "tag": "0009_steady_swarm",
+      "breakpoints": true
     }
   ]
 }

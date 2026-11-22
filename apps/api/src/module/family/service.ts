@@ -226,3 +226,32 @@ export async function familyTimezone(familyId: string): Promise<string> {
 export function dayIn(timezone: string, at: Date): string {
   return new Intl.DateTimeFormat('en-CA', { timeZone: timezone }).format(at)
 }
+
+/** HH:mm of a moment in the family's timezone. */
+export function timeIn(timezone: string, at: Date): string {
+  return new Intl.DateTimeFormat('en-GB', {
+    timeZone: timezone,
+    hourCycle: 'h23',
+    hour: '2-digit',
+    minute: '2-digit',
+  }).format(at)
+}
+
+/** The instant at which it is `day` `time` (HH:mm) in the given timezone. */
+export function zonedInstant(day: string, time: string, timezone: string): Date {
+  const guess = Date.parse(`${day}T${time}:00Z`)
+  const parts = new Intl.DateTimeFormat('en-US', {
+    timeZone: timezone,
+    hourCycle: 'h23',
+    year: 'numeric',
+    month: 'numeric',
+    day: 'numeric',
+    hour: 'numeric',
+    minute: 'numeric',
+  }).formatToParts(new Date(guess))
+  const get = (type: string) => Number(parts.find((p) => p.type === type)?.value)
+  const local = Date.UTC(get('year'), get('month') - 1, get('day'), get('hour'), get('minute'))
+
+  // ponytail: one offset lookup, wrong only across a DST change; WIB has none.
+  return new Date(guess - (local - guess))
+}

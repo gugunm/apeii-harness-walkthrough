@@ -18,6 +18,7 @@ export async function sendDueReminders(now = new Date()) {
       familyId: reminders.familyId,
       recipientId: reminders.recipientId,
       billId: reminders.billId,
+      eventId: reminders.eventId,
       text: reminders.text,
       fireAt: reminders.fireAt,
     })
@@ -28,7 +29,7 @@ export async function sendDueReminders(now = new Date()) {
     try {
       devices = await pushToMember(reminder.familyId, reminder.recipientId, {
         body: reminder.text,
-        data: reminder.billId ? { billId: reminder.billId } : {},
+        data: reminderData(reminder),
       })
     } catch (error) {
       console.error(`[reminder] ${reminder.id} push failed`, error)
@@ -41,6 +42,18 @@ export async function sendDueReminders(now = new Date()) {
   }
 
   return due
+}
+
+/** What the app needs to open the right detail page when the notification is tapped. */
+function reminderData(reminder: {
+  billId: string | null
+  eventId: string | null
+}): Record<string, string> {
+  if (reminder.billId) return { billId: reminder.billId }
+
+  if (reminder.eventId) return { eventId: reminder.eventId }
+
+  return {}
 }
 
 /** Runs once at start (catches up after a restart), then every minute. */

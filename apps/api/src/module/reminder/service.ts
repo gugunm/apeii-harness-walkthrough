@@ -1,5 +1,6 @@
 import { db, familyMembers, reminders } from '@apeii/db'
 import { and, eq, isNull } from 'drizzle-orm'
+import { zonedInstant } from '../family/service'
 
 const REMINDER_HOUR = 8
 
@@ -10,22 +11,7 @@ export function addDays(day: string, days: number): string {
 
 /** 08:00 on `day` in the family's timezone, as an instant. */
 export function reminderTime(day: string, timezone: string): Date {
-  const guess = Date.parse(`${day}T${String(REMINDER_HOUR).padStart(2, '0')}:00:00Z`)
-  const parts = new Intl.DateTimeFormat('en-US', {
-    timeZone: timezone,
-    hourCycle: 'h23',
-    year: 'numeric',
-    month: 'numeric',
-    day: 'numeric',
-    hour: 'numeric',
-    minute: 'numeric',
-    second: 'numeric',
-  }).formatToParts(new Date(guess))
-  const get = (type: string) => Number(parts.find((p) => p.type === type)?.value)
-  const local = Date.UTC(get('year'), get('month') - 1, get('day'), get('hour'), get('minute'))
-
-  // ponytail: one offset lookup, wrong only across a DST change; WIB has none.
-  return new Date(guess - (local - guess))
+  return zonedInstant(day, `${String(REMINDER_HOUR).padStart(2, '0')}:00`, timezone)
 }
 
 /** The member, or every parent when the member has no login (see user stories, Conventions). */
@@ -85,6 +71,45 @@ export async function createBillReminders(bill: BillPeriod, now = new Date()): P
 
   if (upcoming.length > 0) {
     await db.insert(reminders).values(upcoming)
+  }
+}
+
+type EventDay = {
+  familyId: string
+  eventId: string
+  title: string
+  /** First day of the event, YYYY-MM-DD. */
+  day: string
+  /** HH:mm, null for an all-day event. */
+  time: string | null
+  /** The attendee, or the creator when there is none. */
+  attendeeId: string
+  createdBy: string
+  timezone: string
+}
+
+/** One reminder at 08:00 on the event's first day, to the attendee (parents when they have no login). */
+export async function createEventReminder(event: EventDay, now = new Date()): Promise<void> {
+  const fireAt = reminderTime(event.day, event.timezone)
+
+  if (fireAt <= now) return
+
+  const text = event.time
+    ? `${event.title} today at ${event.time}`
+    : `${event.title} today (all day)`
+  const recipients = await reminderRecipients(event.familyId, event.attendeeId)
+
+  if (recipients.length > 0) {
+    await db.insert(reminders).values(
+      recipients.map((recipientId) => ({
+        familyId: event.familyId,
+        eventId: event.eventId,
+        text,
+        fireAt,
+        recipientId,
+        createdBy: event.createdBy,
+      })),
+    )
   }
 }
 
