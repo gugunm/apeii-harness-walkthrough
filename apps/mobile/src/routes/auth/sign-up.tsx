@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { AuthHeading, AuthPage } from '../../module/auth/auth-page'
 import { PasswordField } from '../../module/auth/password-field'
 import { signUp } from '../../module/auth/api'
+import { useOnline } from '../../module/api/network'
 
 export function SignUpPage() {
   const router = useIonRouter()
@@ -13,9 +14,13 @@ export function SignUpPage() {
   const [loading, setLoading] = useState(false)
   const [formError, setFormError] = useState<string>()
   const [errors, setErrors] = useState<{ name?: string; email?: string; password?: string }>({})
+  const online = useOnline()
 
   async function submit(e: React.FormEvent) {
     e.preventDefault()
+
+    // Offline: the banner explains why the button is disabled.
+    if (!online) return
 
     const next = {
       name: name.trim() ? undefined : 'Enter your name',
@@ -81,7 +86,7 @@ export function SignUpPage() {
             {formError}
           </p>
         )}
-        <Button type="submit" fullWidth loading={loading}>
+        <Button type="submit" fullWidth loading={loading} disabled={!online}>
           Create account
         </Button>
       </form>

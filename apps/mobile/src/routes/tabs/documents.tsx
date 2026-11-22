@@ -9,11 +9,13 @@ import {
   ListGroup,
   ListRow,
   ListSection,
+  OfflineBanner,
   ScreenHeader,
   SheetRow,
 } from '@apeii/mobile-ui'
 import { addOutline, createOutline, documentTextOutline, receiptOutline } from 'ionicons/icons'
 import { useState } from 'react'
+import { useOnline } from '../../module/api/network'
 import { sampleDocs, type Doc, type DocStatus } from '../../module/documents/sample'
 import { AttachSheet } from '../../module/attach/attach-sheet'
 
@@ -30,6 +32,7 @@ const icons = {
 
 export function DocumentsPage() {
   const router = useIonRouter()
+  const online = useOnline()
   const [kind, setKind] = useState('All')
   const [pickerOpen, setPickerOpen] = useState(false)
   const [attachOpen, setAttachOpen] = useState(false)
@@ -48,6 +51,7 @@ export function DocumentsPage() {
     <IonPage>
       <ScreenHeader title="Documents" />
       <IonContent>
+        {!online && <OfflineBanner />}
         <div className="page page--fab page--docs">
           <div className="filters">
             <FilterChip

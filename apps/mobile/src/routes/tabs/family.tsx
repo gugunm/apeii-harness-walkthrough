@@ -8,6 +8,7 @@ import {
   ListRow,
   ListSection,
   Logo,
+  OfflineBanner,
   ScreenHeader,
   SwipeRow,
 } from '@apeii/mobile-ui'
@@ -22,6 +23,7 @@ import {
 } from 'ionicons/icons'
 import { useEffect, useState } from 'react'
 import { signOut } from '../../module/auth/api'
+import { useOnline } from '../../module/api/network'
 import {
   getMyFamily,
   listMembers,
@@ -43,6 +45,7 @@ export function FamilyPage({ onSignedOut }: FamilyPageProps) {
   const [addOpen, setAddOpen] = useState(false)
   const [mcpOpen, setMcpOpen] = useState(false)
   const [removing, setRemoving] = useState<Member | null>(null)
+  const online = useOnline()
 
   const isParent = family?.role === 'parent'
   const parentCount = members.filter((m) => m.role === 'parent').length
@@ -108,6 +111,7 @@ export function FamilyPage({ onSignedOut }: FamilyPageProps) {
         }
       />
       <IonContent>
+        {!online && <OfflineBanner />}
         <div className="page page--family">
           {family === null && !loading ? (
             <EmptyState
@@ -215,6 +219,7 @@ export function FamilyPage({ onSignedOut }: FamilyPageProps) {
         detail="They will no longer be part of this family."
         confirmLabel="Remove"
         destructive
+        disabled={!online}
         onConfirm={confirmRemove}
         onCancel={() => setRemoving(null)}
       />

@@ -9,8 +9,8 @@ import {
 } from 'ionicons/icons'
 import { useEffect, useState } from 'react'
 import { Navigate, Route } from 'react-router-dom'
-import { setOnUnauthorized } from './module/api/client'
-import { clearToken, readToken } from './module/api/session'
+import { setOnUnauthorized, ApiError } from './module/api/client'
+import { readToken } from './module/api/session'
 import { getMyFamily } from './module/family/api'
 import { AgendaPage } from './routes/tabs/agenda'
 import { ChatPage } from './routes/tabs/chat'
@@ -66,8 +66,11 @@ export function App() {
         const family = await getMyFamily()
 
         setSignedIn(family !== null)
-      } catch {
-        await clearToken()
+      } catch (error) {
+        // A 401 already cleared the token and signed out via apiFetch. Offline and server
+        // errors keep the session: the user enters the app and lists show their error states
+        // (screens.md "Offline" rule); a truly dead token signs out on the next 401.
+        setSignedIn(!(error instanceof ApiError && error.status === 401))
       }
 
       setReady(true)

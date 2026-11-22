@@ -63,6 +63,8 @@ export type ConfirmSheetProps = {
   /** Red button for removals and revokes. */
   destructive?: boolean
   loading?: boolean
+  /** Disables the confirm action, e.g. while offline (screens.md, Offline). */
+  disabled?: boolean
   onConfirm: () => void
   onCancel: () => void
 }
@@ -74,6 +76,7 @@ export function ConfirmSheet({
   confirmLabel,
   destructive = false,
   loading = false,
+  disabled = false,
   onConfirm,
   onCancel,
 }: ConfirmSheetProps) {
@@ -86,6 +89,7 @@ export function ConfirmSheet({
           variant={destructive ? 'danger' : 'filled'}
           fullWidth
           loading={loading}
+          disabled={disabled}
           onClick={onConfirm}
         >
           {confirmLabel}

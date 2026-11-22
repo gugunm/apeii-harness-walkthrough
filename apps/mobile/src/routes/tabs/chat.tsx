@@ -4,10 +4,12 @@ import {
   ChatComposer,
   ExamplePrompt,
   Logo,
-  ScreenHeader,
+  OfflineBanner,
   ProposalCard,
-  UploadBubble,
+  ScreenHeader,
+  SkeletonList,
   TypingIndicator,
+  UploadBubble,
 } from '@apeii/mobile-ui'
 import {
   alarmOutline,
@@ -19,6 +21,8 @@ import {
 import { useEffect, useRef, useState } from 'react'
 import { useIonRouter } from '@ionic/react'
 import { AttachSheet } from '../../module/attach/attach-sheet'
+import { useOnline } from '../../module/api/network'
+import { getChatHistory, sendChatMessage } from '../../module/chat/api'
 
 const examples = [
   { icon: alarmOutline, text: 'Remind me to pay electricity on the 20th' },
@@ -27,18 +31,44 @@ const examples = [
 ]
 
 type Message =
-  | { id: number; kind: 'text'; from: 'user' | 'agent'; text: string }
+  | { id: number; kind: 'text'; from: 'user' | 'agent'; text: string; failed?: boolean }
   | { id: number; kind: 'upload'; fileName: string; progress?: number; status: string }
   | { id: number; kind: 'proposal' }
 
-// T1. Local state only: the agent reply is a placeholder until milestone 2.
+// T1 Chat: history from the API, live replies from the Kinora agent.
 export function ChatPage() {
   const router = useIonRouter()
   const content = useRef<HTMLIonContentElement>(null)
   const [messages, setMessages] = useState<Message[]>([])
   const [draft, setDraft] = useState('')
   const [typing, setTyping] = useState(false)
+  const [loading, setLoading] = useState(true)
   const [attachOpen, setAttachOpen] = useState(false)
+  const online = useOnline()
+
+  useEffect(() => {
+    let active = true
+
+    async function load() {
+      try {
+        const history = await getChatHistory()
+
+        if (!active) return
+
+        setMessages(history.map((message, index) => ({ id: index, kind: 'text', ...message })))
+      } catch {
+        // A 401 falls back to sign-in globally; other errors start an empty chat.
+      } finally {
+        if (active) setLoading(false)
+      }
+    }
+
+    load()
+
+    return () => {
+      active = false
+    }
+  }, [])
 
   useEffect(() => {
     content.current?.scrollToBottom(200)
@@ -71,28 +101,52 @@ export function ChatPage() {
     }, 2800)
   }
 
-  function send(text: string) {
+  async function send(text: string) {
     const body = text.trim()
 
-    if (!body) return
+    // Offline: the banner explains why, and nothing is queued (screens.md, Offline).
+    if (!body || typing || !online) return
 
-    setMessages((m) => [...m, { id: Date.now(), kind: 'text', from: 'user', text: body }])
+    const id = Date.now()
+    setMessages((m) => [...m, { id, kind: 'text', from: 'user', text: body }])
     setDraft('')
     setTyping(true)
-    setTimeout(() => {
+
+    try {
+      const { reply } = await sendChatMessage(body)
+      setMessages((m) => [...m, { id: id + 1, kind: 'text', from: 'agent', text: reply }])
+    } catch {
+      setMessages((m) =>
+        m.map((message) =>
+          message.id === id && message.kind === 'text' ? { ...message, failed: true } : message,
+        ),
+      )
+    } finally {
       setTyping(false)
-      setMessages((m) => [
-        ...m,
-        { id: Date.now(), kind: 'text', from: 'agent', text: 'The agent is not connected yet.' },
-      ])
-    }, 1000)
+    }
+  }
+
+  // Retry removes the failed bubble and sends the same text again (S-25).
+  function retry(id: number) {
+    const failed = messages.find((m) => m.id === id && m.kind === 'text' && m.failed)
+
+    if (!failed || failed.kind !== 'text') return
+
+    setMessages((m) => m.filter((message) => message.id !== id))
+    void send(failed.text)
   }
 
   return (
     <IonPage>
       <ScreenHeader title="Chat" />
       <IonContent ref={content}>
-        {messages.length === 0 && (
+        {!online && <OfflineBanner />}
+        {loading && (
+          <div className="chat__list">
+            <SkeletonList rows={3} />
+          </div>
+        )}
+        {!loading && messages.length === 0 && (
           <div className="chat__empty">
             <div className="chat__logo">
               <Logo variant="mark" size={52} />
@@ -103,14 +157,14 @@ export function ChatPage() {
             </p>
             <div className="chat__prompts">
               {examples.map((e) => (
-                <ExamplePrompt key={e.text} icon={e.icon} onPress={() => send(e.text)}>
+                <ExamplePrompt key={e.text} icon={e.icon} onPress={() => void send(e.text)}>
                   {e.text}
                 </ExamplePrompt>
               ))}
             </div>
           </div>
         )}
-        {messages.length > 0 && (
+        {!loading && messages.length > 0 && (
           <div className="chat__list">
             {messages.map((m) => {
               if (m.kind === 'upload')
@@ -139,7 +193,7 @@ export function ChatPage() {
                 )
 
               return (
-                <ChatBubble key={m.id} from={m.from}>
+                <ChatBubble key={m.id} from={m.from} failed={m.failed} onRetry={() => retry(m.id)}>
                   {m.text}
                 </ChatBubble>
               )
@@ -152,8 +206,9 @@ export function ChatPage() {
         <ChatComposer
           value={draft}
           onChange={setDraft}
-          onSend={() => send(draft)}
+          onSend={() => void send(draft)}
           onAttach={() => setAttachOpen(true)}
+          disabled={!online}
         />
       </IonFooter>
       <AttachSheet open={attachOpen} onClose={() => setAttachOpen(false)} onPick={upload} />

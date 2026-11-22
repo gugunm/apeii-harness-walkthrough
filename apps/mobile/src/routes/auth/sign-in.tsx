@@ -6,6 +6,7 @@ import { PasswordField } from '../../module/auth/password-field'
 import { AuthPage } from '../../module/auth/auth-page'
 import { signIn } from '../../module/auth/api'
 import { getMyFamily } from '../../module/family/api'
+import { useOnline } from '../../module/api/network'
 
 type SignInPageProps = {
   /** True when the account has a family: the app goes straight to the tabs. */
@@ -19,9 +20,13 @@ export function SignInPage({ onAuthed }: SignInPageProps) {
   const [loading, setLoading] = useState(false)
   const [formError, setFormError] = useState<string>()
   const [errors, setErrors] = useState<{ email?: string; password?: string }>({})
+  const online = useOnline()
 
   async function submit(e: React.FormEvent) {
     e.preventDefault()
+
+    // Offline: the banner explains why the button is disabled.
+    if (!online) return
 
     const next = {
       email: /^\S+@\S+\.\S+$/.test(email) ? undefined : 'Enter a valid email address',
@@ -76,7 +81,7 @@ export function SignInPage({ onAuthed }: SignInPageProps) {
             {formError}
           </p>
         )}
-        <Button type="submit" fullWidth loading={loading}>
+        <Button type="submit" fullWidth loading={loading} disabled={!online}>
           Sign in
         </Button>
       </form>

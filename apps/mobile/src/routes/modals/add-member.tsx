@@ -2,6 +2,7 @@ import { IonContent, IonModal } from '@ionic/react'
 import { Button, Card, ScreenHeader, Segment, TextField, Toggle } from '@apeii/mobile-ui'
 import { useState } from 'react'
 import { ApiError } from '../../module/api/client'
+import { useOnline } from '../../module/api/network'
 import { addMember, type Member } from '../../module/family/api'
 
 type AddMemberModalProps = {
@@ -22,6 +23,7 @@ export function AddMemberModal({ open, existing, onClose, onSaved }: AddMemberMo
   const [saving, setSaving] = useState(false)
   const [formError, setFormError] = useState<string>()
   const [errors, setErrors] = useState<Errors>({})
+  const online = useOnline()
 
   function close() {
     setName('')
@@ -107,7 +109,7 @@ export function AddMemberModal({ open, existing, onClose, onSaved }: AddMemberMo
           </Button>
         }
         end={
-          <Button variant="text" onClick={save} disabled={saving} loading={saving}>
+          <Button variant="text" onClick={save} disabled={saving || !online} loading={saving}>
             Save
           </Button>
         }

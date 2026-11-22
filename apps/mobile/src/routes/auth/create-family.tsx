@@ -3,6 +3,7 @@ import { Button, TextField } from '@apeii/mobile-ui'
 import { useState } from 'react'
 import { AuthHeading, AuthPage } from '../../module/auth/auth-page'
 import { ApiError } from '../../module/api/client'
+import { useOnline } from '../../module/api/network'
 import { createFamily, getMyFamily } from '../../module/family/api'
 
 type CreateFamilyPageProps = {
@@ -14,9 +15,13 @@ export function CreateFamilyPage({ onCreated }: CreateFamilyPageProps) {
   const [name, setName] = useState('')
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string>()
+  const online = useOnline()
 
   async function submit(e: React.FormEvent) {
     e.preventDefault()
+
+    // Offline: the banner explains why the button is disabled.
+    if (!online) return
 
     const trimmed = name.trim()
 
@@ -63,7 +68,7 @@ export function CreateFamilyPage({ onCreated }: CreateFamilyPageProps) {
           onChange={setName}
           error={error}
         />
-        <Button type="submit" fullWidth loading={loading}>
+        <Button type="submit" fullWidth loading={loading} disabled={!online}>
           Continue
         </Button>
       </form>
