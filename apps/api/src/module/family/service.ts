@@ -67,7 +67,7 @@ export async function findFamilyByUserId(userId: string) {
 
 export async function findMembershipByUserId(userId: string) {
   const rows = await db
-    .select({ familyId: familyMembers.familyId, role: familyMembers.role })
+    .select({ id: familyMembers.id, familyId: familyMembers.familyId, role: familyMembers.role })
     .from(familyMembers)
     .where(eq(familyMembers.userId, userId))
     .limit(1)
@@ -154,6 +154,12 @@ export async function addMember(familyId: string, input: AddMemberInput): Promis
     })
     .returning()
 
+  const [family] = await db
+    .select({ ownerId: families.ownerId })
+    .from(families)
+    .where(eq(families.id, familyId))
+    .limit(1)
+
   return {
     ok: true,
     member: {
@@ -161,6 +167,7 @@ export async function addMember(familyId: string, input: AddMemberInput): Promis
       displayName: member.displayName,
       role: member.role,
       hasLogin: member.userId !== null,
+      isOwner: family !== undefined && member.userId === family.ownerId,
     },
   }
 }

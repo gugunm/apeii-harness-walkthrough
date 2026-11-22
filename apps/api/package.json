@@ -3,11 +3,13 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "tsx watch src/index.ts",
+    "dev": "tsx watch --env-file-if-exists=../../.env src/index.ts",
     "test": "vitest run"
   },
   "dependencies": {
+    "@apeii/agents": "workspace:*",
     "@apeii/db": "workspace:*",
+    "@apeii/observability": "workspace:*",
     "@hono/node-server": "^2.1.6",
     "@hono/zod-validator": "^0.9.1",
     "better-auth": "^1.7.18",

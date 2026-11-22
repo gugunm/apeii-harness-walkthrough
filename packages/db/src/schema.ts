@@ -1,5 +1,16 @@
 import { sql } from 'drizzle-orm'
-import { boolean, check, pgTable, text, timestamp, unique, uuid } from 'drizzle-orm/pg-core'
+import {
+  bigint,
+  boolean,
+  check,
+  date,
+  pgTable,
+  smallint,
+  text,
+  timestamp,
+  unique,
+  uuid,
+} from 'drizzle-orm/pg-core'
 
 // Shape is dictated by better-auth's drizzle adapter; regenerate rather than hand-edit.
 export const user = pgTable('user', {
@@ -85,6 +96,77 @@ export const familyMembers = pgTable(
   (table) => [
     unique('family_members_family_id_display_name_unique').on(table.familyId, table.displayName),
     check('family_members_role_check', sql`${table.role} in ('parent', 'member')`),
+  ],
+)
+
+export const categories = pgTable(
+  'categories',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    familyId: uuid('family_id')
+      .notNull()
+      .references(() => families.id, { onDelete: 'cascade' }),
+    name: text('name').notNull(),
+    ...timestamps,
+  },
+  (table) => [unique('categories_family_id_name_unique').on(table.familyId, table.name)],
+)
+
+// `document_id` is added with the documents table (M9).
+export const bills = pgTable(
+  'bills',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    familyId: uuid('family_id')
+      .notNull()
+      .references(() => families.id, { onDelete: 'cascade' }),
+    categoryId: uuid('category_id').references(() => categories.id, { onDelete: 'set null' }),
+    name: text('name').notNull(),
+    amount: bigint('amount', { mode: 'number' }).notNull(),
+    repeat: text('repeat').notNull(),
+    dueDay: smallint('due_day'),
+    dueDate: date('due_date', { mode: 'string' }),
+    assigneeId: uuid('assignee_id').references(() => familyMembers.id, { onDelete: 'set null' }),
+    visibility: text('visibility').notNull().default('shared'),
+    active: boolean('active').notNull().default(true),
+    createdBy: uuid('created_by')
+      .notNull()
+      .references(() => familyMembers.id),
+    ...timestamps,
+  },
+  (table) => [
+    check('bills_amount_check', sql`${table.amount} > 0`),
+    check('bills_repeat_check', sql`${table.repeat} in ('once', 'monthly')`),
+    check('bills_visibility_check', sql`${table.visibility} in ('shared', 'private')`),
+    check(
+      'bills_due_check',
+      sql`(${table.repeat} = 'monthly' and ${table.dueDay} between 1 and 31) or (${table.repeat} = 'once' and ${table.dueDate} is not null)`,
+    ),
+  ],
+)
+
+export const billPayments = pgTable(
+  'bill_payments',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    familyId: uuid('family_id')
+      .notNull()
+      .references(() => families.id, { onDelete: 'cascade' }),
+    billId: uuid('bill_id')
+      .notNull()
+      .references(() => bills.id, { onDelete: 'cascade' }),
+    // Due date of the paid period (for `once`, the bill's due_date).
+    period: date('period', { mode: 'string' }).notNull(),
+    amount: bigint('amount', { mode: 'number' }).notNull(),
+    paidAt: timestamp('paid_at', { withTimezone: true }).notNull(),
+    paidBy: uuid('paid_by')
+      .notNull()
+      .references(() => familyMembers.id),
+    ...timestamps,
+  },
+  (table) => [
+    unique('bill_payments_bill_id_period_unique').on(table.billId, table.period),
+    check('bill_payments_amount_check', sql`${table.amount} > 0`),
   ],
 )
 

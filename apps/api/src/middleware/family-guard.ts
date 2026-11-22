@@ -6,6 +6,7 @@ export type FamilyEnv = {
   Variables: {
     userId: string
     familyId: string
+    memberId: string
     role: string
   }
 }
@@ -35,6 +36,7 @@ export function requireFamily(options?: FamilyGuardOptions): MiddlewareHandler<F
     }
 
     c.set('familyId', membership.familyId)
+    c.set('memberId', membership.id)
     c.set('role', membership.role)
     await next()
   }
