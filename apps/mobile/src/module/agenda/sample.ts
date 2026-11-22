@@ -1,4 +1,4 @@
-// Sample data until the event and task APIs are wired (milestones 6 and 7).
+// Sample data until the task API is wired (milestone 7).
 export type Group = 'Overdue' | 'Today' | 'Later'
 
 export type Task = {
@@ -13,15 +13,6 @@ export type Task = {
   sourceDoc?: number
   reminders: string[]
   done: boolean
-}
-
-export type CalendarEvent = {
-  id: number
-  title: string
-  date: string
-  time: string
-  who: string
-  reminders: string[]
 }
 
 export const sampleTasks: Task[] = [
@@ -64,24 +55,5 @@ export const sampleTasks: Task[] = [
     private: true,
     reminders: ['3 Dec 08:00'],
     done: false,
-  },
-]
-
-export const sampleEvents: CalendarEvent[] = [
-  {
-    id: 1,
-    title: 'School trip',
-    date: 'Sat 5 Dec',
-    time: 'All day',
-    who: 'Dika',
-    reminders: ['5 Dec 08:00'],
-  },
-  {
-    id: 2,
-    title: 'Parent meeting',
-    date: 'Wed 9 Dec',
-    time: '19:00',
-    who: 'Mom, Dad',
-    reminders: ['9 Dec 08:00'],
   },
 ]

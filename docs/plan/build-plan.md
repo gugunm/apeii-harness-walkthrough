@@ -64,12 +64,12 @@ Bills, expenses and events are added in chat, so the agent comes first.
 
 ## M6 Calendar
 
-| #   | Ticket                                                               | Done when                                                             | Status  |
-| --- | -------------------------------------------------------------------- | --------------------------------------------------------------------- | ------- |
-| 6.1 | Table `events`; API `module/event`: create and list upcoming         | `curl` adds "School trip, 5 Dec, all day" and lists it                | Todo    |
-| 6.2 | Agent tools `add_event`, `list_events`; end before start is rejected | In chat: "school trip for Dika on 5 Dec" → "what's coming this week?" | Todo    |
-| 6.3 | Event reminder at 08:00 WIB on its day                               | An event for today at a test time sends a push                        | Todo    |
-| 6.4 | **Events** segment in T2 Agenda                                      | On the phone: the event from chat is listed under Events              | UI only |
+| #   | Ticket                                                               | Done when                                                             | Status |
+| --- | -------------------------------------------------------------------- | --------------------------------------------------------------------- | ------ |
+| 6.1 | Table `events`; API `module/event`: create and list upcoming         | `curl` adds "School trip, 5 Dec, all day" and lists it                | Done   |
+| 6.2 | Agent tools `add_event`, `list_events`; end before start is rejected | In chat: "school trip for Dika on 5 Dec" → "what's coming this week?" | Done   |
+| 6.3 | Event reminder at 08:00 WIB on its day                               | An event for today at a test time sends a push                        | Done   |
+| 6.4 | **Events** segment in T2 Agenda                                      | On the phone: the event from chat is listed under Events              | Done   |
 
 ## M7 Tasks and plain reminders _(added)_
 

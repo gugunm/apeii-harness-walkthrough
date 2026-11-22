@@ -28,7 +28,8 @@ import {
 import { useState } from 'react'
 import { useOnline } from '../../module/api/network'
 import { sampleMembers } from '../../module/family/sample'
-import { sampleEvents, sampleTasks, type Group } from '../../module/agenda/sample'
+import { sampleTasks, type Group } from '../../module/agenda/sample'
+import { getEvents, timeLabel, type CalendarEvent } from '../../module/event/api'
 import {
   dueLabel,
   formatDay,
@@ -68,6 +69,7 @@ export function AgendaPage() {
   const [part, setPart] = useState<Part>('tasks')
   const [tasks, setTasks] = useState(sampleTasks)
   const [bills, setBills] = useState<Bill[]>([])
+  const [events, setEvents] = useState<CalendarEvent[]>([])
   const [who, setWho] = useState('All')
   const [status, setStatus] = useState('Open')
   const [picker, setPicker] = useState<'who' | 'status' | null>(null)
@@ -76,7 +78,7 @@ export function AgendaPage() {
   const shown = tasks.filter(
     (t) => (who === 'All' || t.who === who) && t.done === (status === 'Done'),
   )
-  const counts = { tasks: shown.length, bills: bills.length, events: sampleEvents.length }
+  const counts = { tasks: shown.length, bills: bills.length, events: events.length }
   const goChat = {
     label: 'Go to Chat',
     icon: chatbubbleOutline,
@@ -89,7 +91,16 @@ export function AgendaPage() {
       .catch(() => undefined)
   }
 
-  useIonViewWillEnter(loadBills)
+  function loadEvents() {
+    getEvents()
+      .then(setEvents)
+      .catch(() => undefined)
+  }
+
+  useIonViewWillEnter(() => {
+    loadBills()
+    loadEvents()
+  })
 
   function markPaid(id: string) {
     payBill(id).then(loadBills, loadBills)
@@ -226,12 +237,14 @@ export function AgendaPage() {
           )}
           {part === 'events' && (
             <ListGroup>
-              {sampleEvents.map((e) => (
+              {events.map((e) => (
                 <ListRow
                   key={e.id}
                   leading={<IconTile icon={calendarOutline} />}
                   title={e.title}
-                  subtitle={`${e.date} · ${e.time} · ${e.who}`}
+                  subtitle={[formatDay(e.date), timeLabel(e, formatDay), e.attendee]
+                    .filter(Boolean)
+                    .join(' · ')}
                   chevron
                   onPress={() => router.push(`/agenda/event/${e.id}`)}
                 />

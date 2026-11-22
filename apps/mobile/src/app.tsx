@@ -51,6 +51,8 @@ function Tabs({ onSignedOut }: { onSignedOut: () => void }) {
   useEffect(() => {
     const stop = onPushTap((data) => {
       if (data.billId) routerRef.current.push(`/agenda/bill/${data.billId}`)
+
+      if (data.eventId) routerRef.current.push(`/agenda/event/${data.eventId}`)
     })
 
     return () => {

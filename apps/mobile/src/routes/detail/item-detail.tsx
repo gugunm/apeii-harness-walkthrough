@@ -17,7 +17,8 @@ import {
 } from 'ionicons/icons'
 import { useEffect, useState } from 'react'
 import { useParams } from 'react-router-dom'
-import { sampleEvents, sampleTasks } from '../../module/agenda/sample'
+import { sampleTasks } from '../../module/agenda/sample'
+import { getEvents, timeLabel, type CalendarEvent } from '../../module/event/api'
 import { useOnline } from '../../module/api/network'
 import {
   dueLabel,
@@ -73,24 +74,26 @@ function viewOf(kind: string | undefined, id: number): View | undefined {
     }
   }
 
-  const e = sampleEvents.find((x) => x.id === id)
-
-  if (!e) return undefined
-
-  return {
-    title: e.title,
-    summary: `${e.date} · ${e.time}`,
-    fields: [['Attendee', e.who]],
-    reminders: e.reminders,
-  }
+  return undefined
 }
 
-// D1. Bills come from the API; tasks and events are still sample data (M6, M7).
+function eventView(e: CalendarEvent): View {
+  const fields: [string, string][] = [['When', `${formatDay(e.date)} · ${timeLabel(e, formatDay)}`]]
+
+  if (e.location) fields.push(['Where', e.location])
+
+  if (e.attendee) fields.push(['Attendee', e.attendee])
+
+  return { title: e.title, summary: formatDay(e.date), fields, reminders: [] }
+}
+
+// D1. Bills and events come from the API; tasks are still sample data (M7).
 export function ItemDetailPage() {
   const { kind, id } = useParams()
   const router = useIonRouter()
   const online = useOnline()
   const [bill, setBill] = useState<Bill | null | undefined>(undefined)
+  const [event, setEvent] = useState<CalendarEvent | null | undefined>(undefined)
   const [busy, setBusy] = useState(false)
 
   useEffect(() => {
@@ -99,6 +102,14 @@ export function ItemDetailPage() {
     getBills()
       .then((all) => setBill(all.find((b) => b.id === id) ?? null))
       .catch(() => setBill(null))
+  }, [kind, id])
+
+  useEffect(() => {
+    if (kind !== 'event') return
+
+    getEvents()
+      .then((all) => setEvent(all.find((e) => e.id === id) ?? null))
+      .catch(() => setEvent(null))
   }, [kind, id])
 
   function markPaid() {
@@ -112,14 +123,16 @@ export function ItemDetailPage() {
   }
 
   const isBill = kind === 'bill'
+  const isEvent = kind === 'event'
   let item: View | undefined
 
   if (isBill && bill) item = billView(bill)
-  else if (!isBill) item = viewOf(kind, Number(id))
+  else if (isEvent && event) item = eventView(event)
+  else if (!isBill && !isEvent) item = viewOf(kind, Number(id))
 
   const doc = sampleDocs.find((d) => d.id === item?.sourceDoc)
 
-  if (isBill && bill === undefined) return null
+  if ((isBill && bill === undefined) || (isEvent && event === undefined)) return null
 
   if (!item) {
     return (
