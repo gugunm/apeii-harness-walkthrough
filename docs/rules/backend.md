@@ -8,7 +8,7 @@ Stack: Hono, zod, `@hono/zod-validator`.
 src/index.ts                 # starts the server only
 src/app.ts                   # creates the Hono app, mounts middleware and module routers
 src/middleware/              # HTTP code used by more than one module (see docs/decision/0007-api-shared-folders.md)
-  family-guard.ts            # requireFamily(): session (401), family_members row (404), parent-only (403); sets userId, familyId, role
+  family-guard.ts            # requireFamily(): session (401), family_members row (404), parent-only (403); sets userId, familyId, memberId, role
 src/module/:module-name/
   router.ts                  # Hono routes, validation with zValidator, no business logic
   schema.ts                  # zod schemas and inferred types
@@ -25,7 +25,7 @@ src/module/:module-name/
 - Only add files beyond these three when a module truly needs them.
 - Each module has its own `router.test.ts`. Tests call the app over HTTP, not mocks.
 - Shared HTTP code goes in `src/middleware/` only when two modules use it. Do not add `core/`, `utils/`, or `services/` until a second real use exists.
-- Every family-scoped route mounts `requireFamily` from `src/middleware/family-guard.ts`. It resolves the signed-in user (401), loads the caller's `family_members` row (404 when there is none), enforces parent-only access (403), and sets `userId`, `familyId` and `role` on the context. Every query uses that `family_id`, never a value from the request.
+- Every family-scoped route mounts `requireFamily` from `src/middleware/family-guard.ts`. It resolves the signed-in user (401), loads the caller's `family_members` row (404 when there is none), enforces parent-only access (403), and sets `userId`, `familyId`, `memberId` (the caller's `family_members.id`, used for `created_by` and `paid_by`) and `role` on the context. Every query uses that `family_id`, never a value from the request.
 
 ## Auth
 

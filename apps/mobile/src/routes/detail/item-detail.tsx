@@ -15,8 +15,18 @@ import {
   notificationsOutline,
   searchOutline,
 } from 'ionicons/icons'
+import { useEffect, useState } from 'react'
 import { useParams } from 'react-router-dom'
-import { sampleBills, sampleEvents, sampleTasks } from '../../module/agenda/sample'
+import { sampleEvents, sampleTasks } from '../../module/agenda/sample'
+import { useOnline } from '../../module/api/network'
+import {
+  dueLabel,
+  formatDay,
+  formatRupiah,
+  getBills,
+  payBill,
+  type Bill,
+} from '../../module/bill/api'
 import { sampleDocs } from '../../module/documents/sample'
 
 type View = {
@@ -29,6 +39,21 @@ type View = {
   reminders: string[]
   past?: string[]
   action?: string
+}
+
+function billView(b: Bill): View {
+  const due = dueLabel(b)
+
+  return {
+    title: `${b.name} bill`,
+    summary: `${formatRupiah(b.amount)} · ${b.repeat}`,
+    fields: [['Due', formatDay(b.dueDate)]],
+    status: b.paid
+      ? { label: 'Paid', tone: 'success' }
+      : { label: due.text, tone: due.overdue ? 'danger' : 'warning' },
+    reminders: [],
+    action: b.paid ? undefined : 'Mark as paid',
+  }
 }
 
 function viewOf(kind: string | undefined, id: number): View | undefined {
@@ -48,31 +73,6 @@ function viewOf(kind: string | undefined, id: number): View | undefined {
     }
   }
 
-  if (kind === 'bill') {
-    const b = sampleBills.find((x) => x.id === id)
-
-    if (!b) return undefined
-
-    return {
-      title: `${b.title} bill`,
-      summary: `${b.amount} · ${b.repeat}`,
-      fields: [
-        ['Payer', b.payer],
-        ['Category', b.category],
-      ],
-      sourceDoc: b.sourceDoc,
-      status: b.paid
-        ? { label: 'Paid', tone: 'success' }
-        : {
-            label: b.soon === 'Overdue' ? 'Overdue' : 'Unpaid',
-            tone: b.soon === 'Overdue' ? 'danger' : 'warning',
-          },
-      reminders: b.reminders,
-      past: b.past,
-      action: b.paid ? undefined : 'Mark as paid',
-    }
-  }
-
   const e = sampleEvents.find((x) => x.id === id)
 
   if (!e) return undefined
@@ -85,12 +85,41 @@ function viewOf(kind: string | undefined, id: number): View | undefined {
   }
 }
 
-// D1. Sample data only: the main action goes back without changing the T2 list yet.
+// D1. Bills come from the API; tasks and events are still sample data (M6, M7).
 export function ItemDetailPage() {
   const { kind, id } = useParams()
   const router = useIonRouter()
-  const item = viewOf(kind, Number(id))
+  const online = useOnline()
+  const [bill, setBill] = useState<Bill | null | undefined>(undefined)
+  const [busy, setBusy] = useState(false)
+
+  useEffect(() => {
+    if (kind !== 'bill') return
+
+    getBills()
+      .then((all) => setBill(all.find((b) => b.id === id) ?? null))
+      .catch(() => setBill(null))
+  }, [kind, id])
+
+  function markPaid() {
+    if (!id) return
+
+    setBusy(true)
+    payBill(id).then(
+      () => router.goBack(),
+      () => setBusy(false),
+    )
+  }
+
+  const isBill = kind === 'bill'
+  let item: View | undefined
+
+  if (isBill && bill) item = billView(bill)
+  else if (!isBill) item = viewOf(kind, Number(id))
+
   const doc = sampleDocs.find((d) => d.id === item?.sourceDoc)
+
+  if (isBill && bill === undefined) return null
 
   if (!item) {
     return (
@@ -166,7 +195,11 @@ export function ItemDetailPage() {
             </Card>
           )}
           {item.action && (
-            <Button fullWidth onClick={() => router.goBack()}>
+            <Button
+              fullWidth
+              disabled={busy || (isBill && !online)}
+              onClick={isBill ? markPaid : () => router.goBack()}
+            >
               {item.action}
             </Button>
           )}

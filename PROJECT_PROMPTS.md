@@ -293,3 +293,5 @@ i have installed bluestack air and run it. run this app on emulator
 try again, i have turn on ADB in bluestack
 
 commit and push
+
+analyze the anvia lens. now, the use message input, output, not showing. i need you to enable it in the anvia config, then the input and output written in anvia lens -> trace

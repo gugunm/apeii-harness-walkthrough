@@ -1,4 +1,4 @@
-import { IonContent, IonIcon, IonPage, useIonRouter } from '@ionic/react'
+import { IonContent, IonIcon, IonPage, useIonRouter, useIonViewWillEnter } from '@ionic/react'
 import {
   Badge,
   BottomSheet,
@@ -7,6 +7,7 @@ import {
   ListGroup,
   ListRow,
   ListSection,
+  OfflineBanner,
   ScreenHeader,
   Segment,
   SheetRow,
@@ -25,8 +26,17 @@ import {
   checkboxOutline,
 } from 'ionicons/icons'
 import { useState } from 'react'
+import { useOnline } from '../../module/api/network'
 import { sampleMembers } from '../../module/family/sample'
-import { sampleBills, sampleEvents, sampleTasks, type Group } from '../../module/agenda/sample'
+import { sampleEvents, sampleTasks, type Group } from '../../module/agenda/sample'
+import {
+  dueLabel,
+  formatDay,
+  formatRupiah,
+  getBills,
+  payBill,
+  type Bill,
+} from '../../module/bill/api'
 
 type Part = 'tasks' | 'bills' | 'events'
 
@@ -53,10 +63,11 @@ const empty = {
 
 export function AgendaPage() {
   const router = useIonRouter()
+  const online = useOnline()
   const people = ['All', ...sampleMembers.map((m) => m.name)]
   const [part, setPart] = useState<Part>('tasks')
   const [tasks, setTasks] = useState(sampleTasks)
-  const [bills, setBills] = useState(sampleBills)
+  const [bills, setBills] = useState<Bill[]>([])
   const [who, setWho] = useState('All')
   const [status, setStatus] = useState('Open')
   const [picker, setPicker] = useState<'who' | 'status' | null>(null)
@@ -72,6 +83,18 @@ export function AgendaPage() {
     onPress: () => router.push('/chat'),
   }
 
+  function loadBills() {
+    getBills()
+      .then(setBills)
+      .catch(() => undefined)
+  }
+
+  useIonViewWillEnter(loadBills)
+
+  function markPaid(id: string) {
+    payBill(id).then(loadBills, loadBills)
+  }
+
   function setDone(id: number, done: boolean) {
     setTasks((all) => all.map((t) => (t.id === id ? { ...t, done } : t)))
     setUndoId(done ? id : null)
@@ -81,6 +104,7 @@ export function AgendaPage() {
     <IonPage>
       <ScreenHeader title="Agenda" />
       <IonContent>
+        {!online && <OfflineBanner />}
         <div className="page page--agenda">
           <div className="controls">
             <Segment
@@ -156,30 +180,31 @@ export function AgendaPage() {
           {part === 'bills' && bills.length > 0 && (
             <ListGroup>
               {bills.map((b) => {
+                const due = dueLabel(b)
                 const row = (
                   <ListRow
                     key={b.id}
                     leading={<IconTile icon={receiptOutline} />}
-                    title={b.title}
-                    subtitle={`${b.payer} · ${b.due}`}
+                    title={b.name}
+                    subtitle={`${b.repeat === 'monthly' ? 'Monthly' : 'Once'} · ${formatDay(b.dueDate)}`}
                     onPress={() => router.push(`/agenda/bill/${b.id}`)}
                     trailing={
                       <div className="row-end">
-                        <span className="rk-type-amount">{b.amount}</span>
+                        <span className="rk-type-amount">{formatRupiah(b.amount)}</span>
                         {b.paid && (
                           <Badge tone="success" icon={checkmarkCircleOutline}>
                             Paid
                           </Badge>
                         )}
                         {!b.paid && (
-                          <Badge tone={b.soon === 'Overdue' ? 'danger' : 'warning'}>{b.soon}</Badge>
+                          <Badge tone={due.overdue ? 'danger' : 'warning'}>{due.text}</Badge>
                         )}
                       </div>
                     }
                   />
                 )
 
-                if (b.paid) return row
+                if (b.paid || !online) return row
 
                 return (
                   <SwipeRow
@@ -189,10 +214,7 @@ export function AgendaPage() {
                         label: 'Mark paid',
                         icon: checkmarkCircleOutline,
                         tone: 'success',
-                        onPress: () =>
-                          setBills((all) =>
-                            all.map((x) => (x.id === b.id ? { ...x, paid: true } : x)),
-                          ),
+                        onPress: () => markPaid(b.id),
                       },
                     ]}
                   >

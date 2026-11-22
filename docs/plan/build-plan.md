@@ -26,22 +26,22 @@ Milestones marked _(added)_ were not in the original list but are needed for the
 
 Bills, expenses and events are added in chat, so the agent comes first.
 
-| #   | Ticket                                                                                     | Done when                                                                    | Status  |
-| --- | ------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------- | ------- |
-| 2.1 | API `module/chat`: send a message, run the Kinora agent (`@apeii/agents`), return reply    | `curl` a message and get a reply                                             | Todo    |
-| 2.2 | Agent knows the caller: `family_id` and member passed to every tool; WIB "today" in prompt | Asking "what's today's date?" answers in WIB                                 | Todo    |
-| 2.3 | Chat history saved per member                                                              | Two messages, then `GET` history returns both in order                       | Todo    |
-| 2.4 | Lens tracing on every chat run                                                             | A chat run shows its generation and tool spans in Lens                       | Todo    |
-| 2.5 | Screen T1 Chat (send, typing state, retry on error)                                        | On the phone: send "hi", get a reply; airplane mode shows "Not sent · Retry" | UI only |
+| #   | Ticket                                                                                     | Done when                                                                    | Status |
+| --- | ------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------- | ------ |
+| 2.1 | API `module/chat`: send a message, run the Kinora agent (`@apeii/agents`), return reply    | `curl` a message and get a reply                                             | Done   |
+| 2.2 | Agent knows the caller: `family_id` and member passed to every tool; WIB "today" in prompt | Asking "what's today's date?" answers in WIB                                 | Done   |
+| 2.3 | Chat history saved per member                                                              | Two messages, then `GET` history returns both in order                       | Done   |
+| 2.4 | Lens tracing on every chat run                                                             | A chat run shows its generation and tool spans in Lens                       | Done   |
+| 2.5 | Screen T1 Chat (send, typing state, retry on error)                                        | On the phone: send "hi", get a reply; airplane mode shows "Not sent · Retry" | Done   |
 
 ## M3 Bills: create, list, mark as paid
 
-| #   | Ticket                                                                           | Done when                                                                                         | Status  |
-| --- | -------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- | ------- |
-| 3.1 | Tables `categories`, `bills`, `bill_payments`                                    | Migration creates them                                                                            | Todo    |
-| 3.2 | API `module/bill`: create, list (paid/unpaid for current period), pay            | `curl` creates a monthly bill due on the 31st; list shows next due 30 Nov; pay marks Nov as paid  | Todo    |
-| 3.3 | Agent tools `add_bill`, `list_bills`, `pay_bill` calling the same service        | In chat: "internet bill Rp350.000 due the 31st monthly" → "which bills are unpaid?" → "I paid it" | Todo    |
-| 3.4 | Screen T2 Agenda with the **Bills** segment, D1 Item detail, swipe **Mark paid** | On the phone: the bill from chat is listed; Mark paid shows **Paid**                              | UI only |
+| #   | Ticket                                                                           | Done when                                                                                         | Status      |
+| --- | -------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- | ----------- |
+| 3.1 | Tables `categories`, `bills`, `bill_payments`                                    | Migration creates them                                                                            | Done        |
+| 3.2 | API `module/bill`: create, list (paid/unpaid for current period), pay            | `curl` creates a monthly bill due on the 31st; list shows next due 30 Nov; pay marks Nov as paid  | Done        |
+| 3.3 | Agent tools `add_bill`, `list_bills`, `pay_bill` calling the same service        | In chat: "internet bill Rp350.000 due the 31st monthly" → "which bills are unpaid?" → "I paid it" | Done        |
+| 3.4 | Screen T2 Agenda with the **Bills** segment, D1 Item detail, swipe **Mark paid** | On the phone: the bill from chat is listed; Mark paid shows **Paid**                              | In progress |
 
 ## M4 Bill reminders
 
