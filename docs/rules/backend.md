@@ -32,3 +32,7 @@ src/module/:module-name/
 `module/auth` wraps better-auth (email + password) with the bearer plugin. `service.ts` holds the `auth` instance and `router.ts` mounts its handler at `/api/auth/*`; there is no `schema.ts` because better-auth validates its own input. Auth tables live in `packages/db`. Sign-up and sign-in return the session token in the `set-auth-token` header; the app sends it back as `Authorization: Bearer`. A route that requires a session returns 401 without a valid token.
 
 CORS is applied to `/api/*` from `src/middleware/cors.ts` for the web app, the mobile dev server and the Capacitor origins (`capacitor://localhost`, `https://localhost`). An unknown origin is not allowed. Env: `BETTER_AUTH_SECRET` (set it outside dev), `BETTER_AUTH_URL`, `PLATFORM_URL`, `MOBILE_URL`.
+
+## Reminders
+
+`module/reminder` has no router. `service.ts` creates a bill's reminders (08:00 in the family timezone, 3 days before the due date and on it; past times are skipped) and cancels them when the period is paid. `scheduler.ts` runs from `src/index.ts`: at start and then every minute it claims due rows with one `UPDATE ... SET sent_at` and sends them, so a restart never sends one twice. Sending is a log line (ids only, never the text) until FCM is wired (build plan 4.5).

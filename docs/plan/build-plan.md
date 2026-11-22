@@ -47,9 +47,9 @@ Bills, expenses and events are added in chat, so the agent comes first.
 
 | #   | Ticket                                                                                                      | Done when                                                                                | Status |
 | --- | ----------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- | ------ |
-| 4.1 | Table `reminders`; creating a bill creates its next period's reminders (3 days before + due day, 08:00 WIB) | A bill due 1 Dec has reminder rows for 28 Nov and 1 Dec at 08:00 WIB                     | Todo   |
-| 4.2 | Scheduler in the API: every minute, send due rows and set `sent_at` (logs only, no push yet)                | A reminder set 1 minute ahead is logged once; restarting the API does not log it again   | Todo   |
-| 4.3 | Paying a period cancels its unsent reminders and creates the next period's                                  | After pay, the 1 Dec reminder has `canceled_at`; next month's rows exist                 | Todo   |
+| 4.1 | Table `reminders`; creating a bill creates its next period's reminders (3 days before + due day, 08:00 WIB) | A bill due 1 Dec has reminder rows for 28 Nov and 1 Dec at 08:00 WIB                     | Done   |
+| 4.2 | Scheduler in the API: every minute, send due rows and set `sent_at` (logs only, no push yet)                | A reminder set 1 minute ahead is logged once; restarting the API does not log it again   | Done   |
+| 4.3 | Paying a period cancels its unsent reminders and creates the next period's                                  | After pay, the 1 Dec reminder has `canceled_at`; next month's rows exist                 | Done   |
 | 4.4 | Table `push_tokens`; app asks permission and registers the FCM token; sign-out removes it                   | Token row appears after sign-in on Android and disappears after sign-out                 | Todo   |
 | 4.5 | Scheduler sends through FCM; members without login → parents                                                | A reminder 1 minute ahead arrives on the Android phone; tapping it opens D1 for the bill | Todo   |
 
