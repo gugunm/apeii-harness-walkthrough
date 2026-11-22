@@ -10,8 +10,8 @@ import {
   addDays,
 } from '../family/service'
 import { cancelTaskReminders, createDayReminder } from '../reminder/service'
-import { weekdays } from './schema'
-import type { CreateTaskInput, ListTasksInput } from './schema'
+import { weekdays } from '@apeii/plugin-task'
+import type { CreateTaskInput, ListTasksInput } from '@apeii/plugin-task'
 
 export type TaskView = {
   id: string

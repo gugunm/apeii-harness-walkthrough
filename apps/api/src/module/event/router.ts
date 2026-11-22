@@ -1,7 +1,7 @@
 import { zValidator } from '@hono/zod-validator'
 import { Hono } from 'hono'
 import { requireFamily, type FamilyEnv } from '../../middleware/family-guard'
-import { createEventSchema, eventIdParamSchema, listEventsSchema } from './schema'
+import { createEventSchema, eventIdParamSchema, listEventsSchema } from '@apeii/plugin-event'
 import { createEvent, deleteEvent, listEvents } from './service'
 
 export const eventRouter = new Hono<FamilyEnv>()

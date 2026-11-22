@@ -1,7 +1,7 @@
 import { zValidator } from '@hono/zod-validator'
 import { Hono } from 'hono'
 import { requireFamily, type FamilyEnv } from '../../middleware/family-guard'
-import { billIdParamSchema, createBillSchema, payBillSchema } from './schema'
+import { billIdParamSchema, createBillSchema, payBillSchema } from '@apeii/plugin-bill'
 import { createBill, listBills, payBill } from './service'
 
 export const billRouter = new Hono<FamilyEnv>()

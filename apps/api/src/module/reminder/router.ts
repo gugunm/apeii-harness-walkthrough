@@ -1,7 +1,7 @@
 import { zValidator } from '@hono/zod-validator'
 import { Hono } from 'hono'
 import { requireFamily, type FamilyEnv } from '../../middleware/family-guard'
-import { reminderIdParamSchema } from './schema'
+import { reminderIdParamSchema } from '@apeii/plugin-reminder'
 import { cancelReminder, listReminders } from './service'
 
 export const reminderRouter = new Hono<FamilyEnv>()

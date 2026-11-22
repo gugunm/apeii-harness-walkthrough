@@ -14,6 +14,8 @@ export type ModelConfig = z.output<typeof modelSchema>
 /** Who the agent is chatting with. M3+ tool factories receive this so every tool is family-scoped. */
 export type AgentCaller = {
   familyId: string
+  /** The family member chatting (family_members.id); plugins scope their data with it. */
+  memberId: string
   userId: string
   displayName: string
   /** 'parent' or 'member', from family_members. */
@@ -24,8 +26,10 @@ export type AgentCaller = {
 export type RunAgentOptions = {
   prompt: AgentPrompt
   tools?: AnyTool[]
-  /** Added to the default tools; built per request so they close over the caller's family and member. */
+  /** Extra tools added to the default and plugin tools. */
   callerTools?: AnyTool[]
+  /** What the host provides to plugins that build tools per caller, keyed by plugin name. */
+  services?: Record<string, unknown>
   memory?: AgentMemoryOptions
   session?: MemoryScope
   instructions?: string

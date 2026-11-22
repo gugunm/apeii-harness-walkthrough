@@ -2,7 +2,7 @@ import { billPayments, bills, db } from '@apeii/db'
 import { dayIn, dueDateFor, familyTimezone, monthAfter } from '../family/service'
 import { cancelBillReminders, createBillReminders } from '../reminder/service'
 import { and, eq, inArray, or } from 'drizzle-orm'
-import type { CreateBillInput } from './schema'
+import type { CreateBillInput } from '@apeii/plugin-bill'
 
 export type BillView = {
   id: string

@@ -1,4 +1,5 @@
-import { Agent } from '@anvia/core'
+import { Agent, type AnyTool } from '@anvia/core'
+import type { Plugin } from '@apeii/plugins-client'
 import { OpenAIClient } from '@anvia/openai'
 import { loadHarness } from './config'
 import { tools as defaultTools } from './tools'
@@ -34,6 +35,20 @@ function runContext(caller: AgentCaller | undefined, now = new Date()): string {
 ${lines.join('\n')}`
 }
 
+/** Plugin tools; a plugin's per-caller tools are built only when a caller is known. */
+function pluginTools(
+  plugins: Plugin[],
+  caller: AgentCaller | undefined,
+  services: Record<string, unknown> = {},
+): AnyTool[] {
+  return plugins.flatMap((p) => {
+    const forCaller =
+      caller && p.createTools ? p.createTools(caller, services[p.manifest.name]) : []
+
+    return [...p.tools, ...forCaller]
+  })
+}
+
 export async function runAgent({
   prompt,
   instructions,
@@ -42,6 +57,7 @@ export async function runAgent({
   reasoningEffort,
   tools,
   callerTools = [],
+  services,
   memory,
   session,
   maxTurns = 75,
@@ -69,7 +85,11 @@ export async function runAgent({
     id: 'default',
     model: client.completionModel({ modelId: model.id, api: model.api ?? 'responses' }),
     instructions: `${instructions ?? harness.instructions}\n\n${runContext(caller)}`,
-    tools: tools ?? [...defaultTools, ...harness.pluginTools, ...callerTools],
+    tools: tools ?? [
+      ...defaultTools,
+      ...pluginTools(harness.plugins, caller, services),
+      ...callerTools,
+    ],
     memory,
     maxTurns,
     observability,

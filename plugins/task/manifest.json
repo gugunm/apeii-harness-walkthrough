@@ -1,0 +1,6 @@
+{
+  "name": "task",
+  "version": "0.0.0",
+  "description": "Tasks: add, list and complete tasks, including repeating ones, with a due-date reminder.",
+  "entry": "index.ts"
+}

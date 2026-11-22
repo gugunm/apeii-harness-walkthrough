@@ -1,0 +1,6 @@
+{
+  "name": "event",
+  "version": "0.0.0",
+  "description": "Events: add and list calendar events, with a reminder on the first day.",
+  "entry": "index.ts"
+}

@@ -1,0 +1,6 @@
+{
+  "name": "bill",
+  "version": "0.0.0",
+  "description": "Bills: add, list and pay recurring or one-off bills, with their reminders.",
+  "entry": "index.ts"
+}

@@ -41,6 +41,6 @@ async function load() {
   return {
     models: config.models,
     instructions: await readFile(resolve(root, config.prompt), 'utf8'),
-    pluginTools: (await loadPlugins(resolve(root, config.plugins))).flatMap((p) => p.tools),
+    plugins: await loadPlugins(resolve(root, config.plugins)),
   }
 }

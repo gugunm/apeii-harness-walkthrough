@@ -1,0 +1,6 @@
+{
+  "name": "reminder",
+  "version": "0.0.0",
+  "description": "Plain reminders and the reminders of bills, events and tasks; list, add and cancel.",
+  "entry": "index.ts"
+}

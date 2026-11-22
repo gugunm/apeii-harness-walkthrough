@@ -6,5 +6,6 @@ One file per decision, named `xxxx-meaningfulname.md` (`0001-module-driven-struc
 - [0008-local-llm-gateway.md](0008-local-llm-gateway.md): OpenAI-compatible gateway for local dev via `OPENAI_BASE_URL` / `OPENAI_DEFAULT_MODEL`
 - [0009-oxfmt-tabwidth.md](0009-oxfmt-tabwidth.md): `tabWidth: 2` pinned in `.oxfmtrc.json` so a home `~/.editorconfig` cannot reformat the repo
 - [0010-connectivity-navigator-online.md](0010-connectivity-navigator-online.md): offline detection from `navigator.onLine`, no network plugin
+- [0011-kinora-plugins.md](0011-kinora-plugins.md): Kinora agent tools live in `plugins/` (contract only), their logic stays in `apps/api`
 
 Template: Status, Context, Decision, Consequences.

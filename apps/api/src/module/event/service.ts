@@ -9,7 +9,7 @@ import {
   zonedInstant,
 } from '../family/service'
 import { createDayReminder } from '../reminder/service'
-import type { CreateEventInput, ListEventsInput } from './schema'
+import type { CreateEventInput, ListEventsInput } from '@apeii/plugin-event'
 
 export type EventView = {
   id: string

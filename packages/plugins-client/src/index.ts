@@ -7,13 +7,13 @@ import type { Plugin } from './types'
 
 // Re-exported so a plugin only needs `@apeii/plugins-client`.
 export { createTool, z, type AnyTool }
-export type { Plugin, PluginManifest } from './types'
+export type { Plugin, PluginCaller, PluginManifest } from './types'
 
 export const manifestSchema = z.object({
   name: z.string().min(1),
   version: z.string().default('0.0.0'),
   description: z.string().optional(),
-  // Module that exports `tools: AnyTool[]`, relative to the plugin folder.
+  // Module that exports `tools: AnyTool[]` and/or `createTools(caller)`, relative to the plugin folder.
   entry: z.string().default('index.ts'),
 })
 
@@ -29,10 +29,17 @@ export async function loadPlugins(dir: string): Promise<Plugin[]> {
     )
     const mod = await import(pathToFileURL(join(root, manifest.entry)).href)
 
-    if (!Array.isArray(mod.tools))
-      throw new Error(`Plugin ${manifest.name}: entry must export "tools"`)
+    const hasTools = Array.isArray(mod.tools)
+    const hasFactory = typeof mod.createTools === 'function'
 
-    plugins.push({ manifest, tools: mod.tools })
+    if (!hasTools && !hasFactory)
+      throw new Error(`Plugin ${manifest.name}: entry must export "tools" or "createTools"`)
+
+    plugins.push({
+      manifest,
+      tools: hasTools ? mod.tools : [],
+      createTools: hasFactory ? mod.createTools : undefined,
+    })
   }
   return plugins
 }

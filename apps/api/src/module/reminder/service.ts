@@ -8,7 +8,7 @@ import {
   timeIn,
   zonedInstant,
 } from '../family/service'
-import type { AddReminderInput, ListRemindersInput } from './schema'
+import type { AddReminderInput, ListRemindersInput } from '@apeii/plugin-reminder'
 
 const REMINDER_HOUR = 8
 

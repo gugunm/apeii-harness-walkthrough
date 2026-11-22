@@ -3,11 +3,16 @@ import type { AgentCaller, Message } from '@apeii/agents'
 import { families, familyMembers, db } from '@apeii/db'
 import { observability } from '@apeii/observability'
 import { eq } from 'drizzle-orm'
-import { billTools } from '../bill/tools'
-import { eventTools } from '../event/tools'
-import { expenseTools } from '../expense/tools'
-import { reminderTools } from '../reminder/tools'
-import { taskTools } from '../task/tools'
+import type { BillService } from '@apeii/plugin-bill'
+import type { EventService } from '@apeii/plugin-event'
+import type { ExpenseService } from '@apeii/plugin-expense'
+import type { ReminderService } from '@apeii/plugin-reminder'
+import type { TaskService } from '@apeii/plugin-task'
+import * as billService from '../bill/service'
+import * as eventService from '../event/service'
+import * as expenseService from '../expense/service'
+import * as reminderService from '../reminder/service'
+import * as taskService from '../task/service'
 
 // One agent conversation per family member: the memory scope key is
 // [sessionId, userId], so history never crosses members or families.
@@ -15,7 +20,20 @@ function chatSession(familyId: string, userId: string) {
   return createSession(`family:${familyId}:user:${userId}`, userId)
 }
 
-async function findCaller(familyId: string, userId: string): Promise<AgentCaller> {
+// What each plugin's tools call; the plugin only declares the contract (see docs/decision/0011).
+const pluginServices = {
+  bill: billService satisfies BillService,
+  expense: expenseService satisfies ExpenseService,
+  event: eventService satisfies EventService,
+  task: taskService satisfies TaskService,
+  reminder: reminderService satisfies ReminderService,
+}
+
+async function findCaller(
+  familyId: string,
+  memberId: string,
+  userId: string,
+): Promise<AgentCaller> {
   const [row] = await db
     .select({
       displayName: familyMembers.displayName,
@@ -30,6 +48,7 @@ async function findCaller(familyId: string, userId: string): Promise<AgentCaller
   // requireFamily already rejected members of other families, so the row exists.
   return {
     familyId,
+    memberId,
     userId,
     displayName: row?.displayName ?? 'member',
     role: row?.role ?? 'member',
@@ -45,14 +64,8 @@ export async function sendMessage(
 ) {
   const stream = await runAgent({
     prompt: message,
-    caller: await findCaller(familyId, userId),
-    callerTools: [
-      ...billTools(familyId, memberId),
-      ...expenseTools(familyId, memberId),
-      ...eventTools(familyId, memberId),
-      ...taskTools(familyId, memberId),
-      ...reminderTools(familyId, memberId),
-    ],
+    caller: await findCaller(familyId, memberId, userId),
+    services: pluginServices,
     memory: createMemory(),
     session: chatSession(familyId, userId),
     observability,

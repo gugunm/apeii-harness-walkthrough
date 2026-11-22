@@ -1,7 +1,7 @@
 import { categories, db, expenses } from '@apeii/db'
 import { and, desc, eq, gte, lte, or, sql } from 'drizzle-orm'
 import { dayIn, familyTimezone } from '../family/service'
-import type { CreateExpenseInput, ListExpensesInput } from './schema'
+import type { CreateExpenseInput, ListExpensesInput } from '@apeii/plugin-expense'
 
 export type ExpenseView = {
   id: string

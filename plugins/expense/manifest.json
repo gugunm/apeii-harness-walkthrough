@@ -1,0 +1,6 @@
+{
+  "name": "expense",
+  "version": "0.0.0",
+  "description": "Expenses: record and list family spending.",
+  "entry": "index.ts"
+}

@@ -1,7 +1,7 @@
 import { zValidator } from '@hono/zod-validator'
 import { Hono } from 'hono'
 import { requireFamily, type FamilyEnv } from '../../middleware/family-guard'
-import { createExpenseSchema, listExpensesSchema } from './schema'
+import { createExpenseSchema, listExpensesSchema } from '@apeii/plugin-expense'
 import { createExpense, listExpenses } from './service'
 
 export const expenseRouter = new Hono<FamilyEnv>()

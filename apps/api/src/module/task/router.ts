@@ -1,7 +1,7 @@
 import { zValidator } from '@hono/zod-validator'
 import { Hono } from 'hono'
 import { requireFamily, type FamilyEnv } from '../../middleware/family-guard'
-import { createTaskSchema, listTasksSchema, taskIdParamSchema } from './schema'
+import { createTaskSchema, listTasksSchema, taskIdParamSchema } from '@apeii/plugin-task'
 import { completeTask, createTask, listTasks } from './service'
 
 export const taskRouter = new Hono<FamilyEnv>()

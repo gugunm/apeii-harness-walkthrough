@@ -47,7 +47,7 @@ apps/platform   web app, pages in src/routes/, features in src/module/:name/
 apps/mobile     mobile app, screens in src/routes/
 packages/       shared @apeii/* libraries: agents, db, mobile-ui, observability, plugins-client, ui
 infra/          Docker Compose: Postgres, Qdrant (docker-compose.yml), Lens (lens/)
-plugins/        agent tool plugins (manifest.json + entry)
+plugins/        agent tool plugins, one package per domain: tool definitions and a service contract, no logic; see docs/decision/0011-kinora-plugins.md
 prompts/        system prompt (markdown)
 tooling/        custom oxlint plugins
 docs/           rules, decision, product, plan
@@ -92,7 +92,8 @@ Work follows [docs/plan/build-plan.md](docs/plan/build-plan.md).
 - Don't build anything listed under "We will not build" in the PRD (store release, web dashboard, payments, calendar sync, voice, medical documents, hosted SaaS).
 - Don't add an abstraction, config or layer without a second real use.
 - Don't add technical-layer folders (`services/`, `utils/`, `controllers/`) at the top of an app.
-- Don't import from another app. Packages never import from apps.
+- Don't import from another app. Packages and plugins never import from apps.
+- Don't put agent tools in `apps/*`. They go in `plugins/`; the logic they call stays in the app's module service (see `docs/decision/0011-kinora-plugins.md`).
 - Don't use `@apeii/ui` in `apps/mobile`; it stays for the web app. Don't remove it.
 - Don't trust external input: validate it with zod at the API boundary.
 - Don't query or return data without the `family_id` filter once family data exists. Never leak data across families or into logs.
