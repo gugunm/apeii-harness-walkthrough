@@ -72,6 +72,20 @@ adb shell am start -n dev.rukun.app/.MainActivity
 
 `npx cap run android --target emulator-5554` does build + install + launch in one step.
 
+### Agent CLI (`packages/agents`)
+
+Runs the Kinora agent from the terminal, with chat memory and Lens tracing:
+
+```sh
+pnpm runner:run "hello"                            # default model, session 'cli'
+pnpm runner:run "what's today?" --session mine     # history persists per session
+pnpm runner:run "hi" --model zai-org/GLM-5.3-Flash         # any model from harness.config.ts
+```
+
+Without an OpenAI key, point the agent at an OpenAI-compatible gateway in `.env`
+(`OPENAI_BASE_URL` + `OPENAI_DEFAULT_MODEL`, see `docs/decision/0008-local-llm-gateway.md`).
+Chat memory needs `pnpm db:up`; Lens tracing needs `pnpm lens:up`.
+
 ## Tests, lint, format
 
 ```sh

@@ -3,5 +3,6 @@
   "semi": false,
   "singleQuote": true,
   "printWidth": 100,
+  "tabWidth": 2,
   "ignorePatterns": ["packages/ui", "node_modules", "dist", "pnpm-lock.yaml", "**/routeTree.gen.ts"]
 }

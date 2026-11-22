@@ -3,5 +3,8 @@
 One file per decision, named `xxxx-meaningfulname.md` (`0001-module-driven-structure.md`). Numbers are sequential and never reused. To change a decision, add a new file and mark the old one `Superseded by xxxx`.
 
 - [0007-api-shared-folders.md](0007-api-shared-folders.md): shared HTTP code in `apps/api` lives in `src/middleware/`
+- [0008-local-llm-gateway.md](0008-local-llm-gateway.md): OpenAI-compatible gateway for local dev via `OPENAI_BASE_URL` / `OPENAI_DEFAULT_MODEL`
+- [0009-oxfmt-tabwidth.md](0009-oxfmt-tabwidth.md): `tabWidth: 2` pinned in `.oxfmtrc.json` so a home `~/.editorconfig` cannot reformat the repo
+- [0010-connectivity-navigator-online.md](0010-connectivity-navigator-online.md): offline detection from `navigator.onLine`, no network plugin
 
 Template: Status, Context, Decision, Consequences.

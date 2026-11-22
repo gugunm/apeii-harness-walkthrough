@@ -2,22 +2,54 @@ import { Agent } from '@anvia/core'
 import { OpenAIClient } from '@anvia/openai'
 import { loadHarness } from './config'
 import { tools as defaultTools } from './tools'
-import type { RunAgentOptions } from './types'
+import type { AgentCaller, RunAgentOptions } from './types'
 import { requireEnv } from './utils'
+
+// The agent assumes WIB until the API wiring passes the family's own timezone
+// (families.timezone defaults to Asia/Jakarta in @apeii/db).
+const TIMEZONE = 'Asia/Jakarta'
+
+function runContext(caller: AgentCaller | undefined, now = new Date()): string {
+  const today = new Intl.DateTimeFormat('en-GB', {
+    timeZone: TIMEZONE,
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: false,
+  }).format(now)
+
+  const lines = [`- Today is ${today} (${TIMEZONE}, WIB, UTC+7).`]
+
+  if (caller) {
+    lines.push(
+      `- You are chatting with ${caller.displayName} (${caller.role}) of the ${caller.familyName} family.`,
+    )
+  }
+
+  return `## Run context
+
+${lines.join('\n')}`
+}
 
 export async function runAgent({
   prompt,
   instructions,
+  caller,
   model: modelId,
   reasoningEffort,
   tools,
+  callerTools = [],
   memory,
   session,
   maxTurns = 75,
   observability,
 }: RunAgentOptions) {
   const harness = await loadHarness()
-  const id = modelId ?? harness.models.default
+  // OPENAI_DEFAULT_MODEL is the local-dev override of the committed default (harness.config.ts).
+  const id = modelId ?? process.env.OPENAI_DEFAULT_MODEL ?? harness.models.default
   const model = harness.models.available.find((m) => m.id === id)
 
   if (!model) throw new Error(`Unknown model ${id}`)
@@ -28,12 +60,16 @@ export async function runAgent({
     throw new Error(`Model ${id} does not support reasoning effort ${effort}`)
   }
 
-  const client = new OpenAIClient({ apiKey: requireEnv('OPENAI_API_KEY') })
+  const client = new OpenAIClient({
+    apiKey: requireEnv('OPENAI_API_KEY'),
+    // Points @anvia/openai at an OpenAI-compatible gateway (e.g. devscale) when set.
+    baseUrl: process.env.OPENAI_BASE_URL,
+  })
   const agent = new Agent({
     id: 'default',
-    model: client.completionModel({ modelId: model.id, api: 'responses' }),
-    instructions: instructions ?? harness.instructions,
-    tools: tools ?? [...defaultTools, ...harness.pluginTools],
+    model: client.completionModel({ modelId: model.id, api: model.api ?? 'responses' }),
+    instructions: `${instructions ?? harness.instructions}\n\n${runContext(caller)}`,
+    tools: tools ?? [...defaultTools, ...harness.pluginTools, ...callerTools],
     memory,
     maxTurns,
     observability,

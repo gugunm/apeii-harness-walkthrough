@@ -7,6 +7,9 @@ export const modelSchema = z.object({
   id: z.string(),
   label: z.string().optional(),
   provider: z.enum(['openai']),
+  // OpenAI endpoint flavor: 'responses' (OpenAI Responses API) or 'chat' (Chat Completions,
+  // also used by OpenAI-compatible gateways). Defaults to 'responses' in core.ts.
+  api: z.enum(['responses', 'chat']).optional(),
   contextWindow: z.number().int().positive(),
   maxInputTokens: z.number().int().positive().optional(),
   maxOutputTokens: z.number().int().positive().optional(),
