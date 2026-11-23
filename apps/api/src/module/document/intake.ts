@@ -8,17 +8,18 @@ import {
   type Classification,
   type Proposal,
 } from '@apeii/agents'
-import { db, documents } from '@apeii/db'
+import { db, documents, expenses } from '@apeii/db'
 import { pipelineObservability } from '@apeii/observability'
 import { eq } from 'drizzle-orm'
 import { z } from 'zod'
+import { createExpense } from '../expense/service'
 import { dayIn, familyTimezone } from '../family/service'
 import { indexDocument, removeDocumentPoints } from '../knowledge/service'
 import { uploadDir } from './service'
 
 // The Document Intake workflow (PRD 03, S-31): read, classify, chunk + embed, extract. Each
 // step is a pipeline stage, so Lens shows one span per step. Asking for approval and creating
-// records come with M9.4; expenses with M9.3.
+// tasks, bills and events come with M9.4.
 
 type Doc = {
   id: string
@@ -126,8 +127,32 @@ const pipeline = new Pipeline({
   )
   .step(
     guarded('extract', async (doc: Embedded): Promise<Proposal> => {
-      const proposal = await extractItems(doc.text, doc.today)
+      const extracted = await extractItems(doc.text, doc.today)
+      // A receipt is money already spent: it is recorded now, by the uploader, with no approval
+      // and no reminder (S-31). An expense item with no amount cannot be recorded and is dropped.
+      const receipts = extracted.items.filter((item) => item.kind === 'expense')
+      const proposal = { items: extracted.items.filter((item) => item.kind !== 'expense') }
       const hasItems = proposal.items.length > 0
+
+      // Replace, not add, so running the steps again never doubles an expense.
+      await db.delete(expenses).where(eq(expenses.documentId, doc.id))
+
+      for (const item of receipts) {
+        if (!item.amount) continue
+
+        await createExpense(
+          doc.familyId,
+          doc.createdBy,
+          {
+            amount: item.amount,
+            spentOn: item.date ?? doc.docDate ?? doc.today,
+            note: item.title.slice(0, 200),
+            visibility: doc.visibility === 'private' ? 'private' : 'shared',
+          },
+          undefined,
+          doc.id,
+        )
+      }
 
       await db
         .update(documents)

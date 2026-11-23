@@ -3,7 +3,7 @@ import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { classifyDocument, extractItems, readDocumentImage } from '@apeii/agents'
-import { db, documents, families, familyMembers, user } from '@apeii/db'
+import { db, documents, expenses, families, familyMembers, user } from '@apeii/db'
 import { eq } from 'drizzle-orm'
 import { afterAll, beforeAll, beforeEach, describe, expect, test, vi } from 'vitest'
 import { app } from '../../app'
@@ -183,6 +183,69 @@ describe('document intake steps (M9.2)', () => {
     await processDocument(failedAtExtract)
     expect(await rowOf(failedAtExtract)).toMatchObject({ status: 'failed', failedStep: 'extract' })
     expect(await foundIn(family.a, 'Surat yang gagal')).not.toContain('Surat yang gagal')
+  })
+})
+
+describe('receipts (M9.3)', () => {
+  const expensesOf = (documentId: string) =>
+    db.select().from(expenses).where(eq(expenses.documentId, documentId))
+
+  test('a receipt records an expense for the uploader at once and needs no approval', async () => {
+    vi.mocked(extractItems).mockResolvedValue({
+      items: [{ kind: 'expense', title: 'Indomaret', date: '2026-11-12', amount: 85000 }],
+    })
+
+    const id = await upload()
+
+    await processDocument(id)
+
+    expect(await rowOf(id)).toMatchObject({ status: 'saved', proposal: null })
+    expect(await expensesOf(id)).toMatchObject([
+      {
+        familyId: family.a,
+        amount: 85000,
+        spentOn: '2026-11-12',
+        note: 'Indomaret',
+        spentBy: memberA,
+        createdBy: memberA,
+        visibility: 'shared',
+      },
+    ])
+
+    // Running the steps again replaces the expense; it never doubles.
+    await processDocument(id)
+    expect(await expensesOf(id)).toHaveLength(1)
+  })
+
+  test('only the other items wait for approval; an expense without an amount is dropped', async () => {
+    vi.mocked(extractItems).mockResolvedValue({
+      items: [
+        { kind: 'expense', title: 'Parkir', date: '2026-11-12', amount: 5000 },
+        { kind: 'expense', title: 'Unreadable total' },
+        { kind: 'task', title: 'Bring the signed form' },
+      ],
+    })
+
+    const id = await upload()
+
+    await processDocument(id)
+
+    expect(await rowOf(id)).toMatchObject({
+      status: 'needs_approval',
+      proposal: { items: [{ kind: 'task', title: 'Bring the signed form' }] },
+    })
+    expect(await expensesOf(id)).toMatchObject([{ amount: 5000, note: 'Parkir' }])
+  })
+
+  test('a failed extract step creates no expense', async () => {
+    vi.mocked(extractItems).mockRejectedValue(new Error('bad json'))
+
+    const id = await upload()
+
+    await processDocument(id)
+
+    expect(await rowOf(id)).toMatchObject({ status: 'failed', failedStep: 'extract' })
+    expect(await expensesOf(id)).toHaveLength(0)
   })
 })
 

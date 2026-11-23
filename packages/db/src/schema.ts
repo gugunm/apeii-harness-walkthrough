@@ -223,7 +223,7 @@ export const pushTokens = pgTable(
   (table) => [check('push_tokens_platform_check', sql`${table.platform} in ('android', 'ios')`)],
 )
 
-// `document_id` is added with the documents table (M9).
+// `document_id` is the receipt an expense was read from (M9.3); tasks, bills and events get theirs with M9.4.
 export const expenses = pgTable(
   'expenses',
   {
@@ -238,6 +238,7 @@ export const expenses = pgTable(
     spentBy: uuid('spent_by')
       .notNull()
       .references(() => familyMembers.id),
+    documentId: uuid('document_id').references(() => documents.id, { onDelete: 'set null' }),
     visibility: text('visibility').notNull().default('shared'),
     createdBy: uuid('created_by')
       .notNull()

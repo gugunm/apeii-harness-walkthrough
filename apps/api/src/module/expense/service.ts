@@ -49,6 +49,8 @@ export async function createExpense(
   memberId: string,
   input: CreateExpenseInput,
   now = new Date(),
+  // The receipt the expense was read from (document intake); the agent's tool never sets it.
+  documentId?: string,
 ): Promise<ExpenseView & { categoryCreated: boolean }> {
   const found = input.category ? await findOrCreateCategory(familyId, input.category) : null
   const spentOn = input.spentOn ?? dayIn(await familyTimezone(familyId), now)
@@ -62,6 +64,7 @@ export async function createExpense(
       note: input.note,
       spentBy: memberId,
       createdBy: memberId,
+      documentId,
       visibility: input.visibility,
     })
     .returning()
