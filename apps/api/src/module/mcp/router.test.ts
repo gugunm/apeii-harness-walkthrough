@@ -25,7 +25,7 @@ async function connect(token: string): Promise<Client> {
   const client = new Client({ name: 'test', version: '1.0.0' })
   const transport = new StreamableHTTPClientTransport(new URL('http://kinora.test/mcp'), {
     requestInit: { headers: { authorization: `Bearer ${token}` } },
-    fetch: (url, init) => app.request(String(url), init),
+    fetch: async (url, init) => app.request(String(url), init),
   })
 
   await client.connect(transport)
