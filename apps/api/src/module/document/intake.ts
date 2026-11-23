@@ -130,7 +130,18 @@ const pipeline = new Pipeline({
       const extracted = await extractItems(doc.text, doc.today)
       // A receipt is money already spent: it is recorded now, by the uploader, with no approval
       // and no reminder (S-31). An expense item with no amount cannot be recorded and is dropped.
-      const receipts = extracted.items.filter((item) => item.kind === 'expense')
+      // The model sometimes lists one receipt twice: one amount on one day is one expense.
+      // ponytail: two equal purchases on the same day in one document merge into one.
+      const seen = new Set<string>()
+      const receipts = extracted.items.filter((item) => {
+        const key = `${item.amount}|${item.date}`
+
+        if (item.kind !== 'expense' || seen.has(key)) return false
+
+        seen.add(key)
+
+        return true
+      })
       const proposal = { items: extracted.items.filter((item) => item.kind !== 'expense') }
       const hasItems = proposal.items.length > 0
 

@@ -191,8 +191,12 @@ describe('receipts (M9.3)', () => {
     db.select().from(expenses).where(eq(expenses.documentId, documentId))
 
   test('a receipt records an expense for the uploader at once and needs no approval', async () => {
+    // Listed twice by the model, recorded once.
     vi.mocked(extractItems).mockResolvedValue({
-      items: [{ kind: 'expense', title: 'Indomaret', date: '2026-11-12', amount: 85000 }],
+      items: [
+        { kind: 'expense', title: 'Indomaret', date: '2026-11-12', amount: 85000 },
+        { kind: 'expense', title: 'Belanja Indomaret', date: '2026-11-12', amount: 85000 },
+      ],
     })
 
     const id = await upload()

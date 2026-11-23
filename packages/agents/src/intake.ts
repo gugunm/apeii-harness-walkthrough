@@ -77,6 +77,7 @@ export async function classifyDocument(text: string, today: string): Promise<Cla
     model: completion,
     text,
     outputSchema: classificationSchema,
+    temperature: 0,
     instructions: `Classify this document text for a family organizer. Today is ${today}.
 - docType: "school" for anything from a school or kindergarten (letters, trips, fees, report cards), "bill" for an invoice, utility bill or receipt for money paid, "other" for anything else.
 - title: a short citation in the document's language, for example "Surat study tour kelas 5" or "Indomaret receipt".
@@ -93,15 +94,17 @@ export async function extractItems(text: string, today: string): Promise<Proposa
     model: completion,
     text,
     outputSchema: proposalSchema,
+    temperature: 0,
     instructions: `List the action items of this document for a family organizer. Today is ${today}; resolve a missing year from it. Use only what the text states. Never invent an item, date or amount. If there is nothing to do, return an empty list.
 Kinds:
 - "event": something that happens on a day, such as a school trip or a meeting. date is that day.
 - "task": something a family member must do, such as sign and return a form, bring an item, or make a one-time payment a school asks for. Put the last day to do it in deadline and any payment in amount.
-- "bill": an invoice or utility bill. amount is the total in rupiah, date is its due date.
-- "expense": a receipt for money already spent. amount is the total paid, date is the purchase date.
+- "bill": an invoice or utility bill. amount is the total in rupiah; date is its due date, the last day to pay ("jatuh tempo", "batas akhir pembayaran", "bayar sebelum").
+- "expense": a receipt for money already spent. One receipt is one expense item, listed once: amount is its total, date is the purchase date.
 Rules:
 - Every item must come from a sentence in the text. Never add a placeholder, example or filler item.
-- Put a money amount in the amount field, never in the title. Amounts are whole rupiah numbers (Rp150.000 is 150000).
+- Every payment (a task to pay, or a bill) must carry its amount and its last day to pay when the text gives them. Put the amount in the amount field, never only in the title. Amounts are whole rupiah numbers (Rp150.000 is 150000).
+- Example: "Biaya Rp150.000 dibayar paling lambat 1 Desember 2026" is {"kind":"task","title":"Bayar biaya study tour","amount":150000,"deadline":"2026-12-01"}.
 - Dates are YYYY-MM-DD. Leave a field out when the text does not give it.`,
   })
 

@@ -101,7 +101,7 @@ Bills, expenses and events are added in chat, so the agent comes first.
 | 9.3 | Expense items saved right away; no other items → `saved`                                                   | A sample receipt creates an expense with no approval                                       | Done   |
 | 9.4 | Approval gate (proposal kept in Postgres, see decision 0013) and M1 Review proposal screen                 | Parent approves a letter → task, event and reminders created; approving twice adds nothing | Done   |
 | 9.5 | Screens T3 Documents and D2 Document detail, delete document                                               | Deleting a document removes its Qdrant points; chat no longer cites it                     | Done   |
-| 9.6 | Demo check on 5 sample documents                                                                           | At least 4 of 5 produce the right proposal                                                 | Todo   |
+| 9.6 | Demo check on 5 sample documents                                                                           | At least 4 of 5 produce the right proposal                                                 | Done   |
 
 ## M10 MCP producer _(added)_
 
