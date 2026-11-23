@@ -1,34 +1,93 @@
-import { IonContent, IonIcon, IonModal } from '@ionic/react'
+import { IonContent, IonIcon, IonModal, IonSpinner } from '@ionic/react'
 import { Button, Card, ConfirmSheet, IconTile, ScreenHeader, Toast } from '@apeii/mobile-ui'
 import { copyOutline, keyOutline } from 'ionicons/icons'
 import { useState } from 'react'
+import {
+  createMcpToken,
+  getMcpTokenStatus,
+  revokeMcpToken,
+  type McpTokenStatus,
+} from '../../module/family/api'
 
 type McpTokenModalProps = {
   open: boolean
   onClose: () => void
 }
 
-// M3. Local only: the token is a random string shown once, nothing is stored or sent.
+function lastUsed(status: McpTokenStatus): string {
+  if (!status.lastUsedAt) return 'Last used: never'
+
+  const when = new Date(status.lastUsedAt).toLocaleString('en-GB', {
+    day: 'numeric',
+    month: 'short',
+    hour: '2-digit',
+    minute: '2-digit',
+  })
+
+  return `Last used: ${when}`
+}
+
+// M3. The API stores only the token's hash, so the plain token is shown once, right after create.
 export function McpTokenModal({ open, onClose }: McpTokenModalProps) {
-  const [active, setActive] = useState(false)
+  const [status, setStatus] = useState<McpTokenStatus | null>(null)
   const [token, setToken] = useState<string | null>(null)
+  const [busy, setBusy] = useState(false)
   const [revokeOpen, setRevokeOpen] = useState(false)
-  const [copied, setCopied] = useState(false)
+  const [toast, setToast] = useState('')
+
+  async function load() {
+    try {
+      setStatus(await getMcpTokenStatus())
+    } catch {
+      setToast('Could not load MCP access')
+    }
+  }
 
   function close() {
     setToken(null)
+    setStatus(null)
     onClose()
+  }
+
+  async function create() {
+    setBusy(true)
+
+    try {
+      setToken(await createMcpToken())
+      await load()
+    } catch {
+      setToast('Could not create a token')
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  async function revoke() {
+    setRevokeOpen(false)
+    setBusy(true)
+
+    try {
+      await revokeMcpToken()
+      setToken(null)
+      await load()
+    } catch {
+      setToast('Could not revoke the token')
+    } finally {
+      setBusy(false)
+    }
   }
 
   async function copy() {
     if (!token) return
 
     await navigator.clipboard?.writeText(token)
-    setCopied(true)
+    setToast('Copied')
   }
 
+  const active = status?.active ?? false
+
   return (
-    <IonModal isOpen={open} onDidDismiss={close}>
+    <IonModal isOpen={open} onWillPresent={() => void load()} onDidDismiss={close}>
       <ScreenHeader
         title="MCP access"
         centered
@@ -41,7 +100,7 @@ export function McpTokenModal({ open, onClose }: McpTokenModalProps) {
       <IonContent>
         <div className="page page--form">
           <p className="mcp__intro rk-type-body-sm">
-            Give an MCP client like Claude Desktop read and write access to this family's data with
+            Let an MCP client like Claude Desktop use this family's shared tasks and documents with
             a private token.
           </p>
           <Card>
@@ -50,9 +109,10 @@ export function McpTokenModal({ open, onClose }: McpTokenModalProps) {
               <div>
                 <p className="mcp__status-title">{active ? 'Token active' : 'No token yet'}</p>
                 <p className="rk-type-body-sm mcp__status-sub">
-                  {active ? 'Last used: never' : 'Create one to connect a client'}
+                  {status?.active ? lastUsed(status) : 'Create one to connect a client'}
                 </p>
               </div>
+              {status === null && <IonSpinner name="crescent" aria-label="Loading" />}
             </div>
           </Card>
           {token && (
@@ -67,19 +127,13 @@ export function McpTokenModal({ open, onClose }: McpTokenModalProps) {
               </div>
             </div>
           )}
-          {!active && (
-            <Button
-              fullWidth
-              onClick={() => {
-                setToken(`rukn_${crypto.randomUUID().replaceAll('-', '')}`)
-                setActive(true)
-              }}
-            >
+          {status && !active && (
+            <Button fullWidth disabled={busy} onClick={() => void create()}>
               Create token
             </Button>
           )}
           {active && (
-            <Button variant="danger" fullWidth onClick={() => setRevokeOpen(true)}>
+            <Button variant="danger" fullWidth disabled={busy} onClick={() => setRevokeOpen(true)}>
               Revoke token
             </Button>
           )}
@@ -91,14 +145,10 @@ export function McpTokenModal({ open, onClose }: McpTokenModalProps) {
         detail="Apps using it will stop working."
         confirmLabel="Revoke"
         destructive
-        onConfirm={() => {
-          setActive(false)
-          setToken(null)
-          setRevokeOpen(false)
-        }}
+        onConfirm={() => void revoke()}
         onCancel={() => setRevokeOpen(false)}
       />
-      <Toast open={copied} message="Copied" onDismiss={() => setCopied(false)} />
+      <Toast open={toast !== ''} message={toast} onDismiss={() => setToast('')} />
     </IonModal>
   )
 }

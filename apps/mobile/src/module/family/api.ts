@@ -52,3 +52,22 @@ export function addMember(input: AddMemberInput): Promise<Member> {
 export function removeMember(id: string): Promise<void> {
   return apiFetch<void>(`/api/families/mine/members/${id}`, { method: 'DELETE' })
 }
+
+export type McpTokenStatus = {
+  active: boolean
+  createdAt: string | null
+  lastUsedAt: string | null
+}
+
+export function getMcpTokenStatus(): Promise<McpTokenStatus> {
+  return apiFetch<McpTokenStatus>('/api/mcp-token')
+}
+
+/** Revokes any active token and returns the new one. It is shown once and never again. */
+export async function createMcpToken(): Promise<string> {
+  return (await apiFetch<{ token: string }>('/api/mcp-token', { method: 'POST' })).token
+}
+
+export function revokeMcpToken(): Promise<void> {
+  return apiFetch<void>('/api/mcp-token', { method: 'DELETE' })
+}

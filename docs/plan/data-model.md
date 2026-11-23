@@ -272,6 +272,7 @@ An uploaded file or a "remember that…" note. Source of the RAG chunks in Qdran
 | updated_at   | timestamptz |                                        |
 
 - The plain token is shown once at creation and never stored.
+- One active token per family: creating a new one revokes the old one. A member removed from the family takes the tokens they created with them.
 - An MCP call acts as the family with `shared` visibility only.
 
 ## Relations

@@ -224,6 +224,21 @@ export const pushTokens = pgTable(
   (table) => [check('push_tokens_platform_check', sql`${table.platform} in ('android', 'ios')`)],
 )
 
+// Per-family MCP access token (M10). Only the SHA-256 hash is stored.
+export const mcpTokens = pgTable('mcp_tokens', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  familyId: uuid('family_id')
+    .notNull()
+    .references(() => families.id, { onDelete: 'cascade' }),
+  tokenHash: text('token_hash').notNull().unique(),
+  createdBy: uuid('created_by')
+    .notNull()
+    .references(() => familyMembers.id, { onDelete: 'cascade' }),
+  revokedAt: timestamp('revoked_at', { withTimezone: true }),
+  lastUsedAt: timestamp('last_used_at', { withTimezone: true }),
+  ...timestamps,
+})
+
 // `document_id` is the receipt an expense was read from (M9.3); tasks, bills and events get theirs with M9.4.
 export const expenses = pgTable(
   'expenses',

@@ -190,12 +190,14 @@ export function FamilyPage({ onSignedOut }: FamilyPageProps) {
               chevron
               onPress={() => {}}
             />
-            <ListRow
-              leading={<IonIcon className="family__icon" icon={keyOutline} />}
-              title="MCP access"
-              chevron
-              onPress={() => setMcpOpen(true)}
-            />
+            {isParent && (
+              <ListRow
+                leading={<IonIcon className="family__icon" icon={keyOutline} />}
+                title="MCP access"
+                chevron
+                onPress={() => setMcpOpen(true)}
+              />
+            )}
             <div className="family__signout">
               <ListRow
                 leading={<IonIcon className="family__icon" icon={logOutOutline} />}
