@@ -198,7 +198,10 @@ export function DocumentDetailPage() {
               <ListSection title={`Found ${items.length} items`}>
                 <div className="found">
                   {items.map((item, i) => {
-                    const when = item.kind === 'task' ? (item.deadline ?? item.date) : item.date
+                    const when =
+                      item.kind === 'task'
+                        ? (item.deadline ?? item.date)
+                        : (item.date ?? item.deadline)
 
                     return (
                       <div key={i} className="found__item">

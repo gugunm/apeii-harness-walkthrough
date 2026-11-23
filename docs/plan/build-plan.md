@@ -117,7 +117,7 @@ Bills, expenses and events are added in chat, so the agent comes first.
 | ---- | --------------------------------------------------------------------------------- | ---------------------------------------------------------- | ------ |
 | 11.1 | Anonymized sample documents and hand labels in the repo                           | Samples folder with 10 documents and their expected fields | Done   |
 | 11.2 | `pnpm eval` runs 35 cases (10 extraction, 15 tool routing, 10 RAG; decision 0015) | One command prints scores and sends them to Lens           | Done   |
-| 11.3 | Reach targets                                                                     | Extraction ≥ 80%, tool routing ≥ 85%, RAG ≥ 75%            | Todo   |
+| 11.3 | Reach targets                                                                     | Extraction ≥ 80%, tool routing ≥ 85%, RAG ≥ 75%            | Done   |
 
 ## M12 Ship _(added)_
 

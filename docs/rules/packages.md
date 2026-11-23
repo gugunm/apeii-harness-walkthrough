@@ -5,7 +5,7 @@
 - Packages are consumed as TypeScript source, with no build step.
 - A package must not import from `apps/*`.
 - Add a dependency to the package that uses it, not to the root.
-- `@apeii/agents` also holds the LLM steps of the Document Intake workflow (`src/intake.ts`: read, classify, extract, and the proposal schema); `src/model.ts` builds the chat model both the agent and the workflow use. The fixed steps and the pipeline itself live in `apps/api/src/module/document`.
+- `@apeii/agents` also holds the LLM steps of the Document Intake workflow (`src/intake.ts`: read, classify, extract, and the proposal schema); `src/model.ts` builds the chat model both the agent and the workflow use. The fixed steps and the pipeline itself live in `apps/api/src/module/document`. In a proposal item a task's or bill's last day is `deadline` and `date` is an event's day or an expense's purchase day; the screens read a bill's day as `date ?? deadline`, so older proposals still show. It also re-exports the `@anvia/core` eval API (`runEvalSuite`, `llmJudge`, `EvalOutcome`) for `pnpm eval`.
 - Keep packages small; if code is used by only one app, leave it in that app. Exception: `@apeii/mobile-ui` (see `docs/decision/0006-mobile-ui-package.md`).
 
 # Plugins (`plugins/*`)

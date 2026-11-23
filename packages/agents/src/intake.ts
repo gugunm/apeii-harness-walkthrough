@@ -23,11 +23,11 @@ export type Classification = z.infer<typeof classificationSchema>
 export const proposalItemSchema = z.object({
   kind: z.enum(['task', 'bill', 'event', 'expense']),
   title: z.string().min(1).max(200),
-  // The day an event happens or a bill is due.
+  // The day an event happens or an expense was paid.
   date: isoDate.nullish(),
   // Rupiah, whole number.
   amount: z.number().int().positive().nullish(),
-  // The last day to pay or answer, when it differs from `date`.
+  // The last day to do or pay a task, or a bill's due date.
   deadline: isoDate.nullish(),
 })
 
@@ -99,12 +99,13 @@ export async function extractItems(text: string, today: string): Promise<Proposa
 Kinds:
 - "event": something that happens on a day, such as a school trip or a meeting. date is that day.
 - "task": something a family member must do, such as sign and return a form, bring an item, or make a one-time payment a school asks for. Put the last day to do it in deadline and any payment in amount.
-- "bill": an invoice or utility bill. amount is the total in rupiah; date is its due date, the last day to pay ("jatuh tempo", "batas akhir pembayaran", "bayar sebelum").
+- "bill": an invoice or utility bill. amount is the total in rupiah; deadline is its due date, the last day to pay ("jatuh tempo", "batas akhir pembayaran", "bayar sebelum").
 - "expense": a receipt for money already spent. One receipt is one expense item, listed once: amount is its total, date is the purchase date.
 Rules:
 - Every item must come from a sentence in the text. Never add a placeholder, example or filler item.
-- Every payment (a task to pay, or a bill) must carry its amount and its last day to pay when the text gives them. Put the amount in the amount field, never only in the title. Amounts are whole rupiah numbers (Rp150.000 is 150000).
+- Every payment (a task to pay, or a bill) must carry its amount in amount and its last day to pay in deadline when the text gives them, never only in the title. Amounts are whole rupiah numbers (Rp150.000 is 150000).
 - Example: "Biaya Rp150.000 dibayar paling lambat 1 Desember 2026" is {"kind":"task","title":"Bayar biaya study tour","amount":150000,"deadline":"2026-12-01"}.
+- Example: a phone bill "Total Rp275.000, harap dibayar sebelum 25 Maret 2027" is {"kind":"bill","title":"Tagihan telepon","amount":275000,"deadline":"2027-03-25"}.
 - Dates are YYYY-MM-DD. Leave a field out when the text does not give it.`,
   })
 
