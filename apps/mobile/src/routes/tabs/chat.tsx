@@ -24,6 +24,7 @@ import { AttachSheet, type PickedPhoto } from '../../module/attach/attach-sheet'
 import { ApiError } from '../../module/api/client'
 import {
   getDocument,
+  shortDay,
   uploadDocument,
   type DocumentView,
   type ProposalItem,
@@ -59,10 +60,6 @@ const outcomes: Record<ReviewOutcome, string> = {
   approved: 'Approved',
   rejected: 'Rejected',
   handled: 'Already handled',
-}
-
-function shortDay(day: string): string {
-  return new Date(`${day}T00:00:00`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })
 }
 
 /** "Task: Bayar study tour, by 1 Dec" for the proposal card. Expenses were already saved. */

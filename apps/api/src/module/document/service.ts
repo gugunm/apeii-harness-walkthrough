@@ -1,11 +1,12 @@
 import { randomUUID } from 'node:crypto'
-import { mkdir, rm, writeFile } from 'node:fs/promises'
+import { mkdir, readFile, rm, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import type { Proposal } from '@apeii/agents'
-import { db, documents, familyMembers } from '@apeii/db'
-import { and, eq, or } from 'drizzle-orm'
+import { bills, db, documents, events, expenses, familyMembers, tasks } from '@apeii/db'
+import { and, desc, eq, or } from 'drizzle-orm'
 import { createBill } from '../bill/service'
 import { createEvent } from '../event/service'
+import { removeDocumentPoints } from '../knowledge/service'
 import { createTask } from '../task/service'
 import type { ApproveItem } from './schema'
 
@@ -105,34 +106,17 @@ export type DocumentView = {
   createdAt: string
 }
 
-/** The family's document if the member may see it (a private one only by its uploader). */
-async function findVisible(familyId: string, memberId: string, documentId: string) {
-  const [row] = await db
-    .select({ document: documents, uploader: familyMembers.displayName })
-    .from(documents)
-    .innerJoin(familyMembers, eq(familyMembers.id, documents.createdBy))
-    .where(
-      and(
-        eq(documents.id, documentId),
-        eq(documents.familyId, familyId),
-        or(eq(documents.visibility, 'shared'), eq(documents.createdBy, memberId)),
-      ),
-    )
-
-  return row
+export type DocumentDetail = DocumentView & {
+  text: string | null
+  hasFile: boolean
+  // Records made from it: expenses at upload, the rest on approval.
+  created: { kind: 'task' | 'event' | 'bill' | 'expense'; title: string }[]
 }
 
-export async function getDocument(
-  familyId: string,
-  memberId: string,
-  documentId: string,
-): Promise<DocumentView | null> {
-  const row = await findVisible(familyId, memberId, documentId)
+const visibleTo = (memberId: string) =>
+  or(eq(documents.visibility, 'shared'), eq(documents.createdBy, memberId))
 
-  if (!row) return null
-
-  const { document } = row
-
+function toView(document: typeof documents.$inferSelect, uploader: string): DocumentView {
   return {
     id: document.id,
     title: document.title,
@@ -141,9 +125,133 @@ export async function getDocument(
     status: document.status,
     failedStep: document.failedStep,
     proposal: (document.proposal as Proposal | null) ?? null,
-    uploader: row.uploader,
+    uploader,
     createdAt: document.createdAt.toISOString(),
   }
+}
+
+/** T3: the family's documents and notes the member may see, newest first. */
+export async function listDocuments(familyId: string, memberId: string): Promise<DocumentView[]> {
+  const rows = await db
+    .select({ document: documents, uploader: familyMembers.displayName })
+    .from(documents)
+    .innerJoin(familyMembers, eq(familyMembers.id, documents.createdBy))
+    .where(and(eq(documents.familyId, familyId), visibleTo(memberId)))
+    .orderBy(desc(documents.createdAt))
+
+  return rows.map((row) => toView(row.document, row.uploader))
+}
+
+/** The family's document if the member may see it (a private one only by its uploader). */
+async function findVisible(familyId: string, memberId: string, documentId: string) {
+  const [row] = await db
+    .select({ document: documents, uploader: familyMembers.displayName })
+    .from(documents)
+    .innerJoin(familyMembers, eq(familyMembers.id, documents.createdBy))
+    .where(and(eq(documents.id, documentId), eq(documents.familyId, familyId), visibleTo(memberId)))
+
+  return row
+}
+
+export async function getDocument(
+  familyId: string,
+  memberId: string,
+  documentId: string,
+): Promise<DocumentDetail | null> {
+  const row = await findVisible(familyId, memberId, documentId)
+
+  if (!row) return null
+
+  const linked = (table: typeof tasks | typeof events | typeof bills | typeof expenses) =>
+    and(eq(table.familyId, familyId), eq(table.documentId, documentId))
+  const [taskRows, eventRows, billRows, expenseRows] = await Promise.all([
+    db.select({ title: tasks.title }).from(tasks).where(linked(tasks)),
+    db.select({ title: events.title }).from(events).where(linked(events)),
+    db.select({ title: bills.name }).from(bills).where(linked(bills)),
+    db
+      .select({ note: expenses.note, amount: expenses.amount })
+      .from(expenses)
+      .where(linked(expenses)),
+  ])
+
+  return {
+    ...toView(row.document, row.uploader),
+    text: row.document.text,
+    hasFile: row.document.filePath !== null,
+    created: [
+      ...taskRows.map((r) => ({ kind: 'task' as const, title: r.title })),
+      ...eventRows.map((r) => ({ kind: 'event' as const, title: r.title })),
+      ...billRows.map((r) => ({ kind: 'bill' as const, title: r.title })),
+      ...expenseRows.map((r) => ({
+        kind: 'expense' as const,
+        title: `${r.note ?? 'Expense'} (Rp${r.amount.toLocaleString('id-ID')})`,
+      })),
+    ],
+  }
+}
+
+/** The uploaded photo, for the D2 preview. */
+export async function documentFile(familyId: string, memberId: string, documentId: string) {
+  const row = await findVisible(familyId, memberId, documentId)
+
+  if (!row?.document.filePath || !row.document.mimeType) return null
+
+  return {
+    bytes: await readFile(path.join(uploadDir(), row.document.filePath)),
+    mimeType: row.document.mimeType,
+  }
+}
+
+/**
+ * A parent deletes a document (S-34): its Qdrant points first, so chat stops citing it even
+ * if a later step fails, then the row (tasks, events, bills and expenses made from it keep
+ * existing with `document_id = null`), then the file.
+ */
+export async function deleteDocument(
+  familyId: string,
+  memberId: string,
+  documentId: string,
+): Promise<boolean> {
+  const row = await findVisible(familyId, memberId, documentId)
+
+  if (!row) return false
+
+  await removeDocumentPoints(documentId)
+  await db
+    .delete(documents)
+    .where(and(eq(documents.id, documentId), eq(documents.familyId, familyId)))
+
+  if (row.document.filePath) {
+    await rm(path.join(uploadDir(), row.document.filePath), { force: true }).catch(() => undefined)
+  }
+
+  return true
+}
+
+/** Retry a failed upload: back to `processing`; the caller starts the steps again. */
+export async function retryDocument(
+  familyId: string,
+  memberId: string,
+  documentId: string,
+): Promise<{ ok: true } | { ok: false; error: 'not-found' | 'not-failed' }> {
+  const row = await findVisible(familyId, memberId, documentId)
+
+  // A note has no file to read again; it is saved from chat instead.
+  if (!row?.document.filePath) return { ok: false, error: 'not-found' }
+
+  const [retried] = await db
+    .update(documents)
+    .set({ status: 'processing', failedStep: null })
+    .where(
+      and(
+        eq(documents.id, documentId),
+        eq(documents.familyId, familyId),
+        eq(documents.status, 'failed'),
+      ),
+    )
+    .returning({ id: documents.id })
+
+  return retried ? { ok: true } : { ok: false, error: 'not-failed' }
 }
 
 export type CreatedRecord = { kind: ApproveItem['kind']; id: string; title: string }

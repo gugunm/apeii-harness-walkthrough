@@ -6,9 +6,13 @@ import { processDocument } from './intake'
 import { approveSchema, documentIdParamSchema } from './schema'
 import {
   approveProposal,
+  deleteDocument,
+  documentFile,
   getDocument,
+  listDocuments,
   MAX_UPLOAD_BYTES,
   rejectProposal,
+  retryDocument,
   saveUpload,
 } from './service'
 
@@ -55,7 +59,12 @@ documentRouter.get(
   },
 )
 
-const errorStatus = { 'not-found': 404, 'not-pending': 409, 'unknown-assignee': 400 } as const
+const errorStatus = {
+  'not-found': 404,
+  'not-pending': 409,
+  'not-failed': 409,
+  'unknown-assignee': 400,
+} as const
 
 documentRouter.post(
   '/api/documents/:id/approve',
@@ -88,5 +97,57 @@ documentRouter.post(
     )
 
     return result.ok ? c.body(null, 204) : c.json(result, errorStatus[result.error])
+  },
+)
+
+documentRouter.get('/api/documents', requireFamily(), async (c) => {
+  return c.json(await listDocuments(c.get('familyId'), c.get('memberId')))
+})
+
+documentRouter.get(
+  '/api/documents/:id/file',
+  requireFamily(),
+  zValidator('param', documentIdParamSchema),
+  async (c) => {
+    const file = await documentFile(c.get('familyId'), c.get('memberId'), c.req.valid('param').id)
+
+    if (!file) return c.json({ error: 'not-found' }, 404)
+
+    return c.body(new Uint8Array(file.bytes), 200, {
+      'content-type': file.mimeType,
+      'cache-control': 'private, max-age=3600',
+    })
+  },
+)
+
+documentRouter.delete(
+  '/api/documents/:id',
+  requireFamily({ parent: true }),
+  zValidator('param', documentIdParamSchema),
+  async (c) => {
+    const deleted = await deleteDocument(
+      c.get('familyId'),
+      c.get('memberId'),
+      c.req.valid('param').id,
+    )
+
+    return deleted ? c.body(null, 204) : c.json({ error: 'not-found' }, 404)
+  },
+)
+
+// Anyone who can see a failed document may retry it: it only runs the same steps again.
+documentRouter.post(
+  '/api/documents/:id/retry',
+  requireFamily(),
+  zValidator('param', documentIdParamSchema),
+  async (c) => {
+    const id = c.req.valid('param').id
+    const result = await retryDocument(c.get('familyId'), c.get('memberId'), id)
+
+    if (!result.ok) return c.json(result, errorStatus[result.error])
+
+    void processDocument(id)
+
+    return c.body(null, 202)
   },
 )
