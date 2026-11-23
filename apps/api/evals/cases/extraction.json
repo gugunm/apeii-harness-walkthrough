@@ -1,0 +1,65 @@
+[
+  {
+    "id": "01-study-tour",
+    "file": "01-study-tour.png",
+    "docType": "school",
+    "items": [
+      { "kind": ["event"], "date": "2026-12-05" },
+      { "kind": ["task", "bill"], "date": "2026-12-01", "amount": 150000 }
+    ]
+  },
+  {
+    "id": "02-electricity-bill",
+    "file": "02-electricity-bill.png",
+    "docType": "bill",
+    "items": [{ "kind": ["bill", "task"], "date": "2026-12-20", "amount": 420000 }]
+  },
+  {
+    "id": "03-grocery-receipt",
+    "file": "03-grocery-receipt.png",
+    "docType": "bill",
+    "items": [{ "kind": ["expense"], "date": "2026-11-12", "amount": 85000 }]
+  },
+  {
+    "id": "04-parent-meeting",
+    "file": "04-parent-meeting.png",
+    "docType": "school",
+    "items": [{ "kind": ["event"], "date": "2026-12-12" }]
+  },
+  {
+    "id": "05-school-fee",
+    "file": "05-school-fee.png",
+    "docType": "school",
+    "items": [{ "kind": ["task", "bill"], "date": "2026-12-10", "amount": 350000 }]
+  },
+  {
+    "id": "06-water-bill",
+    "file": "06-water-bill.png",
+    "docType": "bill",
+    "items": [{ "kind": ["bill", "task"], "date": "2027-01-15", "amount": 186500 }]
+  },
+  {
+    "id": "07-bookstore-receipt",
+    "file": "07-bookstore-receipt.png",
+    "docType": "bill",
+    "items": [{ "kind": ["expense"], "date": "2026-11-22", "amount": 127500 }]
+  },
+  {
+    "id": "08-birthday-invite",
+    "file": "08-birthday-invite.png",
+    "docType": "other",
+    "items": [{ "kind": ["event"], "date": "2026-12-13" }]
+  },
+  {
+    "id": "09-scholarship-form",
+    "file": "09-scholarship-form.png",
+    "docType": "school",
+    "items": [{ "kind": ["task"], "date": "2026-12-08" }]
+  },
+  {
+    "id": "10-school-newsletter",
+    "file": "10-school-newsletter.png",
+    "docType": "school",
+    "items": []
+  }
+]

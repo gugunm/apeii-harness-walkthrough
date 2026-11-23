@@ -85,3 +85,7 @@ Connect Claude Desktop through the `mcp-remote` bridge in `claude_desktop_config
   }
 }
 ```
+
+## Evals
+
+`apps/api/evals/` holds the eval set (PRD 06, S-71). `samples/` has 10 made-up documents: each `.html` is the source and the `.png` next to it is what the evals upload. Re-render a sample after editing its HTML with headless Chrome: `"<chrome>" --headless=new --hide-scrollbars --window-size=840,900 --screenshot=<name>.png file://<abs path>/<name>.html`. Names, schools and shops are fictional; never add real family data. `cases/extraction.json` holds the hand labels: per document its `docType` and the expected items. An item's `kind` lists the accepted kinds (a school payment may be a `task` or a `bill`), `date` is the event day, due day, deadline or purchase day, and `amount` is whole rupiah.
