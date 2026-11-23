@@ -8,5 +8,6 @@ One file per decision, named `xxxx-meaningfulname.md` (`0001-module-driven-struc
 - [0010-connectivity-navigator-online.md](0010-connectivity-navigator-online.md): offline detection from `navigator.onLine`, no network plugin
 - [0011-kinora-plugins.md](0011-kinora-plugins.md): Kinora agent tools live in `plugins/` (contract only), their logic stays in `apps/api`
 - [0012-local-embeddings.md](0012-local-embeddings.md): `multilingual-e5-small` via `@huggingface/transformers` in the API, Qdrant over REST, measured cut-off
+- [0013-document-intake-choices.md](0013-document-intake-choices.md): approval gate in Postgres (no `@anvia/durable`), photos only, `@capacitor/camera`, uploads on local disk
 
 Template: Status, Context, Decision, Consequences.

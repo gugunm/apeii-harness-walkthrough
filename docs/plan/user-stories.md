@@ -243,7 +243,7 @@ As a member, I can send a message and see the reply.
 
 As a member with login, I can send a photo or PDF in chat, such as a school letter, bill or receipt, so the family has it as context.
 
-- The chat has an attach button with camera and file picker (image or PDF).
+- The chat has an attach button with camera and gallery picker (photo: JPEG, PNG or WebP; PDF support comes later, see `docs/decision/0013-document-intake-choices.md`).
 - Unsupported file types and files over 10 MB are rejected with a message.
 - Any member with login can upload, kids included. The uploader is saved on the document.
 - Uploading needs no approval. The document is saved to the knowledge base and is searchable once processing finishes (S-33).

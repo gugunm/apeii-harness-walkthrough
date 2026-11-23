@@ -141,7 +141,7 @@ Every screen uses the same patterns, so each screen below only lists what differ
 - **Shows:** the member's conversation, newest at the bottom. Agent replies, confirmations, source citations under answers (S-41), and proposal cards for documents with action items.
 - **Can do:**
   - Send a message.
-  - **📎 Attach:** action sheet with **Camera** and **File** (image or PDF, max 10 MB) → uploads the document into the chat (S-30).
+  - **📎 Attach:** action sheet with **Camera** and **Photo from gallery** (JPEG, PNG or WebP, max 10 MB; PDF later, see decision 0013) → uploads the document into the chat (S-30).
   - Tap a citation or proposal card → D2.
 - **Empty:** first visit shows a greeting and 3 tappable example prompts: "Remind me to pay electricity on the 20th", "What's the Wi-Fi password?", "Add a task for Dika to clean his room by Saturday".
 - **Loading:** history → skeleton bubbles. Waiting for a reply → typing indicator. Upload → the attachment bubble shows a progress bar, then "Reading…" while status is `processing`.

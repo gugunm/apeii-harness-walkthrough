@@ -10,6 +10,7 @@
   "dependencies": {
     "@apeii/mobile-ui": "workspace:*",
     "@capacitor/android": "^8.0.0",
+    "@capacitor/camera": "^8.2.6",
     "@capacitor/core": "^8.0.0",
     "@capacitor/ios": "^8.0.0",
     "@capacitor/preferences": "^8.0.1",

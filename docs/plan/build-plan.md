@@ -94,14 +94,14 @@ Bills, expenses and events are added in chat, so the agent comes first.
 
 ## M9 Document Intake _(added)_
 
-| #   | Ticket                                                                                     | Done when                                                                                  | Status  |
-| --- | ------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------ | ------- |
-| 9.1 | Upload in chat (📎 camera / file, max 10 MB); file saved to a Docker volume                | On the phone: a photo appears in chat and a `documents` row with status `processing`       | UI only |
-| 9.2 | Workflow steps 1–4: read, classify, chunk + embed, extract (JSON schema), each a Lens span | A sample letter becomes searchable and has a `proposal` with items                         | Todo    |
-| 9.3 | Expense items saved right away; no other items → `saved`                                   | A sample receipt creates an expense with no approval                                       | Todo    |
-| 9.4 | Approval gate (`@anvia/durable`, suspend/resume) and M1 Review proposal screen             | Parent approves a letter → task, event and reminders created; approving twice adds nothing | UI only |
-| 9.5 | Screens T3 Documents and D2 Document detail, delete document                               | Deleting a document removes its Qdrant points; chat no longer cites it                     | UI only |
-| 9.6 | Demo check on 5 sample documents                                                           | At least 4 of 5 produce the right proposal                                                 | Todo    |
+| #   | Ticket                                                                                                     | Done when                                                                                  | Status  |
+| --- | ---------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ | ------- |
+| 9.1 | Upload in chat (📎 camera / gallery photo, max 10 MB); file saved to `UPLOAD_DIR` (a Docker volume in M12) | On the phone: a photo appears in chat and a `documents` row with status `processing`       | Done    |
+| 9.2 | Workflow steps 1–4: read, classify, chunk + embed, extract (JSON schema), each a Lens span                 | A sample letter becomes searchable and has a `proposal` with items                         | Todo    |
+| 9.3 | Expense items saved right away; no other items → `saved`                                                   | A sample receipt creates an expense with no approval                                       | Todo    |
+| 9.4 | Approval gate (`@anvia/durable`, suspend/resume) and M1 Review proposal screen                             | Parent approves a letter → task, event and reminders created; approving twice adds nothing | UI only |
+| 9.5 | Screens T3 Documents and D2 Document detail, delete document                                               | Deleting a document removes its Qdrant points; chat no longer cites it                     | UI only |
+| 9.6 | Demo check on 5 sample documents                                                                           | At least 4 of 5 produce the right proposal                                                 | Todo    |
 
 ## M10 MCP producer _(added)_
 

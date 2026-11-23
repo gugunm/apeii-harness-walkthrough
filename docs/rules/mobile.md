@@ -48,6 +48,10 @@ export ANDROID_HOME=/opt/homebrew/share/android-commandlinetools
 
 - BlueStacks Air works as the emulator: turn on Android Debug Bridge in its Settings, then `adb devices` lists it (for example `emulator-5554`) and `npx cap run android --target emulator-5554` installs the app.
 
+## Camera and uploads
+
+- `@capacitor/camera` takes a photo or picks one from the gallery (`src/module/attach/attach-sheet.tsx`, resized to 2000 px wide); the Android system camera and photo picker need no extra manifest permission. The chat uploads the photo as multipart to `POST /api/documents` (`src/module/documents/api.ts`; `apiFetch` sends a `FormData` body without the JSON content type). Decision: `docs/decision/0013-document-intake-choices.md`.
+
 ## Push notifications (Android)
 
 - `@capacitor/push-notifications` plus `apps/mobile/android/app/google-services.json` from the Firebase project (package `dev.rukun.app`); the manifest declares `POST_NOTIFICATIONS`. `src/module/push/push.ts` asks for permission after sign-in, registers the FCM token with the API and removes it on sign-out (before the session token is cleared).

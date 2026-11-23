@@ -29,7 +29,9 @@ export async function apiFetch<T>(
   options: { method?: string; body?: unknown } = {},
 ): Promise<T> {
   const token = await readToken()
-  const headers: Record<string, string> = { 'content-type': 'application/json' }
+  const isForm = options.body instanceof FormData
+  // A FormData body sets its own multipart content type (with the boundary).
+  const headers: Record<string, string> = isForm ? {} : { 'content-type': 'application/json' }
 
   if (token) {
     headers.authorization = `Bearer ${token}`
@@ -41,7 +43,10 @@ export async function apiFetch<T>(
     response = await fetch(`${API_URL}${path}`, {
       method: options.method ?? 'GET',
       headers,
-      body: options.body === undefined ? undefined : JSON.stringify(options.body),
+      body:
+        isForm || options.body === undefined
+          ? (options.body as FormData | undefined)
+          : JSON.stringify(options.body),
     })
   } catch {
     throw new ApiError(0, 'offline')

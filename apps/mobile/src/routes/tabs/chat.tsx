@@ -20,7 +20,9 @@ import {
 } from 'ionicons/icons'
 import { useEffect, useRef, useState } from 'react'
 import { useIonRouter } from '@ionic/react'
-import { AttachSheet } from '../../module/attach/attach-sheet'
+import { AttachSheet, type PickedPhoto } from '../../module/attach/attach-sheet'
+import { ApiError } from '../../module/api/client'
+import { uploadDocument } from '../../module/documents/api'
 import { useOnline } from '../../module/api/network'
 import { getChatHistory, sendChatMessage } from '../../module/chat/api'
 
@@ -29,6 +31,12 @@ const examples = [
   { icon: wifiOutline, text: "What's the Wi-Fi password?" },
   { icon: personOutline, text: 'Add a task for Dika to clean his room by Saturday' },
 ]
+
+const uploadErrors: Record<string, string> = {
+  'too-large': 'over 10 MB',
+  'unsupported-type': 'only JPEG, PNG or WebP photos',
+  offline: 'you are offline',
+}
 
 type Message =
   | { id: number; kind: 'text'; from: 'user' | 'agent'; text: string; failed?: boolean }
@@ -74,31 +82,23 @@ export function ChatPage() {
     content.current?.scrollToBottom(200)
   }, [messages, typing])
 
-  function upload(fileName: string) {
+  async function upload({ blob, name }: PickedPhoto) {
     const id = Date.now()
     const patch = (p: Partial<Extract<Message, { kind: 'upload' }>>) =>
       setMessages((all) =>
         all.map((m) => (m.id === id && m.kind === 'upload' ? { ...m, ...p } : m)),
       )
 
-    setMessages((m) => [
-      ...m,
-      { id, kind: 'upload', fileName, progress: 0.5, status: 'Uploading…' },
-    ])
-    setTimeout(() => patch({ progress: undefined, status: 'Reading…' }), 1200)
-    setTimeout(() => {
+    setMessages((m) => [...m, { id, kind: 'upload', fileName: name, status: 'Uploading…' }])
+
+    try {
+      await uploadDocument(blob, name)
       patch({ progress: 1, status: 'Uploaded' })
-      setMessages((m) => [
-        ...m,
-        {
-          id: id + 1,
-          kind: 'text',
-          from: 'agent',
-          text: 'Saved: School trip letter. Found 2 items, waiting for a parent.',
-        },
-        { id: id + 2, kind: 'proposal' },
-      ])
-    }, 2800)
+    } catch (error) {
+      const code = error instanceof ApiError ? error.code : 'error'
+
+      patch({ progress: 0, status: `Could not upload · ${uploadErrors[code] ?? 'try again'}` })
+    }
   }
 
   async function send(text: string) {
@@ -211,7 +211,11 @@ export function ChatPage() {
           disabled={!online}
         />
       </IonFooter>
-      <AttachSheet open={attachOpen} onClose={() => setAttachOpen(false)} onPick={upload} />
+      <AttachSheet
+        open={attachOpen}
+        onClose={() => setAttachOpen(false)}
+        onPick={(photo) => void upload(photo)}
+      />
     </IonPage>
   )
 }
