@@ -273,7 +273,7 @@ An uploaded file or a "remember that…" note. Source of the RAG chunks in Qdran
 
 - The plain token is shown once at creation and never stored.
 - One active token per family: creating a new one revokes the old one. A member removed from the family takes the tokens they created with them.
-- An MCP call acts as the family with `shared` visibility only.
+- An MCP call acts as the family with `shared` visibility only. A task added over MCP is `shared` and created by the parent who created the token.
 
 ## Relations
 

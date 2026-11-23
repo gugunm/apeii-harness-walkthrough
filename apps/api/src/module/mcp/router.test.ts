@@ -1,7 +1,7 @@
 import { Client } from '@modelcontextprotocol/sdk/client/index.js'
 import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js'
 import { eq } from 'drizzle-orm'
-import { db, families, mcpTokens, user } from '@apeii/db'
+import { db, families, familyMembers, mcpTokens, tasks, user } from '@apeii/db'
 import { afterAll, beforeAll, expect, test } from 'vitest'
 import { app } from '../../app'
 
@@ -99,7 +99,11 @@ test('the client lists both tools and list_tasks returns only its family shared 
   const client = await connect(mcp.a)
   const { tools } = await client.listTools()
 
-  expect(tools.map((t) => t.name).sort()).toEqual(['list_tasks', 'search_family_knowledge'])
+  expect(tools.map((t) => t.name).sort()).toEqual([
+    'add_task',
+    'list_tasks',
+    'search_family_knowledge',
+  ])
   expect(await listTitles(client)).toEqual(['Shared a'])
 
   const [row] = await db
@@ -114,6 +118,39 @@ test('the client lists both tools and list_tasks returns only its family shared 
   const other = await connect(mcp.b)
 
   expect(await listTitles(other)).toEqual(['Shared b'])
+  await other.close()
+})
+
+test('add_task adds a shared task as the token creator; it shows in the app list', async () => {
+  const client = await connect(mcp.a)
+  const result = await client.callTool({
+    name: 'add_task',
+    arguments: { title: 'From Claude', dueDate: '2026-12-24', visibility: 'private' },
+  })
+  const [content] = result.content as { type: string; text: string }[]
+  const task = JSON.parse(content?.text ?? '{}') as { title: string; visibility: string }
+
+  expect(task).toMatchObject({ title: 'From Claude', visibility: 'shared' })
+  expect(await listTitles(client)).toContain('From Claude')
+  await client.close()
+
+  const [row] = await db.select().from(tasks).where(eq(tasks.title, 'From Claude'))
+  const [member] = await db
+    .select()
+    .from(familyMembers)
+    .where(eq(familyMembers.familyId, familyIds[0] ?? ''))
+
+  expect(row).toMatchObject({ familyId: familyIds[0], createdBy: member?.id, visibility: 'shared' })
+
+  const appList = (await (await call(sessions.a, 'GET', '/api/tasks')).json()) as {
+    title: string
+  }[]
+
+  expect(appList.map((t) => t.title)).toContain('From Claude')
+
+  const other = await connect(mcp.b)
+
+  expect(await listTitles(other)).not.toContain('From Claude')
   await other.close()
 })
 
