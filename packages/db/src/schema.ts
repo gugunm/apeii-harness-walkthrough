@@ -114,7 +114,7 @@ export const categories = pgTable(
   (table) => [unique('categories_family_id_name_unique').on(table.familyId, table.name)],
 )
 
-// `document_id` is added with the documents table (M9).
+// `document_id` links the record to the document it was approved from (M9.4).
 export const bills = pgTable(
   'bills',
   {
@@ -129,6 +129,7 @@ export const bills = pgTable(
     dueDay: smallint('due_day'),
     dueDate: date('due_date', { mode: 'string' }),
     assigneeId: uuid('assignee_id').references(() => familyMembers.id, { onDelete: 'set null' }),
+    documentId: uuid('document_id').references(() => documents.id, { onDelete: 'set null' }),
     visibility: text('visibility').notNull().default('shared'),
     active: boolean('active').notNull().default(true),
     createdBy: uuid('created_by')
@@ -251,7 +252,7 @@ export const expenses = pgTable(
   ],
 )
 
-// `document_id` is added with the documents table (M9).
+// `document_id` links the record to the document it was approved from (M9.4).
 export const events = pgTable(
   'events',
   {
@@ -266,6 +267,7 @@ export const events = pgTable(
     allDay: boolean('all_day').notNull().default(false),
     location: text('location'),
     assigneeId: uuid('assignee_id').references(() => familyMembers.id, { onDelete: 'set null' }),
+    documentId: uuid('document_id').references(() => documents.id, { onDelete: 'set null' }),
     visibility: text('visibility').notNull().default('shared'),
     createdBy: uuid('created_by')
       .notNull()
@@ -282,7 +284,7 @@ export const events = pgTable(
   ],
 )
 
-// `document_id` is added with the documents table (M9).
+// `document_id` links the record to the document it was approved from (M9.4).
 export const tasks = pgTable(
   'tasks',
   {
@@ -299,6 +301,7 @@ export const tasks = pgTable(
     status: text('status').notNull().default('open'),
     doneAt: timestamp('done_at', { withTimezone: true }),
     doneBy: uuid('done_by').references(() => familyMembers.id),
+    documentId: uuid('document_id').references(() => documents.id, { onDelete: 'set null' }),
     visibility: text('visibility').notNull().default('shared'),
     createdBy: uuid('created_by')
       .notNull()

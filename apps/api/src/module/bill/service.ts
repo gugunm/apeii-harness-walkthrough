@@ -79,6 +79,8 @@ export async function createBill(
   memberId: string,
   input: CreateBillInput,
   now = new Date(),
+  // The document the record was approved from (document intake); the agent's tool never sets it.
+  documentId?: string,
 ): Promise<BillView> {
   const [bill] = await db
     .insert(bills)
@@ -91,6 +93,7 @@ export async function createBill(
       dueDay: input.repeat === 'monthly' ? input.dueDay : null,
       dueDate: input.repeat === 'once' ? input.dueDate : null,
       visibility: input.visibility,
+      documentId,
     })
     .returning()
 

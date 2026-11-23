@@ -124,7 +124,12 @@ export function DocumentDetailPage() {
       {doc.proposal && (
         <ReviewProposalModal
           open={reviewOpen}
-          items={doc.proposal}
+          documentId={String(doc.id)}
+          items={doc.proposal.map((d) => ({
+            kind: d.kind === 'Event' ? 'event' : 'task',
+            title: d.title,
+            amount: Number(d.amount.replace(/\D/g, '')) || null,
+          }))}
           onClose={() => setReviewOpen(false)}
           onDone={() => {
             setReviewOpen(false)

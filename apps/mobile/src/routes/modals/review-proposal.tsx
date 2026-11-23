@@ -8,49 +8,134 @@ import {
   ScreenHeader,
   SheetRow,
   TextField,
+  Toast,
 } from '@apeii/mobile-ui'
-import { calendarOutline, chevronDownOutline } from 'ionicons/icons'
-import { useState } from 'react'
-import type { ProposalDraft } from '../../module/documents/sample'
-import { sampleMembers } from '../../module/family/sample'
+import { chevronDownOutline } from 'ionicons/icons'
+import { useEffect, useState } from 'react'
+import { ApiError } from '../../module/api/client'
+import {
+  approveDocument,
+  rejectDocument,
+  type ApproveItem,
+  type ProposalItem,
+} from '../../module/documents/api'
+import { listMembers, type Member } from '../../module/family/api'
+
+export type ReviewOutcome = 'approved' | 'rejected' | 'handled'
+
+type Draft = {
+  key: number
+  kind: ApproveItem['kind']
+  title: string
+  date: string
+  amount: string
+  assigneeId?: string
+}
+
+const kindLabel = { task: 'Task', bill: 'Bill', event: 'Event' } as const
+
+/** Expenses were saved at upload; a task's day is its deadline, a bill's its due date. */
+function toDrafts(items: ProposalItem[]): Draft[] {
+  return items.flatMap((item, key) => {
+    if (item.kind === 'expense') return []
+
+    const date = item.kind === 'task' ? (item.deadline ?? item.date) : (item.date ?? item.deadline)
+
+    return [
+      {
+        key,
+        kind: item.kind,
+        title: item.title.slice(0, 100),
+        date: date ?? '',
+        amount: item.amount ? String(item.amount) : '',
+      },
+    ]
+  })
+}
+
+const rupiah = (value: string) => Number(value.replace(/\D/g, '')) || undefined
+
+function toItem(d: Draft): ApproveItem {
+  const item: ApproveItem = { kind: d.kind, title: d.title.trim() }
+
+  if (d.date) item.date = d.date
+
+  if (rupiah(d.amount)) item.amount = rupiah(d.amount)
+
+  if (d.assigneeId) item.assigneeId = d.assigneeId
+
+  return item
+}
 
 type ReviewProposalModalProps = {
   open: boolean
-  items: ProposalDraft[]
+  documentId: string
+  items: ProposalItem[]
   onClose: () => void
-  onDone: () => void
+  onDone: (outcome: ReviewOutcome) => void
 }
 
-// M1. Local only: Approve just closes the modal after a short wait. Records come with ticket 9.4.
-export function ReviewProposalModal({ open, items, onClose, onDone }: ReviewProposalModalProps) {
-  const [drafts, setDrafts] = useState(items)
+// M1. A parent edits the proposed items, then approves (records and reminders) or rejects all.
+export function ReviewProposalModal({
+  open,
+  documentId,
+  items,
+  onClose,
+  onDone,
+}: ReviewProposalModalProps) {
+  const [drafts, setDrafts] = useState(() => toDrafts(items))
+  const [members, setMembers] = useState<Member[]>([])
   const [picking, setPicking] = useState<number | null>(null)
   const [submitted, setSubmitted] = useState(false)
   const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
 
-  function edit(id: number, patch: Partial<ProposalDraft>) {
-    setDrafts((all) => all.map((d) => (d.id === id ? { ...d, ...patch } : d)))
+  useEffect(() => {
+    if (open) listMembers().then(setMembers, () => setMembers([]))
+  }, [open])
+
+  function edit(key: number, patch: Partial<Draft>) {
+    setDrafts((all) => all.map((d) => (d.key === key ? { ...d, ...patch } : d)))
   }
 
-  function missing(d: ProposalDraft) {
-    return !d.title.trim() || !d.date.trim() || (d.kind === 'Task' && !d.amount.trim())
+  const needsDate = (d: Draft) => d.kind !== 'task'
+
+  function missing(d: Draft) {
+    return !d.title.trim() || (needsDate(d) && !d.date) || (d.kind === 'bill' && !rupiah(d.amount))
+  }
+
+  // Double taps are ignored while a request runs (S-32: no duplicates).
+  async function run(action: () => Promise<unknown>, outcome: ReviewOutcome, failure: string) {
+    if (busy) return
+
+    setBusy(true)
+
+    try {
+      await action()
+      onDone(outcome)
+    } catch (err) {
+      // Another parent already approved or rejected it.
+      if (err instanceof ApiError && err.status === 409) onDone('handled')
+      else setError(failure)
+    } finally {
+      setBusy(false)
+    }
   }
 
   function approve() {
-    if (busy) return
-
     setSubmitted(true)
 
     if (drafts.length === 0 || drafts.some(missing)) return
 
-    setBusy(true)
-    setTimeout(() => {
-      setBusy(false)
-      onDone()
-    }, 800)
+    void run(
+      () => approveDocument(documentId, drafts.map(toItem)),
+      'approved',
+      'Could not approve. Try again.',
+    )
   }
 
   const required = (value: string) => (submitted && !value.trim() ? 'Please fill in' : undefined)
+  const nameOf = (id?: string) => members.find((m) => m.id === id)?.displayName ?? 'You'
 
   return (
     <IonModal isOpen={open} onDidDismiss={onClose}>
@@ -71,14 +156,14 @@ export function ReviewProposalModal({ open, items, onClose, onDone }: ReviewProp
       <IonContent>
         <div className="page">
           {drafts.map((d) => (
-            <Card key={d.id}>
+            <Card key={d.key}>
               <div className="proposal-card">
                 <div className="proposal-card__head">
-                  <Badge>{d.kind}</Badge>
+                  <Badge>{kindLabel[d.kind]}</Badge>
                   <button
                     type="button"
                     className="proposal-card__remove rk-focusable rk-type-label"
-                    onClick={() => setDrafts((all) => all.filter((x) => x.id !== d.id))}
+                    onClick={() => setDrafts((all) => all.filter((x) => x.key !== d.key))}
                   >
                     Remove
                   </button>
@@ -86,54 +171,75 @@ export function ReviewProposalModal({ open, items, onClose, onDone }: ReviewProp
                 <TextField
                   label="Title"
                   value={d.title}
-                  onChange={(v) => edit(d.id, { title: v })}
+                  onChange={(v) => edit(d.key, { title: v })}
                   error={required(d.title)}
                 />
                 <TextField
-                  label={d.kind === 'Task' ? 'Due' : 'Date'}
-                  trailingIcon={calendarOutline}
+                  label={d.kind === 'event' ? 'Date' : 'Due'}
+                  type="date"
                   value={d.date}
-                  onChange={(v) => edit(d.id, { date: v })}
-                  error={required(d.date)}
+                  onChange={(v) => edit(d.key, { date: v })}
+                  error={needsDate(d) ? required(d.date) : undefined}
                 />
-                {d.kind === 'Task' && (
+                {d.kind !== 'event' && (
                   <TextField
                     label="Amount (Rp)"
                     inputMode="numeric"
                     value={d.amount}
-                    onChange={(v) => edit(d.id, { amount: v })}
-                    error={required(d.amount)}
+                    onChange={(v) => edit(d.key, { amount: v })}
+                    error={d.kind === 'bill' ? required(d.amount) : undefined}
                   />
                 )}
-                <PickerField
-                  label="Who"
-                  value={d.who}
-                  trailingIcon={chevronDownOutline}
-                  onPress={() => setPicking(d.id)}
-                />
+                {d.kind !== 'bill' && (
+                  <PickerField
+                    label="Who"
+                    value={nameOf(d.assigneeId)}
+                    trailingIcon={chevronDownOutline}
+                    onPress={() => setPicking(d.key)}
+                  />
+                )}
               </div>
             </Card>
           ))}
-          {drafts.length === 0 && <p className="rk-type-body">Nothing left to approve.</p>}
-          <Button variant="tonal" fullWidth onClick={onClose}>
+          {drafts.length === 0 && (
+            <p className="rk-type-body">Nothing left to approve. Use Reject all instead.</p>
+          )}
+          <Button
+            variant="tonal"
+            fullWidth
+            disabled={busy}
+            onClick={() =>
+              void run(() => rejectDocument(documentId), 'rejected', 'Could not reject. Try again.')
+            }
+          >
             Reject all
           </Button>
         </div>
       </IonContent>
       <BottomSheet open={picking !== null} onClose={() => setPicking(null)} title="Who">
-        {sampleMembers.map((m) => (
+        <SheetRow
+          label="You"
+          selected={!drafts.find((d) => d.key === picking)?.assigneeId}
+          onPress={() => {
+            if (picking !== null) edit(picking, { assigneeId: undefined })
+
+            setPicking(null)
+          }}
+        />
+        {members.map((m) => (
           <SheetRow
             key={m.id}
-            label={m.name}
-            selected={m.name === drafts.find((d) => d.id === picking)?.who}
+            label={m.displayName}
+            selected={m.id === drafts.find((d) => d.key === picking)?.assigneeId}
             onPress={() => {
-              if (picking !== null) edit(picking, { who: m.name })
+              if (picking !== null) edit(picking, { assigneeId: m.id })
 
               setPicking(null)
             }}
           />
         ))}
       </BottomSheet>
+      <Toast open={error !== ''} message={error} onDismiss={() => setError('')} />
     </IonModal>
   )
 }

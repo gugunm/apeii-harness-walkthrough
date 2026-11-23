@@ -16,13 +16,20 @@ import {
   calendarOutline,
   checkboxOutline,
   personOutline,
+  receiptOutline,
   wifiOutline,
 } from 'ionicons/icons'
 import { useEffect, useRef, useState } from 'react'
-import { useIonRouter } from '@ionic/react'
 import { AttachSheet, type PickedPhoto } from '../../module/attach/attach-sheet'
 import { ApiError } from '../../module/api/client'
-import { uploadDocument } from '../../module/documents/api'
+import {
+  getDocument,
+  uploadDocument,
+  type DocumentView,
+  type ProposalItem,
+} from '../../module/documents/api'
+import { getMyFamily } from '../../module/family/api'
+import { ReviewProposalModal, type ReviewOutcome } from '../modals/review-proposal'
 import { useOnline } from '../../module/api/network'
 import { getChatHistory, sendChatMessage } from '../../module/chat/api'
 
@@ -38,21 +45,72 @@ const uploadErrors: Record<string, string> = {
   offline: 'you are offline',
 }
 
+const stepNames: Record<string, string> = {
+  read: 'reading',
+  classify: 'sorting',
+  embed: 'saving',
+  extract: 'finding items',
+}
+
+const itemIcons = { task: checkboxOutline, event: calendarOutline, bill: receiptOutline }
+const itemLabels = { task: 'Task', event: 'Event', bill: 'Bill' }
+
+const outcomes: Record<ReviewOutcome, string> = {
+  approved: 'Approved',
+  rejected: 'Rejected',
+  handled: 'Already handled',
+}
+
+function shortDay(day: string): string {
+  return new Date(`${day}T00:00:00`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })
+}
+
+/** "Task: Bayar study tour, by 1 Dec" for the proposal card. Expenses were already saved. */
+function itemLine(item: ProposalItem): { icon: string; text: string }[] {
+  if (item.kind === 'expense') return []
+
+  const day = item.kind === 'task' ? (item.deadline ?? item.date) : (item.date ?? item.deadline)
+  const when = day ? `, ${item.kind === 'event' ? '' : 'by '}${shortDay(day)}` : ''
+
+  return [{ icon: itemIcons[item.kind], text: `${itemLabels[item.kind]}: ${item.title}${when}` }]
+}
+
+/** How long the chat waits for the intake steps before pointing to the Documents tab. */
+const POLL_MS = 2000
+const POLL_TRIES = 90
+
+let lastId = 0
+
+/** Unique, increasing ids for local bubbles (two can be added in the same millisecond). */
+function nextId(): number {
+  lastId = Math.max(Date.now(), lastId + 1)
+
+  return lastId
+}
+
 type Message =
   | { id: number; kind: 'text'; from: 'user' | 'agent'; text: string; failed?: boolean }
   | { id: number; kind: 'upload'; fileName: string; progress?: number; status: string }
-  | { id: number; kind: 'proposal' }
+  | { id: number; kind: 'proposal'; document: DocumentView; outcome?: ReviewOutcome }
 
 // T1 Chat: history from the API, live replies from the Kinora agent.
 export function ChatPage() {
-  const router = useIonRouter()
   const content = useRef<HTMLIonContentElement>(null)
   const [messages, setMessages] = useState<Message[]>([])
   const [draft, setDraft] = useState('')
   const [typing, setTyping] = useState(false)
   const [loading, setLoading] = useState(true)
   const [attachOpen, setAttachOpen] = useState(false)
+  const [isParent, setIsParent] = useState(false)
+  const [reviewId, setReviewId] = useState<number | null>(null)
   const online = useOnline()
+
+  useEffect(() => {
+    getMyFamily().then(
+      (family) => setIsParent(family?.role === 'parent'),
+      () => setIsParent(false),
+    )
+  }, [])
 
   useEffect(() => {
     let active = true
@@ -82,23 +140,80 @@ export function ChatPage() {
     content.current?.scrollToBottom(200)
   }, [messages, typing])
 
+  function patchUpload(id: number, p: Partial<Extract<Message, { kind: 'upload' }>>) {
+    setMessages((all) => all.map((m) => (m.id === id && m.kind === 'upload' ? { ...m, ...p } : m)))
+  }
+
+  function addAgentText(text: string) {
+    const id = nextId()
+
+    setMessages((m) => [...m, { id, kind: 'text', from: 'agent', text }])
+  }
+
   async function upload({ blob, name }: PickedPhoto) {
-    const id = Date.now()
-    const patch = (p: Partial<Extract<Message, { kind: 'upload' }>>) =>
-      setMessages((all) =>
-        all.map((m) => (m.id === id && m.kind === 'upload' ? { ...m, ...p } : m)),
-      )
+    const id = nextId()
 
     setMessages((m) => [...m, { id, kind: 'upload', fileName: name, status: 'Uploading…' }])
 
     try {
-      await uploadDocument(blob, name)
-      patch({ progress: 1, status: 'Uploaded' })
+      const uploaded = await uploadDocument(blob, name)
+
+      patchUpload(id, { progress: undefined, status: 'Reading…' })
+      void follow(id, uploaded.id)
     } catch (error) {
       const code = error instanceof ApiError ? error.code : 'error'
 
-      patch({ progress: 0, status: `Could not upload · ${uploadErrors[code] ?? 'try again'}` })
+      patchUpload(id, {
+        progress: 0,
+        status: `Could not upload · ${uploadErrors[code] ?? 'try again'}`,
+      })
     }
+  }
+
+  // The intake steps run on the server; poll until the document leaves `processing`.
+  async function follow(id: number, documentId: string) {
+    for (let i = 0; i < POLL_TRIES; i++) {
+      await new Promise((resolve) => setTimeout(resolve, POLL_MS))
+
+      const doc = await getDocument(documentId).catch(() => null)
+
+      if (!doc || doc.status === 'processing') continue
+
+      if (doc.status === 'failed') {
+        patchUpload(id, {
+          progress: 0,
+          status: `Could not read this file (${stepNames[doc.failedStep ?? 'read'] ?? 'reading'})`,
+        })
+
+        return
+      }
+
+      patchUpload(id, { progress: 1, status: 'Saved' })
+
+      const items = doc.proposal?.items.flatMap(itemLine) ?? []
+
+      if (doc.status === 'needs_approval' && items.length > 0) {
+        addAgentText(
+          `Saved: ${doc.title}. Found ${items.length} item${items.length > 1 ? 's' : ''} for a parent to review.`,
+        )
+        const cardId = nextId()
+
+        setMessages((m) => [...m, { id: cardId, kind: 'proposal', document: doc }])
+      } else {
+        addAgentText(`Saved: ${doc.title}. You can ask me about it.`)
+      }
+
+      return
+    }
+
+    patchUpload(id, { status: 'Still reading. It will show in Documents.' })
+  }
+
+  function finishReview(id: number, outcome: ReviewOutcome) {
+    setReviewId(null)
+    setMessages((all) =>
+      all.map((m) => (m.id === id && m.kind === 'proposal' ? { ...m, outcome } : m)),
+    )
   }
 
   async function send(text: string) {
@@ -107,7 +222,7 @@ export function ChatPage() {
     // Offline: the banner explains why, and nothing is queued (screens.md, Offline).
     if (!body || typing || !online) return
 
-    const id = Date.now()
+    const id = nextId()
     setMessages((m) => [...m, { id, kind: 'text', from: 'user', text: body }])
     setDraft('')
     setTyping(true)
@@ -181,14 +296,22 @@ export function ChatPage() {
                 return (
                   <ProposalCard
                     key={m.id}
-                    title="School trip letter"
-                    summary="school · Dika"
-                    items={[
-                      { icon: calendarOutline, text: 'Event: School trip, 5 Dec' },
-                      { icon: checkboxOutline, text: 'Task: Pay Rp150.000 by 1 Dec' },
-                    ]}
-                    status={{ label: 'Waiting for a parent', tone: 'warning' }}
-                    action={{ label: 'Open', onPress: () => router.push('/documents/1') }}
+                    title={m.document.title}
+                    summary={`${m.document.docType} · ${m.document.uploader}`}
+                    items={m.document.proposal?.items.flatMap(itemLine) ?? []}
+                    status={
+                      m.outcome
+                        ? {
+                            label: outcomes[m.outcome],
+                            tone: m.outcome === 'approved' ? 'success' : 'neutral',
+                          }
+                        : { label: 'Waiting for a parent', tone: 'warning' }
+                    }
+                    action={
+                      isParent && !m.outcome
+                        ? { label: 'Review', onPress: () => setReviewId(m.id) }
+                        : undefined
+                    }
                   />
                 )
 
@@ -211,6 +334,18 @@ export function ChatPage() {
           disabled={!online}
         />
       </IonFooter>
+      {messages.map((m) =>
+        m.kind === 'proposal' && m.id === reviewId ? (
+          <ReviewProposalModal
+            key={m.id}
+            open
+            documentId={m.document.id}
+            items={m.document.proposal?.items ?? []}
+            onClose={() => setReviewId(null)}
+            onDone={(outcome) => finishReview(m.id, outcome)}
+          />
+        ) : null,
+      )}
       <AttachSheet
         open={attachOpen}
         onClose={() => setAttachOpen(false)}

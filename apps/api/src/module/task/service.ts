@@ -95,6 +95,8 @@ export async function createTask(
   memberId: string,
   input: CreateTaskInput,
   now = new Date(),
+  // The document the record was approved from (document intake); the agent's tool never sets it.
+  documentId?: string,
 ): Promise<CreateTaskResult> {
   let assigneeId = memberId
 
@@ -132,6 +134,7 @@ export async function createTask(
       repeatDay,
       visibility: input.visibility,
       createdBy: memberId,
+      documentId,
     })
     .returning()
   const [task] = await viewsOf([row], familyId)

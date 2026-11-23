@@ -1,8 +1,16 @@
+import { zValidator } from '@hono/zod-validator'
 import { Hono } from 'hono'
 import { bodyLimit } from 'hono/body-limit'
 import { requireFamily, type FamilyEnv } from '../../middleware/family-guard'
 import { processDocument } from './intake'
-import { MAX_UPLOAD_BYTES, saveUpload } from './service'
+import { approveSchema, documentIdParamSchema } from './schema'
+import {
+  approveProposal,
+  getDocument,
+  MAX_UPLOAD_BYTES,
+  rejectProposal,
+  saveUpload,
+} from './service'
 
 export const documentRouter = new Hono<FamilyEnv>()
 
@@ -29,5 +37,56 @@ documentRouter.post(
     void processDocument(result.document.id)
 
     return c.json(result.document, 201)
+  },
+)
+
+documentRouter.get(
+  '/api/documents/:id',
+  requireFamily(),
+  zValidator('param', documentIdParamSchema),
+  async (c) => {
+    const document = await getDocument(
+      c.get('familyId'),
+      c.get('memberId'),
+      c.req.valid('param').id,
+    )
+
+    return document ? c.json(document) : c.json({ error: 'not-found' }, 404)
+  },
+)
+
+const errorStatus = { 'not-found': 404, 'not-pending': 409, 'unknown-assignee': 400 } as const
+
+documentRouter.post(
+  '/api/documents/:id/approve',
+  requireFamily({ parent: true }),
+  zValidator('param', documentIdParamSchema),
+  zValidator('json', approveSchema),
+  async (c) => {
+    const result = await approveProposal(
+      c.get('familyId'),
+      c.get('memberId'),
+      c.req.valid('param').id,
+      c.req.valid('json').items,
+    )
+
+    if (!result.ok) return c.json(result, errorStatus[result.error])
+
+    return c.json({ created: result.created })
+  },
+)
+
+documentRouter.post(
+  '/api/documents/:id/reject',
+  requireFamily({ parent: true }),
+  zValidator('param', documentIdParamSchema),
+  async (c) => {
+    const result = await rejectProposal(
+      c.get('familyId'),
+      c.get('memberId'),
+      c.req.valid('param').id,
+    )
+
+    return result.ok ? c.body(null, 204) : c.json(result, errorStatus[result.error])
   },
 )

@@ -38,7 +38,7 @@ export type TextFieldProps = {
   label: string
   value: string
   onChange: (value: string) => void
-  type?: 'text' | 'email' | 'password' | 'number'
+  type?: 'text' | 'email' | 'password' | 'number' | 'date'
   placeholder?: string
   hint?: string
   error?: string

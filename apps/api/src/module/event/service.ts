@@ -65,6 +65,8 @@ export async function createEvent(
   familyId: string,
   memberId: string,
   input: CreateEventInput,
+  // The document the record was approved from (document intake); the agent's tool never sets it.
+  documentId?: string,
 ): Promise<CreateEventResult> {
   const timezone = await familyTimezone(familyId)
   let attendee: { id: string; name: string } | undefined
@@ -109,6 +111,7 @@ export async function createEvent(
       assigneeId: attendee?.id,
       visibility: input.visibility,
       createdBy: memberId,
+      documentId,
     })
     .returning()
 
