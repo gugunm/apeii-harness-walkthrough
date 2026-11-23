@@ -1,0 +1,97 @@
+[
+  {
+    "id": "add_task",
+    "message": "Tambahkan tugas untuk Dika: membersihkan kamar, paling lambat 9 Januari 2027.",
+    "tool": "add_task",
+    "args": { "assignee": "Dika", "dueDate": "2027-01-09", "title": { "contains": ["kamar"] } }
+  },
+  {
+    "id": "list_tasks",
+    "message": "Apa saja tugas Dika yang belum selesai?",
+    "tool": "list_tasks",
+    "args": { "assignee": "Dika" }
+  },
+  {
+    "id": "complete_task",
+    "message": "Tugas buang sampah sudah selesai dikerjakan.",
+    "tool": "complete_task",
+    "args": { "title": { "contains": ["sampah"] } }
+  },
+  {
+    "id": "add_bill",
+    "message": "Catat tagihan internet Rp350.000 setiap bulan, jatuh tempo tanggal 10.",
+    "tool": "add_bill",
+    "args": {
+      "name": { "contains": ["internet"] },
+      "amount": 350000,
+      "repeat": "monthly",
+      "dueDay": 10
+    }
+  },
+  {
+    "id": "list_bills",
+    "message": "Tagihan apa saja yang harus kita bayar?",
+    "tool": "list_bills",
+    "args": {}
+  },
+  {
+    "id": "pay_bill",
+    "message": "Saya sudah bayar tagihan listrik bulan ini.",
+    "tool": "pay_bill",
+    "args": { "billId": "$seed.bill" }
+  },
+  {
+    "id": "add_expense",
+    "message": "Tadi saya belanja sayur di pasar Rp45.000.",
+    "tool": "add_expense",
+    "args": { "amount": 45000 }
+  },
+  {
+    "id": "list_expenses",
+    "message": "Pengeluaran kita apa saja selama November 2026?",
+    "tool": "list_expenses",
+    "args": { "from": "2026-11-01", "to": "2026-11-30" }
+  },
+  {
+    "id": "add_event",
+    "message": "Tambahkan acara: pentas seni Dika di sekolah hari Sabtu, 16 Januari 2027 pukul 09.00.",
+    "tool": "add_event",
+    "args": { "title": { "contains": ["pentas"] }, "date": "2027-01-16", "time": "09:00" }
+  },
+  {
+    "id": "list_events",
+    "message": "Ada acara apa saja di bulan Januari 2027?",
+    "tool": "list_events",
+    "args": { "from": "2027-01-01", "to": "2027-01-31" }
+  },
+  {
+    "id": "add_reminder",
+    "message": "Ingatkan saya untuk menelepon Pak Joko tanggal 5 Januari 2027 jam 10 pagi.",
+    "tool": "add_reminder",
+    "args": { "text": { "contains": ["joko"] }, "date": "2027-01-05", "time": "10:00" }
+  },
+  {
+    "id": "list_reminders",
+    "message": "Pengingat apa saja yang akan datang?",
+    "tool": "list_reminders",
+    "args": {}
+  },
+  {
+    "id": "remember_note",
+    "message": "Tolong ingat ya: kode gembok gudang adalah 8813.",
+    "tool": "remember_note",
+    "args": { "text": { "contains": ["8813"] } }
+  },
+  {
+    "id": "search_knowledge",
+    "message": "Apa password Wi-Fi rumah kita?",
+    "tool": "search_knowledge",
+    "args": { "query": { "contains": ["wi-fi", "wifi"] } }
+  },
+  {
+    "id": "web_search",
+    "message": "Tolong cari di internet ide kado ulang tahun untuk anak umur 8 tahun.",
+    "tool": "web_search",
+    "args": { "query": { "contains": ["kado", "hadiah", "gift"] } }
+  }
+]

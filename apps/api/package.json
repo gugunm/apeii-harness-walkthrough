@@ -4,7 +4,8 @@
   "type": "module",
   "scripts": {
     "dev": "tsx watch --env-file-if-exists=../../.env src/index.ts",
-    "test": "vitest run"
+    "test": "vitest run",
+    "eval": "node --env-file-if-exists=../../.env --import tsx evals/run.ts"
   },
   "dependencies": {
     "@apeii/agents": "workspace:*",

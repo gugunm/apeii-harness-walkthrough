@@ -113,11 +113,11 @@ Bills, expenses and events are added in chat, so the agent comes first.
 
 ## M11 Evals _(added)_
 
-| #    | Ticket                                                             | Done when                                                  | Status |
-| ---- | ------------------------------------------------------------------ | ---------------------------------------------------------- | ------ |
-| 11.1 | Anonymized sample documents and hand labels in the repo            | Samples folder with 10 documents and their expected fields | Done   |
-| 11.2 | `pnpm eval` runs 33 cases (10 extraction, 13 tool routing, 10 RAG) | One command prints scores and sends them to Lens           | Todo   |
-| 11.3 | Reach targets                                                      | Extraction ≥ 80%, tool routing ≥ 85%, RAG ≥ 75%            | Todo   |
+| #    | Ticket                                                                            | Done when                                                  | Status |
+| ---- | --------------------------------------------------------------------------------- | ---------------------------------------------------------- | ------ |
+| 11.1 | Anonymized sample documents and hand labels in the repo                           | Samples folder with 10 documents and their expected fields | Done   |
+| 11.2 | `pnpm eval` runs 35 cases (10 extraction, 15 tool routing, 10 RAG; decision 0015) | One command prints scores and sends them to Lens           | Done   |
+| 11.3 | Reach targets                                                                     | Extraction ≥ 80%, tool routing ≥ 85%, RAG ≥ 75%            | Todo   |
 
 ## M12 Ship _(added)_
 

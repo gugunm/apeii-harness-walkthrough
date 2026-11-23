@@ -83,12 +83,12 @@ That's about 40 sources, a mix of anonymized samples (shipped in the repo for de
 
 **Tracing: Lens (self-hosted).** Every generation, tool call and workflow step is a span in Lens. This shows latency, cost per message and failed tool calls.
 
-**Evals:** 33 cases built from the anonymized samples in the repo. They run with one command (`pnpm eval`), and the results go to Lens.
+**Evals:** 35 cases (see `docs/decision/0015-evals.md`) built from the anonymized samples in the repo. They run with one command (`pnpm eval`), and the results go to Lens.
 
 | Eval                  | What is correct                                                                       | How we score                                  | Cases            |
 | --------------------- | ------------------------------------------------------------------------------------- | --------------------------------------------- | ---------------- |
 | Extraction (workflow) | Dates, amounts and deadlines match the letter or bill                                 | Exact match per field against hand labels     | 10               |
-| Tool routing (agent)  | Right tool with the right arguments                                                   | Compare to the expected tool call             | 13, one per tool |
+| Tool routing (agent)  | Right tool with the right arguments                                                   | Compare to the expected tool call             | 15, one per tool |
 | RAG answers           | Correct, grounded in retrieved chunks, source cited; "I don't know" when nothing fits | LLM judge with a rubric, spot-checked by hand | 10               |
 
 When a run goes wrong in testing, we add that case to the eval set.
@@ -201,11 +201,11 @@ The MVP is done when every row below can be shown in a live demo or a repo check
 | Course requirements | [anvia.dev](http://anvia.dev) agent, 1 workflow + 1 agent, RAG, MCP producer, Evals + Lens                       | All five work in one end-to-end demo                                |
 | Mobile app          | The React + Capacitor app runs on a real phone with chat, tasks, documents and family screens                    | Android test build installed and working; iOS runs in the simulator |
 | Workflow            | Sample letters and bills photographed in the app produce a correct proposal and, after approval, the right tasks | ≥ 4 of 5 demo documents                                             |
-| Agent               | Common requests (tasks, reminders, bills, expenses, events) handled in the app chat                              | Works for each of the 13 tools                                      |
+| Agent               | Common requests (tasks, reminders, bills, expenses, events) handled in the app chat                              | Works for each of the 15 tools                                      |
 | Reminders           | Push notification arrives at the scheduled time                                                                  | Works on the Android test device                                    |
 | RAG                 | Answers cite their source; out-of-scope questions get "I don't know"                                             | 3 of 3 out-of-scope questions refused                               |
 | MCP                 | Claude Desktop connects to the Kinora MCP server and calls its tools                                             | ≥ 2 tools called successfully                                       |
-| Evals               | 33-case set runs with one command; scores visible in Lens                                                        | Extraction ≥ 80% of fields, tool routing ≥ 85%, RAG ≥ 75%           |
+| Evals               | 35-case set runs with one command; scores visible in Lens                                                        | Extraction ≥ 80% of fields, tool routing ≥ 85%, RAG ≥ 75%           |
 | Tracing             | Every step of a demo run is visible as a span in Lens                                                            | 100% of demo runs traced                                            |
 | Safety              | Queries never return another family's data                                                                       | 0 leaks in a two-family test                                        |
 | Real use            | At least one test family uses the app for real                                                                   | ≥ 10 tasks or reminders and ≥ 3 documents                           |

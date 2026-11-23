@@ -23,7 +23,7 @@ function chatSession(familyId: string, userId: string) {
 }
 
 // What each plugin's tools call; the plugin only declares the contract (see docs/decision/0011).
-const pluginServices = {
+export const pluginServices = {
   bill: billService satisfies BillService,
   expense: expenseService satisfies ExpenseService,
   event: eventService satisfies EventService,

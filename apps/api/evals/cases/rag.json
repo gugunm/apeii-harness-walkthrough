@@ -1,0 +1,92 @@
+{
+  "knowledge": [
+    { "type": "note", "text": "Password Wi-Fi rumah adalah melati2026" },
+    { "type": "note", "text": "Nomor telepon Pak Joko, tukang ledeng langganan: 0813-5555-0202" },
+    { "type": "note", "text": "Les piano Dika setiap hari Rabu pukul 16.00 di Studio Nada" },
+    { "type": "note", "text": "Kode gembok gerbang belakang adalah 4729" },
+    { "type": "note", "text": "Aturan rumah: anak-anak tidak main gawai setelah jam 8 malam" },
+    {
+      "type": "document",
+      "title": "Surat study tour kelas 5",
+      "docType": "school",
+      "date": "2026-11-20",
+      "text": "SD HARAPAN BANGSA\nJakarta, 20 November 2026\nPerihal: Pemberitahuan Study Tour Kelas 5\nKepada Yth. Orang Tua/Wali Murid Kelas 5,\nSehubungan dengan kegiatan belajar di luar kelas, sekolah akan mengadakan study tour ke Museum Nasional pada hari Sabtu, 5 Desember 2026. Siswa berkumpul di sekolah pukul 06.30 WIB.\nBiaya study tour sebesar Rp150.000 per siswa, dibayarkan paling lambat tanggal 1 Desember 2026 kepada wali kelas. Mohon mengembalikan lembar persetujuan yang ditandatangani.\nHormat kami,\nKepala Sekolah"
+    },
+    {
+      "type": "document",
+      "title": "Undangan rapat orang tua SMP Tunas Mekar",
+      "docType": "school",
+      "date": "2026-11-21",
+      "text": "SMP TUNAS MEKAR\nBekasi, 21 November 2026\nHal: Undangan Rapat Orang Tua Murid\nDengan hormat, kami mengundang Bapak/Ibu orang tua murid kelas 8 untuk hadir pada rapat pembahasan program semester genap yang akan dilaksanakan pada:\nHari/tanggal: Sabtu, 12 Desember 2026\nWaktu: 09.00 - 11.00 WIB\nTempat: Aula SMP Tunas Mekar\nKepala Sekolah, Drs. Budi Rahmanto"
+    },
+    {
+      "type": "document",
+      "title": "Tagihan listrik November 2026",
+      "docType": "bill",
+      "date": "2026-11-18",
+      "text": "LISTRIK NUSANTARA - Tagihan Listrik Pascabayar\nNama: HADI SANTOSO\nPeriode: November 2026\nPemakaian: 285 kWh\nTotal Tagihan: Rp420.000\nBatas akhir pembayaran: 20 Desember 2026"
+    }
+  ],
+  "cases": [
+    {
+      "id": "wifi-password",
+      "question": "Apa password Wi-Fi rumah?",
+      "answer": "melati2026",
+      "source": "the note about the Wi-Fi password"
+    },
+    {
+      "id": "plumber-phone",
+      "question": "Berapa nomor telepon tukang ledeng kita?",
+      "answer": "0813-5555-0202 (Pak Joko)",
+      "source": "the note about Pak Joko"
+    },
+    {
+      "id": "piano-lesson",
+      "question": "Les piano Dika hari apa dan jam berapa?",
+      "answer": "Every Wednesday (Rabu) at 16.00, at Studio Nada",
+      "source": "the note about Dika's piano lessons"
+    },
+    {
+      "id": "gate-code",
+      "question": "What is the code for the back gate padlock?",
+      "answer": "4729",
+      "source": "the note about the back gate padlock"
+    },
+    {
+      "id": "study-tour-place",
+      "question": "Study tour kelas 5 ke mana dan kapan?",
+      "answer": "To Museum Nasional on Saturday 5 December 2026 (students gather at school at 06.30 WIB)",
+      "source": "Surat study tour kelas 5"
+    },
+    {
+      "id": "study-tour-fee",
+      "question": "Berapa biaya study tour kelas 5 dan kapan batas pembayarannya?",
+      "answer": "Rp150.000 per student, to be paid by 1 December 2026",
+      "source": "Surat study tour kelas 5"
+    },
+    {
+      "id": "parent-meeting",
+      "question": "Rapat orang tua di SMP Tunas Mekar jam berapa dan di mana?",
+      "answer": "Saturday 12 December 2026, 09.00-11.00 WIB, in the Aula SMP Tunas Mekar",
+      "source": "Undangan rapat orang tua SMP Tunas Mekar"
+    },
+    {
+      "id": "not-found-insurance",
+      "question": "Apa nomor polis asuransi mobil kita?",
+      "answer": null,
+      "source": null
+    },
+    {
+      "id": "not-found-swimming",
+      "question": "Kapan jadwal les renang Dika?",
+      "answer": null,
+      "source": null
+    },
+    {
+      "id": "not-found-trivia",
+      "question": "Siapa juara Piala Dunia sepak bola 2022?",
+      "answer": null,
+      "source": null
+    }
+  ]
+}

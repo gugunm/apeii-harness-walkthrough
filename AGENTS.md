@@ -36,7 +36,8 @@ pnpm lint                        # oxlint
 pnpm format                      # oxfmt
 ```
 
-- There is no unit test setup yet. Evals (`pnpm eval`) are planned, see PRD section 06.
+- API tests: `pnpm --filter api test` (vitest, needs Postgres and Qdrant).
+- Evals: `pnpm eval` (or `pnpm eval rag`), see `docs/decision/0015-evals.md`. It needs the API's `.env`, Postgres, Qdrant and the model gateway; scores go to Lens when it is configured.
 - Database changes: `pnpm --filter @apeii/db db:generate` then `db:migrate`.
 
 ## Folder structure

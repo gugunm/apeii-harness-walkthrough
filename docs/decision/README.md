@@ -10,5 +10,6 @@ One file per decision, named `xxxx-meaningfulname.md` (`0001-module-driven-struc
 - [0012-local-embeddings.md](0012-local-embeddings.md): `multilingual-e5-small` via `@huggingface/transformers` in the API, Qdrant over REST, measured cut-off
 - [0013-document-intake-choices.md](0013-document-intake-choices.md): approval gate in Postgres (no `@anvia/durable`), photos only, `@capacitor/camera`, uploads on local disk
 - [0014-mcp-server-sdk.md](0014-mcp-server-sdk.md): MCP server with `@modelcontextprotocol/sdk` (`@anvia/mcp` is client only), stateless at `/mcp`, plugin tools, shared data only
+- [0015-evals.md](0015-evals.md): 35 eval cases in `apps/api/evals/`, real runs on a throwaway family, scoring rules, LLM judge, Lens reporter
 
 Template: Status, Context, Decision, Consequences.

@@ -374,7 +374,7 @@ As a developer, I can see what a run did.
 
 As a developer, I can measure quality with `pnpm eval`.
 
-- The command runs 33 cases: 10 extraction, 13 tool routing (one per agent tool), 10 RAG answers.
+- The command runs 35 cases: 10 extraction, 15 tool routing (one per agent tool), 10 RAG answers (decision 0015).
 - Cases come from the anonymized samples in the repo; no real family data.
 - Extraction is scored by exact match per field against hand labels.
 - Tool routing is scored by comparing to the expected tool call and arguments.
@@ -411,7 +411,7 @@ As the team, we show the app works in real life.
 | Course requirements      | S-31, S-41, S-50, S-70, S-71                                                |
 | Mobile app               | S-01, S-03, S-14, S-25, S-30                                                |
 | Workflow                 | S-31, S-32, S-35                                                            |
-| Agent                    | S-10, S-14, S-15, S-20, S-21, S-22, S-26, S-27, S-28, S-29, S-41 (13 tools) |
+| Agent                    | S-10, S-14, S-15, S-20, S-21, S-22, S-26, S-27, S-28, S-29, S-41 (15 tools) |
 | Reminders                | S-21, S-23                                                                  |
 | RAG                      | S-41, S-42                                                                  |
 | MCP                      | S-50                                                                        |
