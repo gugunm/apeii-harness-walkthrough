@@ -9,5 +9,6 @@ One file per decision, named `xxxx-meaningfulname.md` (`0001-module-driven-struc
 - [0011-kinora-plugins.md](0011-kinora-plugins.md): Kinora agent tools live in `plugins/` (contract only), their logic stays in `apps/api`
 - [0012-local-embeddings.md](0012-local-embeddings.md): `multilingual-e5-small` via `@huggingface/transformers` in the API, Qdrant over REST, measured cut-off
 - [0013-document-intake-choices.md](0013-document-intake-choices.md): approval gate in Postgres (no `@anvia/durable`), photos only, `@capacitor/camera`, uploads on local disk
+- [0014-mcp-server-sdk.md](0014-mcp-server-sdk.md): MCP server with `@modelcontextprotocol/sdk` (`@anvia/mcp` is client only), stateless at `/mcp`, plugin tools, shared data only
 
 Template: Status, Context, Decision, Consequences.

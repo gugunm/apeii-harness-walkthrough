@@ -58,3 +58,30 @@ The Documents screens use `GET /api/documents` (the family's documents and notes
 ## MCP tokens
 
 `module/mcp-token` issues the per-family token for the MCP server (S-50). `GET /api/mcp-token` returns whether one is active, when it was created and last used; `POST /api/mcp-token` revokes any active token and returns a new one (`kinora_` + 32 random bytes, base64url) once; `DELETE /api/mcp-token` revokes it. All three are parents only. `mcp_tokens` keeps only the SHA-256 hash, so a lost token cannot be shown again: the parent creates a new one.
+
+## MCP server
+
+`module/mcp/router.ts` serves MCP at `/mcp` (Streamable HTTP, stateless, JSON responses; see `docs/decision/0014-mcp-server-sdk.md`). Each request needs `Authorization: Bearer <token>` for an active `mcp_tokens` row (`mcp-token/service.ts` `useToken`, which also sets `last_used_at`); anything else is 401 with no data. Tools are the plugin tools registered with their plugin schema: `list_tasks` and `search_family_knowledge` (the knowledge plugin's `search_knowledge`). The caller is `{ familyId, memberId: token id }`, so only `shared` rows come back. A new MCP tool comes from a plugin, never written in the router.
+
+Connect Claude Desktop through the `mcp-remote` bridge in `claude_desktop_config.json`:
+
+```json
+{
+  "mcpServers": {
+    "kinora": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "mcp-remote",
+        "http://<api-host>:3000/mcp",
+        "--allow-http",
+        "--transport",
+        "http-only",
+        "--header",
+        "Authorization:${KINORA_TOKEN}"
+      ],
+      "env": { "KINORA_TOKEN": "Bearer kinora_..." }
+    }
+  }
+}
+```

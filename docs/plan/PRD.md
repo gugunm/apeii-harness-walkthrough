@@ -70,7 +70,7 @@ That's about 40 sources, a mix of anonymized samples (shipped in the repo for de
 
 ## 05 MCP
 
-**Choice: Producer, a server we build.** Kinora exposes each family's data through its own MCP server (`@anvia/mcp`), so any MCP client (Claude Desktop, another agent) can use it.
+**Choice: Producer, a server we build.** Kinora exposes each family's data through its own MCP server (`@modelcontextprotocol/sdk`, see `docs/decision/0014-mcp-server-sdk.md`), so any MCP client (Claude Desktop, another agent) can use it.
 
 |                 | Producer (chosen)                                                | Consumer (later)                                                   |
 | --------------- | ---------------------------------------------------------------- | ------------------------------------------------------------------ |
@@ -170,9 +170,9 @@ The app only talks to the backend API, so it stays a thin client. It does not us
 
 ### MCP
 
-| Item                  | Choice                         | Status |
-| --------------------- | ------------------------------ | ------ |
-| MCP server (producer) | `@anvia/mcp`, per-family token | New    |
+| Item                  | Choice                                                        | Status |
+| --------------------- | ------------------------------------------------------------- | ------ |
+| MCP server (producer) | `@modelcontextprotocol/sdk` (decision 0014), per-family token | New    |
 
 ### Evals + tracing
 

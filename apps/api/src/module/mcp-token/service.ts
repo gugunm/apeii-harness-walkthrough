@@ -46,3 +46,14 @@ export async function createToken(familyId: string, memberId: string): Promise<s
 export async function revokeToken(familyId: string) {
   await db.update(mcpTokens).set({ revokedAt: new Date() }).where(active(familyId))
 }
+
+/** The active token matching `token`, with `last_used_at` set to now; null for a missing, wrong or revoked token. */
+export async function useToken(token: string): Promise<{ id: string; familyId: string } | null> {
+  const [row] = await db
+    .update(mcpTokens)
+    .set({ lastUsedAt: new Date() })
+    .where(and(eq(mcpTokens.tokenHash, hashToken(token)), isNull(mcpTokens.revokedAt)))
+    .returning({ id: mcpTokens.id, familyId: mcpTokens.familyId })
+
+  return row ?? null
+}

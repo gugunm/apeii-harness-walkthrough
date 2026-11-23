@@ -105,11 +105,11 @@ Bills, expenses and events are added in chat, so the agent comes first.
 
 ## M10 MCP producer _(added)_
 
-| #    | Ticket                                                                       | Done when                                                   | Status |
-| ---- | ---------------------------------------------------------------------------- | ----------------------------------------------------------- | ------ |
-| 10.1 | Table `mcp_tokens`; M3 MCP token screen (create once, revoke)                | A parent creates a token; only its hash is stored           | Done   |
-| 10.2 | `@anvia/mcp` server with `list_tasks`, `search_family_knowledge` (read only) | Claude Desktop connects with the token and calls both tools | Todo   |
-| 10.3 | `add_task` over MCP (cut first if time runs short)                           | Claude Desktop adds a task; it shows in T2                  | Todo   |
+| #    | Ticket                                                                              | Done when                                                   | Status |
+| ---- | ----------------------------------------------------------------------------------- | ----------------------------------------------------------- | ------ |
+| 10.1 | Table `mcp_tokens`; M3 MCP token screen (create once, revoke)                       | A parent creates a token; only its hash is stored           | Done   |
+| 10.2 | MCP server (decision 0014) with `list_tasks`, `search_family_knowledge` (read only) | Claude Desktop connects with the token and calls both tools | Done   |
+| 10.3 | `add_task` over MCP (cut first if time runs short)                                  | Claude Desktop adds a task; it shows in T2                  | Todo   |
 
 ## M11 Evals _(added)_
 
