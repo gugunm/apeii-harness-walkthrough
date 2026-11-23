@@ -5,6 +5,7 @@
 - Packages are consumed as TypeScript source, with no build step.
 - A package must not import from `apps/*`.
 - Add a dependency to the package that uses it, not to the root.
+- `@apeii/agents` also holds the LLM steps of the Document Intake workflow (`src/intake.ts`: read, classify, extract, and the proposal schema); `src/model.ts` builds the chat model both the agent and the workflow use. The fixed steps and the pipeline itself live in `apps/api/src/module/document`.
 - Keep packages small; if code is used by only one app, leave it in that app. Exception: `@apeii/mobile-ui` (see `docs/decision/0006-mobile-ui-package.md`).
 
 # Plugins (`plugins/*`)

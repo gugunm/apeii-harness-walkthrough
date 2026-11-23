@@ -4,8 +4,11 @@ import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { eq } from 'drizzle-orm'
 import { db, documents, families, user } from '@apeii/db'
-import { afterAll, beforeAll, describe, expect, test } from 'vitest'
+import { afterAll, beforeAll, describe, expect, test, vi } from 'vitest'
 import { app } from '../../app'
+
+// The intake steps have their own test; here only the upload is under test.
+vi.mock('./intake', () => ({ processDocument: vi.fn() }))
 
 const origin = 'http://localhost:5174'
 const email = `doc-${Date.now()}@example.com`

@@ -23,3 +23,6 @@ export function createLens(options: LensClientOptions = {}) {
 export const lens = createLens()
 
 export const observability = { observers: { tracing: lens.observer() } }
+
+// Each pipeline stage (the Document Intake steps) becomes a span in Lens.
+export const pipelineObservability = { observers: { tracing: lens.pipelineObserver() } }

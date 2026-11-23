@@ -1,10 +1,8 @@
 import { Agent, type AnyTool } from '@anvia/core'
 import type { Plugin } from '@apeii/plugins-client'
-import { OpenAIClient } from '@anvia/openai'
-import { loadHarness } from './config'
+import { createModel } from './model'
 import { tools as defaultTools } from './tools'
 import type { AgentCaller, RunAgentOptions } from './types'
-import { requireEnv } from './utils'
 
 // The agent assumes WIB until the API wiring passes the family's own timezone
 // (families.timezone defaults to Asia/Jakarta in @apeii/db).
@@ -63,27 +61,10 @@ export async function runAgent({
   maxTurns = 75,
   observability,
 }: RunAgentOptions) {
-  const harness = await loadHarness()
-  // OPENAI_DEFAULT_MODEL is the local-dev override of the committed default (harness.config.ts).
-  const id = modelId ?? process.env.OPENAI_DEFAULT_MODEL ?? harness.models.default
-  const model = harness.models.available.find((m) => m.id === id)
-
-  if (!model) throw new Error(`Unknown model ${id}`)
-
-  const effort = reasoningEffort ?? model.defaultReasoningEffort
-
-  if (effort && !model.reasoningEfforts.includes(effort)) {
-    throw new Error(`Model ${id} does not support reasoning effort ${effort}`)
-  }
-
-  const client = new OpenAIClient({
-    apiKey: requireEnv('OPENAI_API_KEY'),
-    // Points @anvia/openai at an OpenAI-compatible gateway (e.g. devscale) when set.
-    baseUrl: process.env.OPENAI_BASE_URL,
-  })
+  const { harness, effort, completion } = await createModel(modelId, reasoningEffort)
   const agent = new Agent({
     id: 'default',
-    model: client.completionModel({ modelId: model.id, api: model.api ?? 'responses' }),
+    model: completion,
     instructions: `${instructions ?? harness.instructions}\n\n${runContext(caller)}`,
     tools: tools ?? [
       ...defaultTools,

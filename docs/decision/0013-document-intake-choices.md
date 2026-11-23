@@ -12,6 +12,7 @@ M9 (document intake) lets a member photograph a school letter, bill or receipt a
 - **Photos only for now.** JPEG, PNG and WebP, at most 10 MB. A PDF is rejected with a clear message (`unsupported-type`). PDF support (text layer or page rendering) needs a new dependency and is a follow-up.
 - **Camera with `@capacitor/camera`.** The Camera row takes a photo; the second row picks a photo from the gallery with the same plugin. Photos are resized to at most 2000 px wide so uploads stay small and the vision model gets enough detail.
 - **Files on local disk.** The API writes uploads under `UPLOAD_DIR` (default `data/uploads`, git-ignored) as `<family_id>/<document_id>.<ext>`. The stored name never comes from the client. A Docker volume for this folder comes with M12.
+- **The workflow is an `@anvia/core` `Pipeline`.** Its stages (read, classify, embed, extract) are the steps of PRD section 03, already in the installed library, and `lens.pipelineObserver()` turns each stage into a Lens span. One chat model (`harness.config.ts`, `zai-org/GLM-5.3-Flash` locally) reads the photo and does the classify and extract steps.
 - **Upload validation.** The API checks the size and the file's first bytes (JPEG, PNG or WebP signature), not the name or the type the client declares; the client's file name is only used as the title.
 
 ## Consequences

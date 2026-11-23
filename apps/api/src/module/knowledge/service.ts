@@ -142,3 +142,82 @@ export async function searchKnowledge(
       date: hit.payload.date,
     }))
 }
+
+const CHUNK_SIZE = 800
+
+/**
+ * Paragraphs merged up to CHUNK_SIZE characters; a longer paragraph is cut at the limit.
+ * ponytail: a hard cut can split a word; a sentence-aware splitter if answers get truncated.
+ */
+export function chunkText(text: string): string[] {
+  const pieces = text
+    .split(/\n\s*\n/)
+    .map((part) => part.trim())
+    .filter(Boolean)
+    .flatMap((part) => part.match(new RegExp(`[\\s\\S]{1,${CHUNK_SIZE}}`, 'g')) ?? [])
+  const chunks: string[] = []
+  let current = ''
+
+  for (const piece of pieces) {
+    if (current && current.length + piece.length + 2 > CHUNK_SIZE) {
+      chunks.push(current)
+      current = piece
+    } else {
+      current = current ? `${current}\n\n${piece}` : piece
+    }
+  }
+
+  if (current) chunks.push(current)
+
+  return chunks
+}
+
+export type IndexableDocument = {
+  id: string
+  familyId: string
+  createdBy: string
+  visibility: string
+  docType: string
+  title: string
+  date: string
+  text: string
+}
+
+/**
+ * Makes an uploaded document searchable: its chunks become points that share `source_id`
+ * (the document id), so deleting the document removes them all. The title is embedded with
+ * each chunk so a question that names the document finds it. Replaces earlier points of the
+ * same document, so running it again is safe.
+ */
+export async function indexDocument(doc: IndexableDocument): Promise<number> {
+  const chunks = chunkText(doc.text)
+  const vectors = await embed(
+    chunks.map((chunk) => `${doc.title}\n${chunk}`),
+    'passage',
+  )
+
+  await deletePoints({ must: [{ key: 'source_id', match: { value: doc.id } }] })
+  await upsertPoints(
+    chunks.map((chunk, i) => ({
+      id: randomUUID(),
+      vector: vectors[i],
+      payload: {
+        family_id: doc.familyId,
+        visibility: doc.visibility,
+        created_by: doc.createdBy,
+        doc_type: doc.docType,
+        source: doc.title,
+        source_id: doc.id,
+        date: doc.date,
+        text: chunk,
+      },
+    })),
+  )
+
+  return chunks.length
+}
+
+/** Removes every point of a document (used when processing fails and when it is deleted). */
+export function removeDocumentPoints(documentId: string): Promise<void> {
+  return deletePoints({ must: [{ key: 'source_id', match: { value: documentId } }] })
+}
