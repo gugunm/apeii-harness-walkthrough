@@ -23,7 +23,7 @@ type Suite = {
 
 type AnyResult = EvalSuiteResult<unknown, unknown, unknown>
 
-/** Same settings for every suite: one case at a time (the gateway rate-limits), a 4-minute cap, scores sent to Lens. */
+/** Same settings for every suite: one case at a time (the gateway rate-limits), a 4-minute cap, scores and payloads sent to Lens. */
 function runSuite<Input, Output, Expected>(
   name: string,
   cases: EvalCase<Input, Expected>[],
@@ -38,7 +38,8 @@ function runSuite<Input, Output, Expected>(
     metrics: [metric],
     concurrency: 1,
     caseTimeoutMs: 240_000,
-    reporters: [lens.evalReporter()],
+    // The cases are made-up data, so Lens keeps each case's input, output and expected value too.
+    reporters: [lens.evalReporter({ includePayloads: true })],
     onProgress: (event) => {
       if (event.type === 'case-complete') {
         process.stdout.write(`  ${name} ${event.completedCases}/${event.totalCases}\r`)

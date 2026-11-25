@@ -301,3 +301,9 @@ the chat ui still render a raw markdown text. pls fix it and set the line height
 set the chat menu as the default home screen
 
 now, change the default capacitor icon in the home screen handphone with the kinora logo
+
+apakah kinora bisa menjadi asisten saya di handphone? misal "call kontak abigen dengan whatsapp" menggunakan voice ?
+
+is working tree clean?
+
+commit and push it
