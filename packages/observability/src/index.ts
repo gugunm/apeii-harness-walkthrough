@@ -4,12 +4,13 @@ const env = process.env
 
 export function createLens(options: LensClientOptions = {}) {
   return new LensClient({
-    baseUrl: env.ANVIA_LENS_BASE_URL,
-    publicKey: env.ANVIA_LENS_PUBLIC_KEY,
-    secretKey: env.ANVIA_LENS_SECRET_KEY,
-    serviceName: env.ANVIA_LENS_SERVICE_NAME ?? 'apeii',
-    environment: env.ANVIA_LENS_ENVIRONMENT ?? env.NODE_ENV ?? 'development',
-    release: env.ANVIA_LENS_RELEASE,
+    // Empty values (as in .env.example) count as unset.
+    baseUrl: env.ANVIA_LENS_BASE_URL || undefined,
+    publicKey: env.ANVIA_LENS_PUBLIC_KEY || undefined,
+    secretKey: env.ANVIA_LENS_SECRET_KEY || undefined,
+    serviceName: env.ANVIA_LENS_SERVICE_NAME || 'apeii',
+    environment: env.ANVIA_LENS_ENVIRONMENT || env.NODE_ENV || 'development',
+    release: env.ANVIA_LENS_RELEASE || undefined,
     timeoutMs: 30_000,
     // 'full' exports prompts and responses, which may contain user data.
     captureMode: env.ANVIA_LENS_CAPTURE_MODE === 'full' ? 'full' : 'safe',

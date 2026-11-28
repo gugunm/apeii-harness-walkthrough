@@ -26,6 +26,7 @@ The agent tools of the bill, expense, event, task, reminder and knowledge module
 - Validate all external input (json, query, params) with zod.
 - Only add files beyond these three when a module truly needs them.
 - Each module has its own `router.test.ts`. Tests call the app over HTTP, not mocks.
+- `src/leak.test.ts` is the two-family leak test (M12.2): family B goes through every API route, every chat tool and the MCP tools and must never see or change family A's data. A new route, tool or MCP tool that reads or changes family data gets a line there.
 - Shared HTTP code goes in `src/middleware/` only when two modules use it. Do not add `core/`, `utils/`, or `services/` until a second real use exists.
 - Every family-scoped route mounts `requireFamily` from `src/middleware/family-guard.ts`. It resolves the signed-in user (401), loads the caller's `family_members` row (404 when there is none), enforces parent-only access (403), and sets `userId`, `familyId`, `memberId` (the caller's `family_members.id`, used for `created_by` and `paid_by`) and `role` on the context. Every query uses that `family_id`, never a value from the request.
 

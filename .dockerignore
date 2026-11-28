@@ -1,4 +1,9 @@
+# Keeps secrets and local builds out of the API image (apps/api/Dockerfile).
 **/node_modules
-**/data
+**/dist
 **/.env
+**/.env.*
 .git
+apps/api/data
+apps/mobile/android
+apps/mobile/ios

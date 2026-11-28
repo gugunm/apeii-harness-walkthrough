@@ -15,6 +15,7 @@ One file per decision, named `xxxx-meaningfulname.md` (`0001-module-driven-struc
 - [0017-supabase-postgres.md](0017-supabase-postgres.md): optional Supabase Postgres through `DATABASE_URL`, Data API off, Docker Postgres stays the default
 - [0018-qdrant-cloud.md](0018-qdrant-cloud.md): optional Qdrant Cloud through `QDRANT_URL` and `QDRANT_API_KEY`, the Docker container stays the default
 - [0019-api-image-ghcr.md](0019-api-image-ghcr.md): API Docker image built by GitHub Actions on push to `main`, published to GitHub Packages (ghcr.io)
+- [0020-api-in-docker-compose.md](0020-api-in-docker-compose.md): API and migrations in `infra/docker-compose.yml` (`app` profile, `pnpm stack:up`), own containers, no dev secret in production
 - [0021-api-compose-for-coolify.md](0021-api-compose-for-coolify.md): `infra/docker-compose.api.yml` runs only the API and migrations from the published image, for Coolify
 
 Template: Status, Context, Decision, Consequences.

@@ -25,7 +25,7 @@ export type PointPayload = {
 export type Hit = { id: string; score: number; payload: PointPayload }
 
 function baseUrl(): string {
-  return process.env.QDRANT_URL ?? 'http://localhost:63333'
+  return process.env.QDRANT_URL || 'http://localhost:63333'
 }
 
 async function call(path: string, method: string, body?: unknown): Promise<Response> {

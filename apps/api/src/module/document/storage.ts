@@ -7,7 +7,7 @@ import { AwsClient } from 'aws4fetch'
 
 /** The local folder (docs/decision/0013): a Docker volume mounts here in production. */
 export function uploadDir(): string {
-  return path.resolve(process.env.UPLOAD_DIR ?? 'data/uploads')
+  return path.resolve(process.env.UPLOAD_DIR || 'data/uploads')
 }
 
 function r2() {

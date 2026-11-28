@@ -10,6 +10,8 @@
     "infra:down": "docker compose -f infra/docker-compose.yml down",
     "db:up": "docker compose -f infra/docker-compose.yml up -d postgres",
     "qdrant:up": "docker compose -f infra/docker-compose.yml up -d qdrant",
+    "stack:up": "docker compose -f infra/docker-compose.yml --env-file .env --profile app up -d --build",
+    "stack:down": "docker compose -f infra/docker-compose.yml --env-file .env --profile app down",
     "runner:run": "pnpm --filter @apeii/agents runner:run",
     "eval": "pnpm --filter api eval",
     "lens:up": "docker compose -f infra/lens/docker-compose.yml --env-file infra/lens/.env up -d",

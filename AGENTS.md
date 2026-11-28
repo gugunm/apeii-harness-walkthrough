@@ -27,6 +27,7 @@ Run from the repo root with pnpm.
 ```sh
 pnpm install
 pnpm infra:up                    # Postgres + Qdrant in Docker (infra/)
+pnpm stack:up                    # the same plus the API and migrations in Docker (needs .env)
 pnpm db:up                       # Postgres only
 pnpm --filter api dev            # API
 pnpm --filter platform dev       # web app

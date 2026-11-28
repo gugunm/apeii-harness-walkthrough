@@ -4,7 +4,7 @@ Source: [PRD.md](PRD.md), [user-stories.md](user-stories.md), [data-model.md](da
 
 Milestones run in order. Tickets inside a milestone run in order. Every ticket ends in something you can run; **Done when** is the check. Each ticket also needs `pnpm lint` and `pnpm format` to pass, and docs updated if it changes a rule.
 
-**Status** is one of: `Todo` (nothing built), `UI only` (the screen exists with sample data, the check has not passed), `In progress` (built, check not run or partly run), `Done` (the "Done when" check ran and passed). Change a status only after running the check, and show its output.
+**Status** is one of: `Todo` (nothing built), `UI only` (the screen exists with sample data, the check has not passed), `In progress` (built, check not run or partly run), `Done` (the "Done when" check ran and passed), `Skipped` (left out on the owner's request; the check did not run). Change a status only after running the check, and show its output.
 
 Milestones marked _(added)_ were not in the original list but are needed for the PRD success criteria.
 
@@ -121,12 +121,12 @@ Bills, expenses and events are added in chat, so the agent comes first.
 
 ## M12 Ship _(added)_
 
-| #    | Ticket                                                                                        | Done when                                       | Status |
-| ---- | --------------------------------------------------------------------------------------------- | ----------------------------------------------- | ------ |
-| 12.1 | API in Docker Compose (API, Postgres, Qdrant, Lens); MIT license; README with app build steps | A clean clone runs by following only the README | Todo   |
-| 12.2 | Two-family leak test over API, chat and MCP                                                   | 0 leaks                                         | Todo   |
-| 12.3 | Android test build on a real phone; iOS in the simulator                                      | Both run the full demo                          | Todo   |
-| 12.4 | One real test family uses it                                                                  | ≥ 10 tasks or reminders and ≥ 3 documents       | Todo   |
+| #    | Ticket                                                                                        | Done when                                       | Status  |
+| ---- | --------------------------------------------------------------------------------------------- | ----------------------------------------------- | ------- |
+| 12.1 | API in Docker Compose (API, Postgres, Qdrant, Lens); MIT license; README with app build steps | A clean clone runs by following only the README | Done    |
+| 12.2 | Two-family leak test over API, chat and MCP                                                   | 0 leaks                                         | Done    |
+| 12.3 | Android test build on a real phone; iOS in the simulator                                      | Both run the full demo                          | Skipped |
+| 12.4 | One real test family uses it                                                                  | ≥ 10 tasks or reminders and ≥ 3 documents       | Skipped |
 
 ## If time runs short
 

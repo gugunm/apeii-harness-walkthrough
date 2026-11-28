@@ -6,7 +6,8 @@ import { requireEnv } from './utils'
 export async function createModel(modelId?: string, reasoningEffort?: string) {
   const harness = await loadHarness()
   // OPENAI_DEFAULT_MODEL is the local-dev override of the committed default (harness.config.ts).
-  const id = modelId ?? process.env.OPENAI_DEFAULT_MODEL ?? harness.models.default
+  // An empty value (as in .env.example) counts as unset.
+  const id = modelId ?? (process.env.OPENAI_DEFAULT_MODEL || harness.models.default)
   const model = harness.models.available.find((m) => m.id === id)
 
   if (!model) throw new Error(`Unknown model ${id}`)
@@ -20,7 +21,7 @@ export async function createModel(modelId?: string, reasoningEffort?: string) {
   const client = new OpenAIClient({
     apiKey: requireEnv('OPENAI_API_KEY'),
     // Points @anvia/openai at an OpenAI-compatible gateway (e.g. devscale) when set.
-    baseUrl: process.env.OPENAI_BASE_URL,
+    baseUrl: process.env.OPENAI_BASE_URL || undefined,
   })
 
   return {

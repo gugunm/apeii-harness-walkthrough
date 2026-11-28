@@ -1,6 +1,22 @@
 # Keeps the original project name so existing volumes are reused after the move to infra/.
 name: apeii-harness
 
+# The api and migrate services only start with the `app` profile (`pnpm stack:up`), so
+# `pnpm infra:up` still starts just Postgres and Qdrant for local development.
+x-api: &api
+  build:
+    context: ..
+    dockerfile: apps/api/Dockerfile
+  image: kinora-api
+  profiles: ['app']
+  env_file: ../.env
+  environment: &api-environment # The containers below, not what .env points at (decision 0019).
+    DATABASE_URL: postgres://postgres:postgres@postgres:5432/apeii
+    QDRANT_URL: http://qdrant:6333
+    QDRANT_API_KEY: ''
+    # Set here too: an empty UPLOAD_DIR= in .env would override the image's value.
+    UPLOAD_DIR: /data/uploads
+
 services:
   postgres:
     image: postgres:17
@@ -12,6 +28,11 @@ services:
       POSTGRES_DB: apeii
     volumes:
       - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U postgres -d apeii']
+      interval: 5s
+      timeout: 5s
+      retries: 20
 
   qdrant:
     image: qdrant/qdrant:v1.15.5
@@ -20,6 +41,38 @@ services:
     volumes:
       - qdrantdata:/qdrant/storage
 
+  migrate:
+    <<: *api
+    working_dir: /app/packages/db
+    command: ['node', 'node_modules/drizzle-kit/bin.cjs', 'migrate']
+    healthcheck:
+      disable: true
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  api:
+    <<: *api
+    environment:
+      <<: *api-environment
+      # The key file is mounted read-only; without FIREBASE_SERVICE_ACCOUNT_PATH push is off.
+      FIREBASE_SERVICE_ACCOUNT_PATH: ${FIREBASE_SERVICE_ACCOUNT_PATH:+/run/secrets/firebase.json}
+    ports:
+      - '3000:3000'
+    volumes:
+      - uploads:/data/uploads
+      - ${FIREBASE_SERVICE_ACCOUNT_PATH:-/dev/null}:/run/secrets/firebase.json:ro
+    # Lets ANVIA_LENS_BASE_URL use host.docker.internal for a Lens on this machine (also on Linux).
+    extra_hosts:
+      - 'host.docker.internal:host-gateway'
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      qdrant:
+        condition: service_started
+    restart: unless-stopped
+
 volumes:
   pgdata:
   qdrantdata:
+  uploads:

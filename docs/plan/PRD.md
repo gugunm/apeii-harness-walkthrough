@@ -185,10 +185,10 @@ The app only talks to the backend API, so it stays a thin client. It does not us
 
 ### Deployment
 
-| Item          | Choice                                              | Status                                                |
-| ------------- | --------------------------------------------------- | ----------------------------------------------------- |
-| Containers    | Docker Compose: API, Postgres, Qdrant, Lens         | Postgres, Qdrant and Lens in repo (`infra/`), API New |
-| Mobile builds | Android test build, iOS simulator; no store release | New                                                   |
+| Item          | Choice                                              | Status                            |
+| ------------- | --------------------------------------------------- | --------------------------------- |
+| Containers    | Docker Compose: API, Postgres, Qdrant, Lens         | In repo (`infra/`, decision 0020) |
+| Mobile builds | Android test build, iOS simulator; no store release | New                               |
 
 Details will be in a separate tech spec.
 

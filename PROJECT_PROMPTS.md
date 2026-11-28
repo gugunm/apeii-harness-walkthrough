@@ -344,4 +344,10 @@ create github workflow, inside of it, build the image of apps/api in the github 
 
 commit first
 
+sure, i stopped other session
+
 create second docker-compose.api.yml only for running apps/api in coolify.
+
+skip the last 2 M12.3 and M12.4
+
+commit and push
