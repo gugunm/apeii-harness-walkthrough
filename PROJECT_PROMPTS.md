@@ -373,3 +373,7 @@ what is the permission type? (API token)
 the endpoint has changed to post
 
 commit and push main
+
+why error? (secrets are environment secrets in coolify-deploy)
+
+commit and push main

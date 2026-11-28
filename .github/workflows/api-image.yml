@@ -7,6 +7,8 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    # COOLIFY_WEBHOOK and COOLIFY_TOKEN are secrets of this environment.
+    environment: coolify-deploy
     permissions:
       contents: read
       packages: write
@@ -35,7 +37,7 @@ jobs:
           cache-from: type=gha
           cache-to: type=gha,mode=max
       # Coolify's own auto deploy is off: it deploys only after the new image is published
-      # (docs/decision/0021). Needs the COOLIFY_WEBHOOK and COOLIFY_TOKEN repository secrets.
+      # (docs/decision/0021).
       - name: Deploy on Coolify
         run: |
           curl --fail --silent --show-error -X POST "$COOLIFY_WEBHOOK" \
