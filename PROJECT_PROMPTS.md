@@ -355,3 +355,5 @@ commit and push
 merge all commit from this branch to main
 
 yes push main
+
+yes add it and push main

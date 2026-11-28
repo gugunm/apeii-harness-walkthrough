@@ -26,6 +26,8 @@ x-api: &api
     R2_ACCESS_KEY_ID: ${R2_ACCESS_KEY_ID:-}
     R2_SECRET_ACCESS_KEY: ${R2_SECRET_ACCESS_KEY:-}
     UPLOAD_DIR: /data/uploads
+    # /run/secrets/firebase.json once the key is pasted into the file mount below; empty: no push.
+    FIREBASE_SERVICE_ACCOUNT_PATH: ${FIREBASE_SERVICE_ACCOUNT_PATH:-}
 
 services:
   migrate:
@@ -42,6 +44,12 @@ services:
       - '3000'
     volumes:
       - uploads:/data/uploads
+      # Coolify-only `content` key (plain `docker compose` rejects it): Coolify creates the file
+      # empty; paste the Firebase service-account JSON in Persistent storage > Files.
+      - type: bind
+        source: ./firebase.json
+        target: /run/secrets/firebase.json
+        content: ''
     depends_on:
       migrate:
         condition: service_completed_successfully

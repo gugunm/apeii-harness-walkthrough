@@ -16,6 +16,6 @@ Status: Accepted
 
 ## Consequences
 
-- Push notifications need the Firebase key as a file. Add it as a Coolify file mount and set `FIREBASE_SERVICE_ACCOUNT_PATH` to its path in the container; without it, reminders are only logged.
+- Push notifications need the Firebase key as a file. The compose file declares it as a Coolify file mount at `/run/secrets/firebase.json` (Coolify's `content` key, so plain `docker compose` cannot run this file): paste the key in Persistent storage > Files and set `FIREBASE_SERVICE_ACCOUNT_PATH=/run/secrets/firebase.json`. Without it, reminders are only logged. The key never goes into git.
 - The image is private for a private repo: add GHCR credentials in Coolify, or make the package public.
 - A fork must change the image name.
