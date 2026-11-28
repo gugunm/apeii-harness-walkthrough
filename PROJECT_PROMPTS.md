@@ -343,3 +343,5 @@ finish M12 first, make no mistakes!
 create github workflow, inside of it, build the image of apps/api in the github action and publish it to the github packages. the workflow runs while i push to the main branch
 
 commit first
+
+create second docker-compose.api.yml only for running apps/api in coolify.

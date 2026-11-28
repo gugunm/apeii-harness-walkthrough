@@ -1,0 +1,51 @@
+# The API alone, for Coolify (docs/decision/0021). Postgres, Qdrant and Lens run elsewhere
+# (Supabase, Qdrant Cloud, ...); set the variables below in Coolify's Environment Variables.
+# `${VAR:?}` is required, `${VAR:-}` is optional. Coolify sets the domain on the api service.
+x-api: &api
+  image: ghcr.io/gugunm/apeii-harness-walkthrough/api:latest
+  environment: &api-environment
+    DATABASE_URL: ${DATABASE_URL:?}
+    QDRANT_URL: ${QDRANT_URL:?}
+    QDRANT_API_KEY: ${QDRANT_API_KEY:-}
+    BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:?}
+    BETTER_AUTH_URL: ${BETTER_AUTH_URL:?}
+    PLATFORM_URL: ${PLATFORM_URL:-}
+    MOBILE_URL: ${MOBILE_URL:-}
+    OPENAI_API_KEY: ${OPENAI_API_KEY:?}
+    OPENAI_BASE_URL: ${OPENAI_BASE_URL:-}
+    OPENAI_DEFAULT_MODEL: ${OPENAI_DEFAULT_MODEL:-}
+    TAVILY_API_KEY: ${TAVILY_API_KEY:-}
+    ANVIA_LENS_BASE_URL: ${ANVIA_LENS_BASE_URL:-}
+    ANVIA_LENS_PUBLIC_KEY: ${ANVIA_LENS_PUBLIC_KEY:-}
+    ANVIA_LENS_SECRET_KEY: ${ANVIA_LENS_SECRET_KEY:-}
+    ANVIA_LENS_SERVICE_NAME: ${ANVIA_LENS_SERVICE_NAME:-apeii}
+    ANVIA_LENS_ENVIRONMENT: ${ANVIA_LENS_ENVIRONMENT:-production}
+    ANVIA_LENS_CAPTURE_MODE: ${ANVIA_LENS_CAPTURE_MODE:-safe}
+    R2_ENDPOINT: ${R2_ENDPOINT:-}
+    R2_BUCKET: ${R2_BUCKET:-}
+    R2_ACCESS_KEY_ID: ${R2_ACCESS_KEY_ID:-}
+    R2_SECRET_ACCESS_KEY: ${R2_SECRET_ACCESS_KEY:-}
+    UPLOAD_DIR: /data/uploads
+
+services:
+  migrate:
+    <<: *api
+    working_dir: /app/packages/db
+    command: ['node', 'node_modules/drizzle-kit/bin.cjs', 'migrate']
+    healthcheck:
+      disable: true
+    restart: 'no'
+
+  api:
+    <<: *api
+    expose:
+      - '3000'
+    volumes:
+      - uploads:/data/uploads
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    restart: unless-stopped
+
+volumes:
+  uploads:
