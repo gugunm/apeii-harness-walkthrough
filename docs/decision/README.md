@@ -11,5 +11,8 @@ One file per decision, named `xxxx-meaningfulname.md` (`0001-module-driven-struc
 - [0013-document-intake-choices.md](0013-document-intake-choices.md): approval gate in Postgres (no `@anvia/durable`), photos only, `@capacitor/camera`, uploads on local disk
 - [0014-mcp-server-sdk.md](0014-mcp-server-sdk.md): MCP server with `@modelcontextprotocol/sdk` (`@anvia/mcp` is client only), stateless at `/mcp`, plugin tools, shared data only
 - [0015-evals.md](0015-evals.md): 35 eval cases in `apps/api/evals/`, real runs on a throwaway family, scoring rules, LLM judge, Lens reporter
+- [0016-r2-upload-storage.md](0016-r2-upload-storage.md): optional Cloudflare R2 for uploads (`aws4fetch`), local disk stays the default
+- [0017-supabase-postgres.md](0017-supabase-postgres.md): optional Supabase Postgres through `DATABASE_URL`, Data API off, Docker Postgres stays the default
+- [0018-qdrant-cloud.md](0018-qdrant-cloud.md): optional Qdrant Cloud through `QDRANT_URL` and `QDRANT_API_KEY`, the Docker container stays the default
 
 Template: Status, Context, Decision, Consequences.

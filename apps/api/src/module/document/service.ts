@@ -1,6 +1,4 @@
 import { randomUUID } from 'node:crypto'
-import { mkdir, readFile, rm, writeFile } from 'node:fs/promises'
-import path from 'node:path'
 import type { Proposal } from '@apeii/agents'
 import { bills, db, documents, events, expenses, familyMembers, tasks } from '@apeii/db'
 import { and, desc, eq, or } from 'drizzle-orm'
@@ -9,13 +7,9 @@ import { createEvent } from '../event/service'
 import { removeDocumentPoints } from '../knowledge/service'
 import { createTask } from '../task/service'
 import type { ApproveItem } from './schema'
+import { deleteFile, putFile, readUpload } from './storage'
 
 export const MAX_UPLOAD_BYTES = 10 * 1024 * 1024
-
-/** Where uploaded files live (docs/decision/0013): a Docker volume mounts here in production. */
-export function uploadDir(): string {
-  return path.resolve(process.env.UPLOAD_DIR ?? 'data/uploads')
-}
 
 const startsWith = (bytes: Uint8Array, signature: number[], offset = 0) =>
   signature.every((byte, i) => bytes[offset + i] === byte)
@@ -66,10 +60,8 @@ export async function saveUpload(
 
   const id = randomUUID()
   const filePath = `${familyId}/${id}.${kind.ext}`
-  const absolute = path.join(uploadDir(), filePath)
 
-  await mkdir(path.dirname(absolute), { recursive: true })
-  await writeFile(absolute, bytes)
+  await putFile(filePath, bytes, kind.mime)
 
   try {
     const [row] = await db
@@ -89,7 +81,7 @@ export async function saveUpload(
 
     return { ok: true, document: row }
   } catch (error) {
-    await rm(absolute, { force: true })
+    await deleteFile(filePath)
     throw error
   }
 }
@@ -197,7 +189,7 @@ export async function documentFile(familyId: string, memberId: string, documentI
   if (!row?.document.filePath || !row.document.mimeType) return null
 
   return {
-    bytes: await readFile(path.join(uploadDir(), row.document.filePath)),
+    bytes: await readUpload(row.document.filePath),
     mimeType: row.document.mimeType,
   }
 }
@@ -222,7 +214,7 @@ export async function deleteDocument(
     .where(and(eq(documents.id, documentId), eq(documents.familyId, familyId)))
 
   if (row.document.filePath) {
-    await rm(path.join(uploadDir(), row.document.filePath), { force: true }).catch(() => undefined)
+    await deleteFile(row.document.filePath).catch(() => undefined)
   }
 
   return true

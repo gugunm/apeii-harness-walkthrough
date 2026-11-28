@@ -29,9 +29,15 @@ function baseUrl(): string {
 }
 
 async function call(path: string, method: string, body?: unknown): Promise<Response> {
+  const headers = new Headers({ 'content-type': 'application/json' })
+  // Qdrant Cloud needs a key (docs/decision/0018); the local container has none.
+  const apiKey = process.env.QDRANT_API_KEY
+
+  if (apiKey) headers.set('api-key', apiKey)
+
   return fetch(`${baseUrl()}${path}`, {
     method,
-    headers: { 'content-type': 'application/json' },
+    headers,
     body: body === undefined ? undefined : JSON.stringify(body),
   })
 }

@@ -1,2 +1,2 @@
 export const databaseUrl =
-  process.env.DATABASE_URL ?? 'postgres://postgres:postgres@localhost:54329/apeii'
+  process.env.DATABASE_URL || 'postgres://postgres:postgres@localhost:54329/apeii'

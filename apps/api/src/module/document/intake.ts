@@ -1,5 +1,3 @@
-import { readFile } from 'node:fs/promises'
-import path from 'node:path'
 import {
   classifyDocument,
   extractItems,
@@ -15,7 +13,7 @@ import { z } from 'zod'
 import { createExpense } from '../expense/service'
 import { dayIn, familyTimezone } from '../family/service'
 import { indexDocument, removeDocumentPoints } from '../knowledge/service'
-import { uploadDir } from './service'
+import { readUpload } from './storage'
 
 // The Document Intake workflow (PRD 03, S-31): read, classify, chunk + embed, extract. Each
 // step is a pipeline stage, so Lens shows one span per step. Asking for approval and creating
@@ -86,7 +84,7 @@ const pipeline = new Pipeline({
   })
   .step(
     guarded('read', async (doc: Doc): Promise<Read> => {
-      const bytes = await readFile(path.join(uploadDir(), doc.filePath))
+      const bytes = await readUpload(doc.filePath)
       const text = await readDocumentImage({
         data: bytes.toString('base64'),
         mediaType: doc.mimeType,

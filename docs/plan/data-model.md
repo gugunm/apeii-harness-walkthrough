@@ -240,7 +240,7 @@ An uploaded file or a "remember that…" note. Source of the RAG chunks in Qdran
 | created_at  | timestamptz |                                                                      |
 | updated_at  | timestamptz |                                                                      |
 
-- Files are stored on the server's disk under `UPLOAD_DIR` as `<family_id>/<document_id>.<ext>` (a Docker volume in production), not in Postgres. Until the classify step (M9.2) runs, `doc_type` is the placeholder `other`.
+- Files are stored on the server's disk under `UPLOAD_DIR` as `<family_id>/<document_id>.<ext>` (a Docker volume in production), or in a private Cloudflare R2 bucket under the same key when configured ([decision 0016](../decision/0016-r2-upload-storage.md)), not in Postgres. Until the classify step (M9.2) runs, `doc_type` is the placeholder `other`.
 - `expense` items are written to `expenses` right away, without approval. Approve turns the other `proposal` items into `tasks`, `bills` or `events` (plus their `reminders`) linked by `document_id`, then clears `proposal` and sets `status = saved`.
 - Deleting a document deletes its file and its Qdrant points; linked rows keep existing with `document_id = null`.
 

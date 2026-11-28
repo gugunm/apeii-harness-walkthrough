@@ -307,3 +307,29 @@ apakah kinora bisa menjadi asisten saya di handphone? misal "call kontak abigen 
 is working tree clean?
 
 commit and push it
+
+i plan to store to the qdrant cloud for free tier. what should i choose for those config on the image [Image #1]
+
+ok i dont create manually.
+
+can you help me to setup the storage to r2 cloudflare?
+
+add optional db, i want to use supabase
+
+done
+
+yes fix qdrant first
+
+secret key, access key, token value? where i put? the env doesnt have token vale
+
+done, check again
+
+why my env r2 are failing?
+
+test again
+
+done
+
+test again
+
+commit and push

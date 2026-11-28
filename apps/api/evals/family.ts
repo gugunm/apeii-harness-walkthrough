@@ -1,10 +1,8 @@
 import { randomUUID } from 'node:crypto'
-import { rm } from 'node:fs/promises'
-import path from 'node:path'
 import type { AgentCaller } from '@apeii/agents'
-import { db, families, familyMembers, user } from '@apeii/db'
+import { db, documents, families, familyMembers, user } from '@apeii/db'
 import { eq } from 'drizzle-orm'
-import { uploadDir } from '../src/module/document/service'
+import { deleteFile } from '../src/module/document/storage'
 import { addMember, createFamily } from '../src/module/family/service'
 import { deletePoints } from '../src/module/knowledge/qdrant'
 
@@ -47,7 +45,12 @@ export async function createEvalFamily(label: string): Promise<EvalFamily> {
 /** Removes everything the suite created: vectors, uploads, rows (cascade) and the user. */
 export async function removeEvalFamily(family: EvalFamily): Promise<void> {
   await deletePoints({ must: [{ key: 'family_id', match: { value: family.familyId } }] })
-  await rm(path.join(uploadDir(), family.familyId), { recursive: true, force: true })
+  const uploads = await db
+    .select({ filePath: documents.filePath })
+    .from(documents)
+    .where(eq(documents.familyId, family.familyId))
+
+  for (const { filePath } of uploads) if (filePath) await deleteFile(filePath)
   await db.delete(families).where(eq(families.id, family.familyId))
   await db.delete(user).where(eq(user.id, family.userId))
 }
