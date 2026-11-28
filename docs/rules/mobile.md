@@ -46,6 +46,7 @@ export JAVA_HOME=/opt/homebrew/opt/openjdk@21
 export ANDROID_HOME=/opt/homebrew/share/android-commandlinetools
 ```
 
+- Release APK: `./gradlew assembleRelease` (in `android/`) writes `app/build/outputs/apk/release/app-release.apk`, signed with the key named in `android/keystore.properties` (`storeFile`, `storePassword`, `keyAlias`, `keyPassword`). That file and the keystore stay out of git (`.gitignore`) and must be backed up: Android only installs an update signed with the same key. Without the file the release APK is unsigned. Raise `versionCode` in `app/build.gradle` for each release that replaces an installed one.
 - BlueStacks Air works as the emulator: turn on Android Debug Bridge in its Settings, then `adb devices` lists it (for example `emulator-5554`) and `npx cap run android --target emulator-5554` installs the app.
 
 ## Camera and uploads
@@ -55,6 +56,7 @@ export ANDROID_HOME=/opt/homebrew/share/android-commandlinetools
 ## Push notifications (Android)
 
 - `@capacitor/push-notifications` plus `apps/mobile/android/app/google-services.json` from the Firebase project (package `dev.rukun.app`); the manifest declares `POST_NOTIFICATIONS`. `src/module/push/push.ts` asks for permission after sign-in, registers the FCM token with the API and removes it on sign-out (before the session token is cleared).
+- A push that arrives while the app is open is not shown by Android, so `push.ts` shows it again with `@capacitor/local-notifications` (same title, body and data); tapping either kind opens the same page.
 - A reminder's data carries `billId`; tapping the notification opens D1 for that bill (`src/app.tsx`, `Tabs`).
 - The server needs a Firebase service-account key: set `FIREBASE_SERVICE_ACCOUNT_PATH` (see `.env.example`). Never commit the key.
 - BlueStacks needs Google Play Services for FCM; its ADB can drop, reconnect with `adb connect localhost:5555`.

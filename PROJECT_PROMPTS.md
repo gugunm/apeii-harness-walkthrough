@@ -377,3 +377,19 @@ commit and push main
 why error? (secrets are environment secrets in coolify-deploy)
 
 commit and push main
+
+build the apk using api url api-kinora.gugunmediamer.com
+
+build app produciton
+
+couldnt reach the server. check your connection
+
+why the logo back to default capacitor?
+
+create the app-release version pls
+
+notif doesnt work
+
+yes add local notifications for foreground
+
+commit and push main

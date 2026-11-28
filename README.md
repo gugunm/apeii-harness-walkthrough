@@ -74,6 +74,8 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
 adb shell am start -n dev.rukun.app/.MainActivity
 ```
 
+For a signed release APK, create `apps/mobile/android/keystore.properties` pointing at your keystore (see [docs/rules/mobile.md](docs/rules/mobile.md)), then run `./gradlew assembleRelease` instead of `assembleDebug`; the APK is `app/build/outputs/apk/release/app-release.apk`.
+
 On a real phone, turn on USB debugging and connect it; `adb devices` must list it. In BlueStacks, enable ADB in its settings.
 
 ### iOS simulator

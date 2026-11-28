@@ -1,4 +1,5 @@
 import { Capacitor } from '@capacitor/core'
+import { LocalNotifications } from '@capacitor/local-notifications'
 import { Preferences } from '@capacitor/preferences'
 import { PushNotifications } from '@capacitor/push-notifications'
 import { apiFetch } from '../api/client'
@@ -34,6 +35,21 @@ export async function registerPush(): Promise<boolean> {
     await PushNotifications.addListener('registrationError', (error) => {
       console.warn('push registration failed', error)
     })
+    // Android does not show a push while the app is open; show it as a local notification.
+    // In the background this event does not fire, so nothing shows twice.
+    await PushNotifications.addListener('pushNotificationReceived', (push) => {
+      LocalNotifications.schedule({
+        notifications: [
+          {
+            // Int32 id; two pushes in the same millisecond would replace each other.
+            id: Date.now() % 2_147_483_647,
+            title: push.title ?? 'Kinora',
+            body: push.body ?? '',
+            extra: push.data,
+          },
+        ],
+      }).catch((error) => console.warn('local notification failed', error))
+    })
   }
 
   await PushNotifications.register()
@@ -41,19 +57,26 @@ export async function registerPush(): Promise<boolean> {
   return true
 }
 
-/** Calls back with the data of a notification the user tapped. Returns a function that stops listening. */
+/**
+ * Calls back with the data of a notification the user tapped: a push (app in the background)
+ * or its local copy (app open). Returns a function that stops listening.
+ */
 export async function onPushTap(handler: (data: Record<string, string>) => void) {
   if (!Capacitor.isNativePlatform()) return () => undefined
 
-  const listener = await PushNotifications.addListener(
-    'pushNotificationActionPerformed',
+  const push = await PushNotifications.addListener('pushNotificationActionPerformed', (event) => {
+    handler(event.notification.data ?? {})
+  })
+  const local = await LocalNotifications.addListener(
+    'localNotificationActionPerformed',
     (event) => {
-      handler(event.notification.data ?? {})
+      handler((event.notification.extra ?? {}) as Record<string, string>)
     },
   )
 
   return () => {
-    void listener.remove()
+    void push.remove()
+    void local.remove()
   }
 }
 
