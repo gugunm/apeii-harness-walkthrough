@@ -333,3 +333,13 @@ done
 test again
 
 commit and push
+
+can i deploy the api to vercel?
+
+how if on my own vps using coolify?
+
+finish M12 first, make no mistakes!
+
+create github workflow, inside of it, build the image of apps/api in the github action and publish it to the github packages. the workflow runs while i push to the main branch
+
+commit first
