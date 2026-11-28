@@ -357,3 +357,19 @@ merge all commit from this branch to main
 yes push main
 
 yes add it and push main
+
+so i copy paste the json file to persistent storage file?
+
+how to disbaled auto deploy in coolify when i push to main, and using API to activate the auto pul latest image from ghcr
+
+add the step 3 first
+
+example of coolify webhook url
+
+https://cool.gugunmediamer.com/project/<project>/environment/<env>/application/<app>/advanced create from this
+
+what is the permission type? (API token)
+
+the endpoint has changed to post
+
+commit and push main

@@ -34,3 +34,12 @@ jobs:
           labels: ${{ steps.meta.outputs.labels }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
+      # Coolify's own auto deploy is off: it deploys only after the new image is published
+      # (docs/decision/0021). Needs the COOLIFY_WEBHOOK and COOLIFY_TOKEN repository secrets.
+      - name: Deploy on Coolify
+        run: |
+          curl --fail --silent --show-error -X POST "$COOLIFY_WEBHOOK" \
+            -H "Authorization: Bearer $COOLIFY_TOKEN"
+        env:
+          COOLIFY_WEBHOOK: ${{ secrets.COOLIFY_WEBHOOK }}
+          COOLIFY_TOKEN: ${{ secrets.COOLIFY_TOKEN }}
