@@ -409,3 +409,5 @@ can you set it with gh?
 api url is api-kinora.gugunmediamer.com
 
 commit and push it
+
+merge to main and do both steps
