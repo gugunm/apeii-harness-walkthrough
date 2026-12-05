@@ -47,6 +47,7 @@ export ANDROID_HOME=/opt/homebrew/share/android-commandlinetools
 ```
 
 - Release APK: `./gradlew assembleRelease` (in `android/`) writes `app/build/outputs/apk/release/app-release.apk`, signed with the key named in `android/keystore.properties` (`storeFile`, `storePassword`, `keyAlias`, `keyPassword`). That file and the keystore stay out of git (`.gitignore`) and must be backed up: Android only installs an update signed with the same key. Without the file the release APK is unsigned. Raise `versionCode` in `app/build.gradle` for each release that replaces an installed one.
+- Release on GitHub: push a tag `vX.Y.Z`; `.github/workflows/mobile-release.yml` builds the signed APK and an unsigned IPA (sideload only, re-signed with AltStore or Sideloadly) and attaches both to the release. Needs repo variable `API_URL` and secrets `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`.
 - BlueStacks Air works as the emulator: turn on Android Debug Bridge in its Settings, then `adb devices` lists it (for example `emulator-5554`) and `npx cap run android --target emulator-5554` installs the app.
 
 ## Camera and uploads

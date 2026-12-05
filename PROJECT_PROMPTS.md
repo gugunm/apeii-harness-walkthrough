@@ -393,3 +393,19 @@ notif doesnt work
 yes add local notifications for foreground
 
 commit and push main
+
+how to push the apk and ios installer to release github repo page
+
+so we can only publish the android .apk?
+
+write the github actions workflow for apk release and ios release
+
+what next?
+
+what are th secrets?
+
+can you set it with gh?
+
+api url is api-kinora.gugunmediamer.com
+
+commit and push it

@@ -1,0 +1,88 @@
+name: Mobile release
+
+# Push a tag like v1.2.0: builds the signed APK and an unsigned IPA, attaches both to the GitHub release.
+on:
+  push:
+    tags: ['v*']
+
+env:
+  # Repository variable: the public URL of the deployed API.
+  VITE_API_URL: ${{ vars.API_URL }}
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 12.6.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter mobile build
+      - name: Sync Capacitor
+        working-directory: apps/mobile
+        run: npx cap sync android
+      - name: Write signing config
+        working-directory: apps/mobile/android
+        run: |
+          echo "${{ secrets.ANDROID_KEYSTORE_BASE64 }}" | base64 -d > release.keystore
+          cat > keystore.properties <<PROPS
+          storeFile=release.keystore
+          storePassword=${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          keyAlias=${{ secrets.ANDROID_KEY_ALIAS }}
+          keyPassword=${{ secrets.ANDROID_KEY_PASSWORD }}
+          PROPS
+      - name: Build APK
+        working-directory: apps/mobile/android
+        run: ./gradlew assembleRelease
+      - run: mv apps/mobile/android/app/build/outputs/apk/release/app-release.apk Kinora-${{ github.ref_name }}.apk
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: Kinora-${{ github.ref_name }}.apk
+          generate_release_notes: true
+
+  ios:
+    # After android so only one job creates the release.
+    needs: android
+    runs-on: macos-15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 12.6.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter mobile build
+      - name: Sync Capacitor
+        working-directory: apps/mobile
+        run: npx cap sync ios
+      # Unsigned: no Apple Developer account. Users re-sign it with AltStore or Sideloadly.
+      - name: Build app
+        working-directory: apps/mobile/ios/App
+        run: |
+          xcodebuild -project App.xcodeproj -scheme App -configuration Release \
+            -sdk iphoneos -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build
+      - name: Package IPA
+        run: |
+          mkdir Payload
+          cp -R apps/mobile/ios/App/build/Build/Products/Release-iphoneos/App.app Payload/
+          zip -qr Kinora-${{ github.ref_name }}-unsigned.ipa Payload
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: Kinora-${{ github.ref_name }}-unsigned.ipa
